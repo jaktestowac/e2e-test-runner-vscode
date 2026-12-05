@@ -2,7 +2,7 @@
   "name": "e2e-test-runner",
   "displayName": "e2e Test Runner for VS Code",
   "description": "Run and debug e2e tests from the VS Code Testing view.",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "publisher": "jaktestowac-pl",
   "license": "Apache-2.0",
   "author": "Freudenberger",
@@ -198,7 +198,10 @@
       }
     ],
     "mcpServerDefinitionProviders": [
-      { "id": "e2eRunner.agentServer", "label": "e2e Test Runner" }
+      {
+        "id": "e2eRunner.agentServer",
+        "label": "e2e Test Runner"
+      }
     ],
     "views": {
       "test": [
@@ -224,26 +227,86 @@
     ],
     "menus": {
       "view/title": [
-        { "command": "e2eRunner.initProject", "when": "view == workbench.view.testing", "group": "e2e@1" },
-        { "command": "e2eRunner.initProjectQuick", "when": "view == workbench.view.testing", "group": "e2e@2" },
-        { "command": "e2eRunner.openDocs", "when": "view == workbench.view.testing", "group": "e2e@3" },
-        { "command": "e2eRunner.openRepository", "when": "view == workbench.view.testing", "group": "e2e@4" },
-        { "command": "e2eRunner.showInsights", "when": "view == e2eRunner.historyView", "group": "navigation@1" },
-        { "command": "e2eRunner.compareRuns", "when": "view == e2eRunner.historyView", "group": "navigation@2" },
-        { "command": "e2eRunner.refreshHistory", "when": "view == e2eRunner.historyView", "group": "navigation@3" },
-        { "command": "e2eRunner.clearHistory", "when": "view == e2eRunner.historyView", "group": "e2e@1" }
+        {
+          "command": "e2eRunner.initProject",
+          "when": "view == workbench.view.testing",
+          "group": "e2e@1"
+        },
+        {
+          "command": "e2eRunner.initProjectQuick",
+          "when": "view == workbench.view.testing",
+          "group": "e2e@2"
+        },
+        {
+          "command": "e2eRunner.openDocs",
+          "when": "view == workbench.view.testing",
+          "group": "e2e@3"
+        },
+        {
+          "command": "e2eRunner.openRepository",
+          "when": "view == workbench.view.testing",
+          "group": "e2e@4"
+        },
+        {
+          "command": "e2eRunner.showInsights",
+          "when": "view == e2eRunner.historyView",
+          "group": "navigation@1"
+        },
+        {
+          "command": "e2eRunner.compareRuns",
+          "when": "view == e2eRunner.historyView",
+          "group": "navigation@2"
+        },
+        {
+          "command": "e2eRunner.refreshHistory",
+          "when": "view == e2eRunner.historyView",
+          "group": "navigation@3"
+        },
+        {
+          "command": "e2eRunner.clearHistory",
+          "when": "view == e2eRunner.historyView",
+          "group": "e2e@1"
+        }
       ],
       "view/item/context": [
-        { "command": "e2eRunner.openReport", "when": "view == e2eRunner.historyView && viewItem == e2eRun", "group": "inline@1" },
-        { "command": "e2eRunner.compareWithPrevious", "when": "view == e2eRunner.historyView && viewItem == e2eRun", "group": "inline@2" },
-        { "command": "e2eRunner.openReport", "when": "view == e2eRunner.historyView && viewItem == e2eRun", "group": "e2e@1" },
-        { "command": "e2eRunner.compareWithPrevious", "when": "view == e2eRunner.historyView && viewItem == e2eRun", "group": "e2e@2" }
+        {
+          "command": "e2eRunner.openReport",
+          "when": "view == e2eRunner.historyView && viewItem == e2eRun",
+          "group": "inline@1"
+        },
+        {
+          "command": "e2eRunner.compareWithPrevious",
+          "when": "view == e2eRunner.historyView && viewItem == e2eRun",
+          "group": "inline@2"
+        },
+        {
+          "command": "e2eRunner.openReport",
+          "when": "view == e2eRunner.historyView && viewItem == e2eRun",
+          "group": "e2e@1"
+        },
+        {
+          "command": "e2eRunner.compareWithPrevious",
+          "when": "view == e2eRunner.historyView && viewItem == e2eRun",
+          "group": "e2e@2"
+        }
       ],
       "commandPalette": [
-        { "command": "e2eRunner.compareWithPrevious", "when": "false" },
-        { "command": "e2eRunner.refreshHistory", "when": "false" },
-        { "command": "e2eRunner.revealTest", "when": "false" },
-        { "command": "e2eRunner.runTest", "when": "false" }
+        {
+          "command": "e2eRunner.compareWithPrevious",
+          "when": "false"
+        },
+        {
+          "command": "e2eRunner.refreshHistory",
+          "when": "false"
+        },
+        {
+          "command": "e2eRunner.revealTest",
+          "when": "false"
+        },
+        {
+          "command": "e2eRunner.runTest",
+          "when": "false"
+        }
       ],
       "testing/item/context": [
         {
@@ -357,8 +420,16 @@
         },
         "e2eRunner.revealOutput": {
           "type": "string",
-          "enum": ["never", "onRun", "onFailure"],
-          "enumDescriptions": ["Never bring the e2e output to the front.", "Show it when a run starts.", "Show it when a run has a failed or errored test."],
+          "enum": [
+            "never",
+            "onRun",
+            "onFailure"
+          ],
+          "enumDescriptions": [
+            "Never bring the e2e output to the front.",
+            "Show it when a run starts.",
+            "Show it when a run has a failed or errored test."
+          ],
           "default": "onFailure",
           "description": "When the e2e output channel comes to the front."
         },

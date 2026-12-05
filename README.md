@@ -3,14 +3,15 @@
 </p>
 
 <p align="center">
-  <img alt="version 0.5.0" src="https://img.shields.io/badge/version-0.5.0-818cf8?style=for-the-badge">
+  <img alt="version 0.5.1" src="https://img.shields.io/badge/version-0.5.1-818cf8?style=for-the-badge">
   <img alt="VS Code 1.134+" src="https://img.shields.io/badge/VS%20Code-1.134%2B-007ACC?style=for-the-badge">
   <img alt="e2e 0.26.x" src="https://img.shields.io/badge/e2e-0.26.x-c084fc?style=for-the-badge">
   <img alt="Node 22.22.3+ or 24.8+" src="https://img.shields.io/badge/Node-22.22.3%2B%20%7C%2024.8%2B-3c873a?style=for-the-badge&logo=nodedotjs&logoColor=white">
+  <a href="https://github.com/e2e-inc/e2e"><img alt="Star e2e on GitHub" src="https://img.shields.io/github/stars/e2e-inc/e2e?style=for-the-badge&logo=github&label=Star%20e2e&color=facc15"></a>
 </p>
 
 <p align="center">
-  <a href="#-see-it-in-action">Demo</a> ·
+  <a href="#check-this-extension-in-action">Demo</a> ·
   <a href="#-how-it-works">How it works</a> ·
   <a href="#-quick-start">Quick start</a> ·
   <a href="#-features">Features</a> ·
@@ -25,7 +26,7 @@
 
 > [!NOTE]
 > Independent project, not affiliated with e2e-inc. Working name; it can change.
-> **Status:** 0.5.0, the first Marketplace release. Verified on Windows with VS Code 1.134; macOS untested. Details: [compatibility](https://github.com/jaktestowac/e2e-test-runner-vscode/blob/main/docs/release/compatibility.md).
+> **Status:** 0.5.1, on the Visual Studio Marketplace. Verified on Windows with VS Code 1.134; macOS untested. Details: [compatibility](https://github.com/jaktestowac/e2e-test-runner-vscode/blob/main/docs/release/compatibility.md).
 
 ## ◆ What is e2e?
 
@@ -42,9 +43,19 @@ test("guest can pay with card", async ({ app, agent, browser }) => {
 });
 ```
 
+> [!TIP]
+>
+> ### ⭐ Enjoying e2e? Give it a star!
+>
+> This extension exists because of [e2e](https://github.com/e2e-inc/e2e). A star costs you one click. It helps the framework get noticed, tells its maintainers the work matters and keeps agent-driven testing moving forward.
+>
+> 👉 **[Star e2e-inc/e2e on GitHub](https://github.com/e2e-inc/e2e)** 👈
+>
+> [![GitHub stars](https://img.shields.io/github/stars/e2e-inc/e2e?style=for-the-badge&logo=github&label=Star%20e2e&color=facc15)](https://github.com/e2e-inc/e2e)
+
 The extension reads all of this: targets, test–target–agent variants, setup dependencies, replayed vs. live agent steps and the report. You see it as tests, results and evidence in VS Code.
 
-## ▶ See it in action
+## Check this extension in action
 
 **Run a test file.** Start it from the Testing view, watch pass/fail and model usage come in, then open the failed test's trace.
 
@@ -310,6 +321,16 @@ Open this folder in VS Code and press **F5** (_Run and Debug → Run Extension (
 [Debugging a run](https://e2e.com/docs/debugging) ·
 [Repository](https://github.com/e2e-inc/e2e) ·
 [npm package](https://www.npmjs.com/package/e2e)
+
+> [!TIP]
+>
+> ### ⭐ Enjoying e2e? Give it a star!
+>
+> This extension exists because of [e2e](https://github.com/e2e-inc/e2e). A star costs you one click. It helps the framework get noticed, tells its maintainers the work matters and keeps agent-driven testing moving forward.
+>
+> 👉 **[Star e2e-inc/e2e on GitHub](https://github.com/e2e-inc/e2e)** 👈
+>
+> [![GitHub stars](https://img.shields.io/github/stars/e2e-inc/e2e?style=for-the-badge&logo=github&label=Star%20e2e&color=facc15)](https://github.com/e2e-inc/e2e)
 
 **VS Code**
 [Testing API](https://code.visualstudio.com/api/extension-guides/testing) ·

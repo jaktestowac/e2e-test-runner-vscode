@@ -67,4 +67,4 @@ Native Testing UI and dialogs only, no webviews or custom colours. Tree states h
 
 - Model usage and cost: parsed against e2e's report schema with synthetic data; no live-model run captured (needs a configured model and paid calls).
 - Linux extension-host and VSIX runs; full performance run; macOS.
-- CI and the weekly `e2e@latest` contract check (no remote repository yet).
+- CI and the weekly `e2e@latest` contract check: not set up yet. Until they are, contract tests run locally before each release.

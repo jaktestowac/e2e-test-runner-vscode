@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.5.1 — docs
+
+Documentation only; the extension itself is unchanged from 0.5.0.
+
+- README: a "Star e2e" badge with the live star count, and a tip that links to the [e2e repository](https://github.com/e2e-inc/e2e).
+- README: the status line now says the extension is on the Visual Studio Marketplace.
+
 ## 0.5.0 — coding agents (first Marketplace release)
 
 First version published on the Visual Studio Marketplace. It includes everything from the local-only versions 0.1.0–0.4.0 below.
