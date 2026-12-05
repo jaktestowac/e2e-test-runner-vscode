@@ -1,0 +1,10 @@
+✓ expect.toHaveText "locator("h1")" 146ms
+   [32m✓[39m [30m[103m wide [49m[39m tests/outcomes.e2e.ts[2m > [22mpasses [2m4.32s[22m
+ [32m✓[39m [30m[103m wide [49m[39m tests/outcomes.e2e.ts [2m([22m[2m1 test[22m[2m)[22m [2m4.32s[22m
+
+[2m Test Files  [22m[1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests  [22m[1m[32m1 passed[39m[22m[90m (1)[39m
+[2m   Start at  [22m19:03:03
+[2m   Duration  [22m4.70s [2m(startup 515ms)[22m
+
+The stepped run has ended.

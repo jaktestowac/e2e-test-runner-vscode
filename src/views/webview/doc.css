@@ -1,0 +1,50 @@
+/* e2e document views — VS Code theme variables only, no remote resources. Status is never colour-only
+   (each verdict carries a glyph and a word). */
+:root {
+  --line: var(--vscode-widget-border, rgba(128, 128, 128, 0.3));
+  --muted: var(--vscode-descriptionForeground);
+}
+body { padding: 8px 20px 32px; max-width: 1100px; color: var(--vscode-foreground); font-family: var(--vscode-font-family); font-size: var(--vscode-font-size); line-height: 1.5; }
+h1 { font-size: 1.5em; margin: 8px 0 2px; font-weight: 600; }
+h2 { font-size: 1.15em; margin: 24px 0 8px; padding-bottom: 4px; border-bottom: 1px solid var(--line); font-weight: 600; }
+h3 { font-size: 1em; margin: 16px 0 4px; font-weight: 600; overflow-wrap: anywhere; }
+header p { margin: 0 0 12px; }
+p { margin: 6px 0; overflow-wrap: anywhere; }
+
+.muted, .tone-muted { color: var(--muted); }
+.tone-pass { color: var(--vscode-testing-iconPassed, var(--vscode-foreground)); }
+.tone-fail { color: var(--vscode-testing-iconFailed, var(--vscode-errorForeground)); }
+.tone-warn { color: var(--vscode-editorWarning-foreground); }
+.strong { font-weight: 600; }
+code, .code, pre { font-family: var(--vscode-editor-font-family); font-size: var(--vscode-editor-font-size, 0.95em); }
+code.code, span.code { padding: 0 3px; border-radius: 3px; background: var(--vscode-textCodeBlock-background); }
+pre { padding: 8px 10px; margin: 6px 0 10px; overflow-x: auto; white-space: pre-wrap; border-radius: 3px; background: var(--vscode-textCodeBlock-background); border: 1px solid var(--line); }
+
+a { color: var(--vscode-textLink-foreground); text-decoration: none; cursor: pointer; }
+a:hover { text-decoration: underline; color: var(--vscode-textLink-activeForeground); }
+a:focus-visible { outline: 1px solid var(--vscode-focusBorder); outline-offset: 1px; }
+
+.stats { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 12px; }
+.stat { min-width: 90px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 4px; }
+.stat dt { font-size: 0.85em; color: var(--muted); }
+.stat dd { margin: 0; font-size: 1.25em; font-weight: 600; }
+
+.actions { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 6px 0 10px; }
+
+.table-wrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; margin: 4px 0 12px; }
+th, td { text-align: left; padding: 4px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-weight: 600; color: var(--muted); white-space: nowrap; }
+td { overflow-wrap: anywhere; }
+th.num, td.num { text-align: right; white-space: nowrap; }
+tbody tr:hover { background: var(--vscode-list-hoverBackground); }
+
+ol, ul { margin: 6px 0; padding-left: 24px; }
+li { margin: 3px 0; overflow-wrap: anywhere; }
+li ul { margin: 2px 0; color: var(--muted); }
+
+figure { margin: 8px 0; }
+img { max-width: 100%; border: 1px solid var(--line); }
+figcaption { font-size: 0.9em; }
+
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

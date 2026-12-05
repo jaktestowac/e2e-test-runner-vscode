@@ -1,0 +1,126 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="430" viewBox="0 0 1000 430" role="img" aria-labelledby="t d">
+  <title id="t">How e2e Test Runner for VS Code works</title>
+  <desc id="d">The Testing view sends a selection to the extension, the extension runs the project's own e2e CLI with the project's Node, e2e writes a report and traces to .e2e/vscode-runs, and the extension maps them back to results, model usage and evidence in VS Code.</desc>
+  <defs>
+    <clipPath id="frame"><rect width="1000" height="430" rx="16"/></clipPath>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#070a17"/><stop offset="1" stop-color="#0f1330"/></linearGradient>
+    <linearGradient id="accent" x1="0" x2="1"><stop offset="0" stop-color="#22d3ee"/><stop offset=".5" stop-color="#818cf8"/><stop offset="1" stop-color="#c084fc"/></linearGradient>
+    <linearGradient id="card" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#151a36"/><stop offset="1" stop-color="#0d1126"/></linearGradient>
+    <pattern id="grid" width="28" height="28" patternUnits="userSpaceOnUse"><path d="M28 0H0V28" fill="none" stroke="#1b2147" stroke-width="1"/></pattern>
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <path id="p1" d="M280 128H375"/>
+    <path id="p2" d="M625 128H720"/>
+    <path id="p3" d="M948 240V350H625"/>
+    <path id="p4" d="M500 302V252"/>
+    <path id="p5" d="M375 200H280"/>
+  </defs>
+  <style>
+    .ui{font-family:'Segoe UI',-apple-system,BlinkMacSystemFont,Helvetica,Arial,sans-serif}
+    .mono{font-family:'Cascadia Code',Consolas,'SF Mono',Menlo,monospace}
+  </style>
+  <g clip-path="url(#frame)">
+    <rect width="1000" height="430" fill="url(#bg)"/>
+    <rect width="1000" height="430" fill="url(#grid)" opacity=".7"/>
+    <text x="30" y="38" class="mono" font-size="12" fill="#818cf8" letter-spacing="3">HOW IT WORKS</text>
+    <rect x="30" y="46" width="110" height="1.5" fill="url(#accent)"/>
+
+    <!-- connectors -->
+    <g fill="none" stroke="#2e3772" stroke-width="2" stroke-dasharray="5 5">
+      <use href="#p1"/><use href="#p2"/><use href="#p3"/><use href="#p4"/><use href="#p5"/>
+      <animate attributeName="stroke-dashoffset" values="20;0" dur="1s" repeatCount="indefinite"/>
+    </g>
+    <g class="ui" font-size="11" fill="#8b93c9" text-anchor="middle">
+      <text x="327" y="118">select</text>
+      <text x="672" y="118">spawn</text>
+      <text x="327" y="218">results</text>
+      <text x="790" y="368">report · traces</text>
+      <text x="548" y="280">read</text>
+    </g>
+
+    <!-- A: VS Code -->
+    <g>
+      <rect x="30" y="70" width="250" height="170" rx="14" fill="url(#card)" stroke="#22d3ee" stroke-opacity=".55"/>
+      <text x="50" y="100" class="ui" font-size="15" font-weight="700" fill="#ffffff">VS Code Testing view</text>
+      <g class="ui" font-size="12" fill="#b7bde6">
+        <text x="50" y="126">▸ test tree · gutter icons</text>
+        <text x="50" y="148">▸ Run · Headed · Strict Replay</text>
+        <text x="50" y="170">▸ Live (No Cache) · Debug</text>
+        <text x="50" y="192">▸ Step · Continuous run</text>
+        <text x="50" y="214">▸ e2e settings panel</text>
+      </g>
+      <rect x="30" y="70" width="250" height="170" rx="14" fill="none" stroke="#22d3ee" stroke-width="2" filter="url(#glow)" opacity="0">
+        <animate attributeName="opacity" values="0;1;0;0;1;0" keyTimes="0;.03;.12;.72;.78;.95" dur="8s" repeatCount="indefinite"/>
+      </rect>
+    </g>
+
+    <!-- B: extension -->
+    <g>
+      <rect x="375" y="60" width="250" height="192" rx="14" fill="url(#card)" stroke="#818cf8" stroke-opacity=".7"/>
+      <text x="395" y="90" class="ui" font-size="15" font-weight="700" fill="#ffffff">e2e Test Runner</text>
+      <text x="395" y="108" class="ui" font-size="11" fill="#8b93c9">this extension</text>
+      <g class="ui" font-size="11">
+        <rect x="395" y="120" width="98" height="22" rx="11" fill="#818cf8" fill-opacity=".14"/><text x="444" y="135" text-anchor="middle" fill="#c7d2fe">discovery</text>
+        <rect x="499" y="120" width="108" height="22" rx="11" fill="#818cf8" fill-opacity=".14"/><text x="553" y="135" text-anchor="middle" fill="#c7d2fe">exact selection</text>
+        <rect x="395" y="148" width="98" height="22" rx="11" fill="#818cf8" fill-opacity=".14"/><text x="444" y="163" text-anchor="middle" fill="#c7d2fe">run profiles</text>
+        <rect x="499" y="148" width="108" height="22" rx="11" fill="#818cf8" fill-opacity=".14"/><text x="553" y="163" text-anchor="middle" fill="#c7d2fe">report mapping</text>
+        <rect x="395" y="176" width="98" height="22" rx="11" fill="#818cf8" fill-opacity=".14"/><text x="444" y="191" text-anchor="middle" fill="#c7d2fe">trust gate</text>
+        <rect x="499" y="176" width="108" height="22" rx="11" fill="#818cf8" fill-opacity=".14"/><text x="553" y="191" text-anchor="middle" fill="#c7d2fe">Node resolver</text>
+      </g>
+      <text x="395" y="230" class="ui" font-size="11" fill="#8b93c9">no telemetry · nothing leaves your machine</text>
+      <rect x="375" y="60" width="250" height="192" rx="14" fill="none" stroke="#818cf8" stroke-width="2" filter="url(#glow)" opacity="0">
+        <animate attributeName="opacity" values="0;0;1;0;0;1;0;0" keyTimes="0;.1;.14;.24;.56;.62;.7;1" dur="8s" repeatCount="indefinite"/>
+      </rect>
+    </g>
+
+    <!-- C: e2e CLI -->
+    <g>
+      <rect x="720" y="70" width="250" height="170" rx="14" fill="url(#card)" stroke="#c084fc" stroke-opacity=".6"/>
+      <text x="740" y="100" class="ui" font-size="15" font-weight="700" fill="#ffffff">Your project's e2e</text>
+      <text x="740" y="118" class="ui" font-size="11" fill="#8b93c9">node_modules/e2e · 0.26.x · npm or pnpm</text>
+      <g class="mono" font-size="11.5" fill="#e9d5ff">
+        <text x="740" y="146">e2e list --reporter json</text>
+        <text x="740" y="168">e2e run &lt;selection&gt;</text>
+        <text x="740" y="190">e2e run --step</text>
+        <text x="740" y="212">e2e doctor</text>
+      </g>
+      <rect x="720" y="70" width="250" height="170" rx="14" fill="none" stroke="#c084fc" stroke-width="2" filter="url(#glow)" opacity="0">
+        <animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;.24;.28;.36;.42;1" dur="8s" repeatCount="indefinite"/>
+      </rect>
+    </g>
+
+    <!-- D: run folder -->
+    <g>
+      <rect x="375" y="302" width="250" height="96" rx="14" fill="url(#card)" stroke="#34d399" stroke-opacity=".55"/>
+      <text x="395" y="328" class="mono" font-size="12.5" font-weight="700" fill="#ffffff">.e2e/vscode-runs/&lt;runId&gt;/</text>
+      <g class="ui" font-size="12" fill="#a7f3d0">
+        <text x="395" y="352">report JSON · trace.md</text>
+        <text x="395" y="374">screenshots · logs · model usage</text>
+      </g>
+      <rect x="375" y="302" width="250" height="96" rx="14" fill="none" stroke="#34d399" stroke-width="2" filter="url(#glow)" opacity="0">
+        <animate attributeName="opacity" values="0;0;1;0;0" keyTimes="0;.5;.54;.6;1" dur="8s" repeatCount="indefinite"/>
+      </rect>
+    </g>
+
+    <!-- pulses -->
+    <g filter="url(#glow)">
+      <circle r="5" fill="#22d3ee"><animateMotion dur="8s" repeatCount="indefinite" keyPoints="0;0;1;1" keyTimes="0;.04;.12;1" calcMode="linear"><mpath href="#p1"/></animateMotion><animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;.04;.12;.13;1" dur="8s" repeatCount="indefinite"/></circle>
+      <circle r="5" fill="#818cf8"><animateMotion dur="8s" repeatCount="indefinite" keyPoints="0;0;1;1" keyTimes="0;.16;.25;1" calcMode="linear"><mpath href="#p2"/></animateMotion><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;.159;.16;.25;.26;1" dur="8s" repeatCount="indefinite"/></circle>
+      <circle r="5" fill="#c084fc"><animateMotion dur="8s" repeatCount="indefinite" keyPoints="0;0;1;1" keyTimes="0;.36;.5;1" calcMode="linear"><mpath href="#p3"/></animateMotion><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;.359;.36;.5;.51;1" dur="8s" repeatCount="indefinite"/></circle>
+      <circle r="5" fill="#34d399"><animateMotion dur="8s" repeatCount="indefinite" keyPoints="0;0;1;1" keyTimes="0;.54;.6;1" calcMode="linear"><mpath href="#p4"/></animateMotion><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;.539;.54;.6;.61;1" dur="8s" repeatCount="indefinite"/></circle>
+      <circle r="5" fill="#22d3ee"><animateMotion dur="8s" repeatCount="indefinite" keyPoints="0;0;1;1" keyTimes="0;.66;.76;1" calcMode="linear"><mpath href="#p5"/></animateMotion><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;.659;.66;.76;.77;1" dur="8s" repeatCount="indefinite"/></circle>
+    </g>
+
+    <!-- side notes -->
+    <g class="ui" font-size="12" fill="#8b93c9">
+      <text x="30" y="280" fill="#e5e7eb" font-weight="600">Same command as CI</text>
+      <text x="30" y="300">Copy Equivalent CLI Command gives</text>
+      <text x="30" y="318">the exact <tspan class="mono" fill="#c7d2fe">npx e2e run …</tspan> it ran.</text>
+      <text x="30" y="348" fill="#e5e7eb" font-weight="600">Untrusted folder?</text>
+      <text x="30" y="368">Restricted Mode lists projects with</text>
+      <text x="30" y="386">an explanation and runs nothing.</text>
+      <text x="720" y="280" fill="#e5e7eb" font-weight="600">Exact selection</text>
+      <text x="720" y="300">Never runs more than you picked</text>
+      <text x="720" y="318">without asking first.</text>
+    </g>
+  </g>
+</svg>

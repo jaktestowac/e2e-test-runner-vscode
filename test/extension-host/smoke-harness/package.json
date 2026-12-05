@@ -1,0 +1,10 @@
+{
+  "name": "e2e-runner-smoke-harness",
+  "displayName": "e2e Runner VSIX smoke harness",
+  "description": "Empty development extension that only hosts the VSIX smoke tests.",
+  "version": "0.0.0",
+  "publisher": "local-dev",
+  "private": true,
+  "engines": { "vscode": "^1.134.0" },
+  "contributes": {}
+}

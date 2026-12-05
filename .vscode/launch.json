@@ -1,0 +1,37 @@
+{
+  // F5 = "Run Extension": builds, then opens a second VS Code window (Extension Development Host)
+  // with this extension loaded and the e2e fixture as the workspace. Run `npm run fixture` once first.
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Run Extension (fixture workspace)",
+      "type": "extensionHost",
+      "request": "launch",
+      "args": [
+        "--extensionDevelopmentPath=${workspaceFolder}",
+        "--disable-extensions",
+        "${workspaceFolder}/fixture/.work/0.26.1"
+      ],
+      "outFiles": ["${workspaceFolder}/dist/**/*.cjs"],
+      "sourceMaps": true,
+      "preLaunchTask": "npm: build",
+      "env": { "E2E_TELEMETRY_DISABLED": "1" }
+    },
+    {
+      "name": "Run Extension (choose a folder)",
+      "type": "extensionHost",
+      "request": "launch",
+      "args": ["--extensionDevelopmentPath=${workspaceFolder}", "${input:folder}"],
+      "outFiles": ["${workspaceFolder}/dist/**/*.cjs"],
+      "sourceMaps": true,
+      "preLaunchTask": "npm: build"
+    }
+  ],
+  "inputs": [
+    {
+      "id": "folder",
+      "type": "promptString",
+      "description": "Absolute path of an e2e project to open in the Extension Development Host"
+    }
+  ]
+}

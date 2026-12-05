@@ -1,0 +1,2 @@
+error: no run in this directory can be controlled with e2e run --step: start one with e2e run <files> --step, or wait until a test is paused at screen.pause()
+(add --help for usage)

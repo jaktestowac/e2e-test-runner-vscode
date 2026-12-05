@@ -1,0 +1,1 @@
+COLLECTION_ERROR: failed to collect tests/broken.e2e.ts: e:\Projects\git-repos\e2e-test-runner\spikes\.work\0.26.1\tests\broken.e2e.ts:3:1: Expected `}` but found `EOF`

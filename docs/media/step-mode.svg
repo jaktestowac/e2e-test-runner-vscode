@@ -1,0 +1,171 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="560" viewBox="0 0 1000 560" role="img" aria-labelledby="t d">
+  <title id="t">e2e Test Runner for VS Code: Step Through Test</title>
+  <desc id="d">Animated illustration: a test is held before each step, the held line is highlighted, the screen's accessibility tree is shown, and Next and Run Rest are chosen from the notification.</desc>
+  <defs>
+    <clipPath id="win"><rect width="1000" height="560" rx="14"/></clipPath>
+    <linearGradient id="accent" x1="0" x2="1">
+      <stop offset="0" stop-color="#22d3ee"/><stop offset=".5" stop-color="#818cf8"/><stop offset="1" stop-color="#c084fc"/>
+    </linearGradient>
+    <g id="i-pass"><circle r="6" fill="#73c991"/><path d="M-3 .2 -.8 2.4 3-2" stroke="#1e1e1e" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>
+    <g id="i-run"><path d="M-3.5-5 4.5 0-3.5 5Z" fill="#73c991"/></g>
+    <g id="cursor"><path d="M0 0V17l4.6-4.1 3.1 6.6 2.6-1.2-3-6.4h6.2Z" fill="#fff" stroke="#000" stroke-width="1.1" stroke-linejoin="round"/></g>
+  </defs>
+  <style>
+    .ui{font-family:'Segoe UI',-apple-system,BlinkMacSystemFont,Helvetica,Arial,sans-serif}
+    .mono{font-family:'Cascadia Code',Consolas,'SF Mono',Menlo,monospace}
+    .kw{fill:#c586c0}.fn{fill:#dcdcaa}.str{fill:#ce9178}.var{fill:#9cdcfe}
+  </style>
+
+  <g clip-path="url(#win)">
+    <rect width="1000" height="560" fill="#1e1e1e"/>
+    <rect width="1000" height="34" fill="#323233"/>
+    <circle cx="20" cy="17" r="6" fill="#ff5f57"/><circle cx="40" cy="17" r="6" fill="#febc2e"/><circle cx="60" cy="17" r="6" fill="#28c840"/>
+    <text x="500" y="22" text-anchor="middle" class="ui" font-size="12" fill="#cccccc">checkout.e2e.ts — shop — Visual Studio Code</text>
+
+    <!-- tabs -->
+    <rect y="34" width="1000" height="32" fill="#252526"/>
+    <rect y="34" width="150" height="32" fill="#1e1e1e"/><rect y="34" width="150" height="1.5" fill="#3794ff"/>
+    <text x="16" y="55" class="ui" font-size="12" fill="#ffffff"><tspan fill="#3178c6" font-weight="700">TS</tspan>  checkout.e2e.ts</text>
+
+    <!-- held-line highlight + arrow (moves between lines) -->
+    <g transform="translate(0 -200)">
+      <rect x="0" y="0" width="600" height="22" fill="#ffcc00" fill-opacity=".13"/>
+      <rect x="0" y="0" width="2" height="22" fill="#ffcc00"/>
+      <path d="M36 5.5l8 5.5-8 5.5Z" fill="#ffcc00"/>
+      <animateTransform attributeName="transform" type="translate" calcMode="discrete" dur="14s" repeatCount="indefinite"
+        values="0 -200;0 107;0 129;0 151;0 173;0 195;0 -200" keyTimes="0;.043;.171;.314;.471;.5;.543"/>
+    </g>
+
+    <!-- line numbers -->
+    <g class="mono" font-size="13" fill="#6e7681" text-anchor="end">
+      <text x="30" y="100">1</text><text x="30" y="122">2</text><text x="30" y="144">3</text><text x="30" y="166">4</text><text x="30" y="188">5</text><text x="30" y="210">6</text><text x="30" y="232">7</text>
+    </g>
+    <g><use href="#i-run" x="56" y="95"/><animate attributeName="opacity" values="1;0;1" keyTimes="0;.543;.975" calcMode="discrete" dur="14s" repeatCount="indefinite"/></g>
+    <g opacity="0"><use href="#i-pass" x="56" y="95"/><animate attributeName="opacity" values="0;1;0" keyTimes="0;.543;.975" calcMode="discrete" dur="14s" repeatCount="indefinite"/></g>
+
+    <g class="mono" font-size="13" fill="#d4d4d4">
+      <text x="72" y="100"><tspan class="fn">test</tspan>(<tspan class="str">'guest can pay with card'</tspan>, <tspan class="kw">async</tspan> ({ <tspan class="var">app</tspan>, <tspan class="var">agent</tspan>, <tspan class="var">browser</tspan> }) =&gt; {</text>
+      <text x="90" y="122"><tspan class="kw">await</tspan> <tspan class="var">app</tspan>.<tspan class="fn">open</tspan>(<tspan class="str">'/checkout'</tspan>);</text>
+      <text x="90" y="144"><tspan class="kw">await</tspan> <tspan class="var">browser</tspan>.<tspan class="fn">locator</tspan>(<tspan class="str">'#email'</tspan>).<tspan class="fn">fill</tspan>(<tspan class="str">'ada@example.com'</tspan>);</text>
+      <text x="90" y="166"><tspan class="kw">await</tspan> <tspan class="var">agent</tspan>.<tspan class="fn">act</tspan>(<tspan class="str">'fill the card form with test data'</tspan>);</text>
+      <text x="90" y="188"><tspan class="kw">await</tspan> <tspan class="var">browser</tspan>.<tspan class="fn">locator</tspan>(<tspan class="str">'button.pay'</tspan>).<tspan class="fn">click</tspan>();</text>
+      <text x="90" y="210"><tspan class="kw">await</tspan> <tspan class="fn">expect</tspan>(<tspan class="var">browser</tspan>.<tspan class="fn">locator</tspan>(<tspan class="str">'.receipt'</tspan>)).<tspan class="fn">toBeVisible</tspan>();</text>
+      <text x="72" y="232">});</text>
+    </g>
+
+    <!-- right panel: test output with the screen -->
+    <rect x="610" y="66" width="390" height="430" fill="#181818"/>
+    <rect x="610" y="66" width="1" height="430" fill="#2b2b2b"/>
+    <text x="626" y="88" class="ui" font-size="11" fill="#e7e7e7" letter-spacing=".4">TEST RESULTS</text>
+    <rect x="626" y="94" width="80" height="1.5" fill="#e7e7e7"/>
+    <text x="626" y="118" class="ui" font-size="12" fill="#cccccc">⚗ guest can pay with card <tspan fill="#858585">[chromium]</tspan></text>
+
+    <g class="mono" font-size="11.5">
+      <!-- step 1 -->
+      <g opacity="0">
+        <text x="626" y="146" fill="#ffcc00">Paused before step 1</text>
+        <text x="626" y="164" fill="#cccccc">open "/checkout"</text>
+        <text x="626" y="194" fill="#858585">Screen:</text>
+        <text x="640" y="212" fill="#6e7681">(blank page)</text>
+        <animate attributeName="opacity" values="0;1;0" keyTimes="0;.043;.171" calcMode="discrete" dur="14s" repeatCount="indefinite"/>
+      </g>
+      <!-- step 2 -->
+      <g opacity="0">
+        <text x="626" y="146" fill="#ffcc00">Paused before step 2</text>
+        <text x="626" y="164" fill="#cccccc">fill "#email"</text>
+        <text x="626" y="194" fill="#858585">Screen:</text>
+        <text x="640" y="212" fill="#9cdcfe">heading <tspan fill="#ce9178">"Checkout"</tspan></text>
+        <text x="640" y="230" fill="#9cdcfe">textbox <tspan fill="#ce9178">"Email"</tspan></text>
+        <text x="640" y="248" fill="#9cdcfe">textbox <tspan fill="#ce9178">"Card number"</tspan></text>
+        <text x="640" y="266" fill="#9cdcfe">button <tspan fill="#ce9178">"Pay $90.00"</tspan></text>
+        <animate attributeName="opacity" values="0;1;0" keyTimes="0;.171;.314" calcMode="discrete" dur="14s" repeatCount="indefinite"/>
+      </g>
+      <!-- step 3 -->
+      <g opacity="0">
+        <text x="626" y="146" fill="#ffcc00">Paused before step 3</text>
+        <text x="626" y="164" fill="#cccccc">agent.act "fill the card form…"</text>
+        <text x="626" y="194" fill="#858585">Screen:</text>
+        <text x="640" y="212" fill="#9cdcfe">heading <tspan fill="#ce9178">"Checkout"</tspan></text>
+        <text x="640" y="230" fill="#9cdcfe">textbox <tspan fill="#ce9178">"Email"</tspan> <tspan fill="#858585">= ada@example.com</tspan></text>
+        <text x="640" y="248" fill="#9cdcfe">textbox <tspan fill="#ce9178">"Card number"</tspan></text>
+        <text x="640" y="266" fill="#9cdcfe">button <tspan fill="#ce9178">"Pay $90.00"</tspan></text>
+        <animate attributeName="opacity" values="0;1;0" keyTimes="0;.314;.443" calcMode="discrete" dur="14s" repeatCount="indefinite"/>
+      </g>
+      <!-- running the rest -->
+      <g opacity="0">
+        <text x="626" y="146" fill="#3794ff">Running the rest…</text>
+        <animate attributeName="opacity" values="0;1;0" keyTimes="0;.443;.543" calcMode="discrete" dur="14s" repeatCount="indefinite"/>
+      </g>
+      <!-- done -->
+      <g opacity="0">
+        <text x="626" y="146" fill="#73c991">✓ passed <tspan fill="#858585">· 4.8s</tspan></text>
+        <text x="626" y="172" fill="#c4b5fd">usage: <tspan fill="#cccccc">1 agent step(s): 0 replayed, 1 live</tspan></text>
+        <text x="626" y="190" fill="#cccccc">2 model call(s) · 3,104 in / 412 out tokens</text>
+        <text x="626" y="208" fill="#cccccc">estimated $0.004</text>
+        <animate attributeName="opacity" values="0;1;0" keyTimes="0;.543;.975" calcMode="discrete" dur="14s" repeatCount="indefinite"/>
+      </g>
+    </g>
+
+    <!-- notification -->
+    <g opacity="0">
+      <rect x="590" y="390" width="396" height="96" rx="6" fill="#252526" stroke="#454545"/>
+      <circle cx="610" cy="412" r="7" fill="#3794ff"/><text x="610" y="416" text-anchor="middle" class="ui" font-size="10" font-weight="700" fill="#1e1e1e">i</text>
+      <g class="ui" font-size="12" fill="#cccccc">
+        <g><text x="624" y="416">e2e: Paused before step 1 of "guest can pay with</text><text x="624" y="433">card" [chromium]: open "/checkout"</text><animate attributeName="opacity" values="0;1;0" keyTimes="0;.043;.171" calcMode="discrete" dur="14s" repeatCount="indefinite"/></g>
+        <g opacity="0"><text x="624" y="416">e2e: Paused before step 2 of "guest can pay with</text><text x="624" y="433">card" [chromium]: fill "#email"</text><animate attributeName="opacity" values="0;1;0" keyTimes="0;.171;.314" calcMode="discrete" dur="14s" repeatCount="indefinite"/></g>
+        <g opacity="0"><text x="624" y="416">e2e: Paused before step 3 of "guest can pay with</text><text x="624" y="433">card" [chromium]: agent.act "fill the card form…"</text><animate attributeName="opacity" values="0;1;0" keyTimes="0;.314;.443" calcMode="discrete" dur="14s" repeatCount="indefinite"/></g>
+      </g>
+      <rect x="760" y="450" width="58" height="24" rx="3" fill="#0e639c"/><text x="789" y="466" text-anchor="middle" class="ui" font-size="12" fill="#ffffff">Next</text>
+      <rect x="824" y="450" width="80" height="24" rx="3" fill="#3a3d41"/><text x="864" y="466" text-anchor="middle" class="ui" font-size="12" fill="#ffffff">Run Rest</text>
+      <rect x="910" y="450" width="58" height="24" rx="3" fill="#3a3d41"/><text x="939" y="466" text-anchor="middle" class="ui" font-size="12" fill="#ffffff">Stop</text>
+      <animate attributeName="opacity" values="0;1;0" keyTimes="0;.043;.443" calcMode="discrete" dur="14s" repeatCount="indefinite"/>
+    </g>
+
+    <!-- status bar -->
+    <rect y="496" width="1000" height="24" fill="#007acc"/>
+    <text x="12" y="512" class="ui" font-size="12" fill="#ffffff">⎇ main</text>
+    <g class="ui" font-size="12" fill="#ffffff">
+      <rect x="70" y="496" width="190" height="24" fill="#ffffff" fill-opacity=".12" opacity="0"><animate attributeName="opacity" values="0;1;0" keyTimes="0;.043;.543" calcMode="discrete" dur="14s" repeatCount="indefinite"/></rect>
+      <g opacity="0"><text x="80" y="512">⏸ e2e step 1: open</text><animate attributeName="opacity" values="0;1;0" keyTimes="0;.043;.171" calcMode="discrete" dur="14s" repeatCount="indefinite"/></g>
+      <g opacity="0"><text x="80" y="512">⏸ e2e step 2: fill</text><animate attributeName="opacity" values="0;1;0" keyTimes="0;.171;.314" calcMode="discrete" dur="14s" repeatCount="indefinite"/></g>
+      <g opacity="0"><text x="80" y="512">⏸ e2e step 3: agent.act</text><animate attributeName="opacity" values="0;1;0" keyTimes="0;.314;.443" calcMode="discrete" dur="14s" repeatCount="indefinite"/></g>
+      <g opacity="0"><text x="80" y="512">⟳ e2e step: rest…</text><animate attributeName="opacity" values="0;1;0" keyTimes="0;.443;.543" calcMode="discrete" dur="14s" repeatCount="indefinite"/></g>
+    </g>
+    <text x="988" y="512" text-anchor="end" class="ui" font-size="12" fill="#ffffff">UTF-8   TypeScript</text>
+
+    <!-- click ripples -->
+    <circle cx="789" cy="462" r="0" fill="none" stroke="#22d3ee" stroke-width="2" opacity="0">
+      <animate attributeName="r" values="0;0;16;16" keyTimes="0;.157;.177;1" dur="14s" repeatCount="indefinite"/>
+      <animate attributeName="opacity" values="0;0;.9;0;0" keyTimes="0;.1569;.157;.177;1" dur="14s" repeatCount="indefinite"/>
+    </circle>
+    <circle cx="789" cy="462" r="0" fill="none" stroke="#22d3ee" stroke-width="2" opacity="0">
+      <animate attributeName="r" values="0;0;16;16" keyTimes="0;.3;.32;1" dur="14s" repeatCount="indefinite"/>
+      <animate attributeName="opacity" values="0;0;.9;0;0" keyTimes="0;.2999;.3;.32;1" dur="14s" repeatCount="indefinite"/>
+    </circle>
+    <circle cx="864" cy="462" r="0" fill="none" stroke="#c084fc" stroke-width="2" opacity="0">
+      <animate attributeName="r" values="0;0;16;16" keyTimes="0;.443;.463;1" dur="14s" repeatCount="indefinite"/>
+      <animate attributeName="opacity" values="0;0;.9;0;0" keyTimes="0;.4429;.443;.463;1" dur="14s" repeatCount="indefinite"/>
+    </circle>
+
+    <!-- cursor -->
+    <g>
+      <use href="#cursor"/>
+      <animateTransform attributeName="transform" type="translate" dur="14s" repeatCount="indefinite"
+        values="480 300;480 300;789 462;789 462;789 462;864 462;864 462;560 330;560 330;480 300"
+        keyTimes="0;.06;.143;.3;.39;.43;.47;.56;.95;1"/>
+    </g>
+
+    <!-- caption strip -->
+    <rect y="520" width="1000" height="40" fill="#0b0f1a"/>
+    <rect y="520" width="1000" height="1.5" fill="url(#accent)"/>
+    <g class="ui" font-size="14" fill="#e5e7eb">
+      <g><text x="24" y="545"><tspan fill="#22d3ee" font-weight="700">STEP</tspan>  Step Through Test holds the run before each step and highlights its line</text><animate attributeName="opacity" values="1;0;1" keyTimes="0;.171;.975" calcMode="discrete" dur="14s" repeatCount="indefinite"/></g>
+      <g opacity="0"><text x="24" y="545"><tspan fill="#22d3ee" font-weight="700">SCREEN</tspan>  The held step comes with the screen's accessibility tree</text><animate attributeName="opacity" values="0;1;0" keyTimes="0;.171;.39" calcMode="discrete" dur="14s" repeatCount="indefinite"/></g>
+      <g opacity="0"><text x="24" y="545"><tspan fill="#818cf8" font-weight="700">CONTROL</tspan>  Next · Run Rest · Stop from the notification, status bar or Command Palette</text><animate attributeName="opacity" values="0;1;0" keyTimes="0;.39;.543" calcMode="discrete" dur="14s" repeatCount="indefinite"/></g>
+      <g opacity="0"><text x="24" y="545"><tspan fill="#c084fc" font-weight="700">RESULT</tspan>  The outcome and model usage land in the Testing view like any run</text><animate attributeName="opacity" values="0;1;0" keyTimes="0;.543;.975" calcMode="discrete" dur="14s" repeatCount="indefinite"/></g>
+    </g>
+    <rect x="0" y="557" width="0" height="3" fill="url(#accent)"><animate attributeName="width" values="0;1000" dur="14s" repeatCount="indefinite"/></rect>
+
+    <rect width="1000" height="520" fill="#000" opacity="0"><animate attributeName="opacity" values="0;0;.85;0" keyTimes="0;.95;.975;1" dur="14s" repeatCount="indefinite"/></rect>
+  </g>
+</svg>

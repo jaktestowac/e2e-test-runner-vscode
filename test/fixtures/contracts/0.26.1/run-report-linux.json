@@ -1,0 +1,2650 @@
+{
+  "schemaVersion": "report-1",
+  "run": {
+    "id": "01a241ba-6bcc-79b0-9388-63d09c96c35a",
+    "specVersion": "0.1",
+    "runner": {
+      "name": "e2e",
+      "version": "0.26.1"
+    },
+    "status": "failed",
+    "exitCode": 1,
+    "startedAt": "2026-12-04T15:44:27.875Z",
+    "finishedAt": "2026-12-04T15:44:45.529Z",
+    "durationMs": 17654,
+    "project": {
+      "id": "e2e-fixture-0-26-1",
+      "configDigest": "7f2f7f42edd6b51f94a90300605c1fcf4435fb9224779391560e685755e9ca22"
+    },
+    "environment": {
+      "ci": false,
+      "trustNoticeShown": false,
+      "os": "linux 6.18.58.1-microsoft-standard-WSL2",
+      "arch": "x64",
+      "runtime": "node v24.23.0"
+    },
+    "targets": [
+      {
+        "id": "wide",
+        "index": 0,
+        "platform": "web",
+        "baseOrigin": "http://127.0.0.1:33485",
+        "environment": "test",
+        "engine": {
+          "name": "web",
+          "version": "0.17.2",
+          "spiVersion": 1
+        },
+        "capabilities": [
+          "actions",
+          "artifacts",
+          "browser",
+          "computed-style",
+          "keyboard",
+          "location",
+          "observation",
+          "pointer",
+          "state",
+          "viewport-intersection"
+        ],
+        "artifactCapabilities": [
+          "screenshot",
+          "video"
+        ],
+        "stateCapability": true
+      },
+      {
+        "id": "narrow",
+        "index": 1,
+        "platform": "web",
+        "baseOrigin": "http://127.0.0.1:41847",
+        "environment": "test",
+        "engine": {
+          "name": "web",
+          "version": "0.17.2",
+          "spiVersion": 1
+        },
+        "capabilities": [
+          "actions",
+          "artifacts",
+          "browser",
+          "computed-style",
+          "keyboard",
+          "location",
+          "observation",
+          "pointer",
+          "state",
+          "viewport-intersection"
+        ],
+        "artifactCapabilities": [
+          "screenshot",
+          "video"
+        ],
+        "stateCapability": true
+      }
+    ],
+    "serialGroups": [
+      {
+        "id": "d18de5189f328f321ce24cbd65e28283b964e5c969386f2c43ba9bc700a150bd",
+        "serialId": "serial::tests/structure.e2e.ts::checkout",
+        "declarationIndex": 1,
+        "file": "tests/structure.e2e.ts",
+        "source": {
+          "file": "tests/structure.e2e.ts",
+          "line": 1,
+          "column": 1
+        },
+        "titlePath": [
+          "checkout"
+        ],
+        "targetId": "wide",
+        "platform": "web",
+        "agent": "default",
+        "repeat": 0,
+        "memberTestIds": [
+          "tests/structure.e2e.ts::checkout::adds%20an%20item",
+          "tests/structure.e2e.ts::checkout::pays"
+        ],
+        "status": "passed",
+        "attempts": [
+          {
+            "id": "01a241ba-8696-7171-8f4b-e61365ef96fe",
+            "index": 0,
+            "status": "passed",
+            "startedAt": "2026-12-04T15:44:32.918Z",
+            "durationMs": 54,
+            "artifacts": [],
+            "secondaryErrors": [],
+            "cleanup": "complete",
+            "cutRetry": false,
+            "members": [
+              {
+                "id": "01a241ba-8696-7171-8f4b-e61365ef96fe:member:0",
+                "index": 0,
+                "testId": "tests/structure.e2e.ts::checkout::adds%20an%20item",
+                "status": "passed",
+                "startedAt": "2026-12-04T15:44:32.954Z",
+                "durationMs": 6,
+                "steps": [],
+                "secondaryErrors": []
+              },
+              {
+                "id": "01a241ba-8696-7171-8f4b-e61365ef96fe:member:1",
+                "index": 1,
+                "testId": "tests/structure.e2e.ts::checkout::pays",
+                "status": "passed",
+                "startedAt": "2026-12-04T15:44:32.961Z",
+                "durationMs": 5,
+                "steps": [],
+                "secondaryErrors": []
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "9b0b2f694e125d1a7fa8b17308516a3aedcc6a0396fcb9e8b6f1c0aa36981e00",
+        "serialId": "serial::tests/structure.e2e.ts::checkout",
+        "declarationIndex": 1,
+        "file": "tests/structure.e2e.ts",
+        "source": {
+          "file": "tests/structure.e2e.ts",
+          "line": 1,
+          "column": 1
+        },
+        "titlePath": [
+          "checkout"
+        ],
+        "targetId": "narrow",
+        "platform": "web",
+        "agent": "default",
+        "repeat": 0,
+        "memberTestIds": [
+          "tests/structure.e2e.ts::checkout::adds%20an%20item",
+          "tests/structure.e2e.ts::checkout::pays"
+        ],
+        "status": "passed",
+        "attempts": [
+          {
+            "id": "01a241ba-95da-7eda-9274-fdee644ca1a3",
+            "index": 0,
+            "status": "passed",
+            "startedAt": "2026-12-04T15:44:36.827Z",
+            "durationMs": 59,
+            "artifacts": [],
+            "secondaryErrors": [],
+            "cleanup": "complete",
+            "cutRetry": false,
+            "members": [
+              {
+                "id": "01a241ba-95da-7eda-9274-fdee644ca1a3:member:0",
+                "index": 0,
+                "testId": "tests/structure.e2e.ts::checkout::adds%20an%20item",
+                "status": "passed",
+                "startedAt": "2026-12-04T15:44:36.863Z",
+                "durationMs": 6,
+                "steps": [],
+                "secondaryErrors": []
+              },
+              {
+                "id": "01a241ba-95da-7eda-9274-fdee644ca1a3:member:1",
+                "index": 1,
+                "testId": "tests/structure.e2e.ts::checkout::pays",
+                "status": "passed",
+                "startedAt": "2026-12-04T15:44:36.870Z",
+                "durationMs": 4,
+                "steps": [],
+                "secondaryErrors": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "results": [
+      {
+        "id": "ad038e6a17849226f8731dbaf797674e14b5f25d5435761df5a95e47a07abbde",
+        "testId": "setup::tests/auth.setup.e2e.ts::log%20in",
+        "kind": "setup",
+        "declarationIndex": 0,
+        "titlePath": [
+          "log in"
+        ],
+        "file": "tests/auth.setup.e2e.ts",
+        "source": {
+          "file": "tests/auth.setup.e2e.ts",
+          "line": 4,
+          "column": 6
+        },
+        "targetId": "wide",
+        "platform": "web",
+        "agent": "default",
+        "repeat": 0,
+        "tags": [],
+        "selected": true,
+        "status": "passed",
+        "attempts": [
+          {
+            "id": "01a241ba-7991-71e0-83ea-dab5e5c84387",
+            "index": 0,
+            "status": "passed",
+            "startedAt": "2026-12-04T15:44:29.585Z",
+            "durationMs": 2913,
+            "artifacts": [],
+            "secondaryErrors": [],
+            "cleanup": "complete",
+            "environment": {
+              "browser": "chromium 159.0.8154.6",
+              "user agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36"
+            },
+            "steps": [
+              {
+                "id": "01a241ba-7991-71e0-83ea-dab5e5c84387:0",
+                "index": 0,
+                "kind": "app",
+                "api": "app.open",
+                "label": "/login",
+                "status": "passed",
+                "startedAt": "2026-12-04T15:44:31.395Z",
+                "durationMs": 449,
+                "events": [],
+                "artifacts": [],
+                "screen": {
+                  "location": "http://127.0.0.1:33485/login",
+                  "nodes": 4,
+                  "changes": []
+                },
+                "source": {
+                  "file": "tests/auth.setup.e2e.ts",
+                  "line": 5,
+                  "column": 13
+                }
+              },
+              {
+                "id": "01a241ba-7991-71e0-83ea-dab5e5c84387:1",
+                "index": 1,
+                "kind": "locator",
+                "api": "locator.fill",
+                "label": "getByLabel(\"Username\")",
+                "status": "passed",
+                "startedAt": "2026-12-04T15:44:31.854Z",
+                "durationMs": 383,
+                "events": [
+                  {
+                    "kind": "engine",
+                    "name": "fill",
+                    "startedAt": "2026-12-04T15:44:31.855Z",
+                    "durationMs": 382,
+                    "status": "passed",
+                    "detail": "fill textbox \"Username\""
+                  }
+                ],
+                "artifacts": [],
+                "screen": {
+                  "location": "http://127.0.0.1:33485/login",
+                  "nodes": 4,
+                  "since": 0,
+                  "changes": [
+                    "changed textbox \"Username\" value=\"fixture\" (was: textbox \"Username\")"
+                  ]
+                },
+                "source": {
+                  "file": "tests/auth.setup.e2e.ts",
+                  "line": 6,
+                  "column": 39
+                }
+              },
+              {
+                "id": "01a241ba-7991-71e0-83ea-dab5e5c84387:2",
+                "index": 2,
+                "kind": "locator",
+                "api": "locator.tap",
+                "label": "getByRole(\"button\", name: \"Sign in\")",
+                "status": "passed",
+                "startedAt": "2026-12-04T15:44:32.240Z",
+                "durationMs": 195,
+                "events": [
+                  {
+                    "kind": "navigation",
+                    "startedAt": "2026-12-04T15:44:32.379Z",
+                    "durationMs": 0,
+                    "status": "passed",
+                    "detail": "navigated to http://127.0.0.1:33485/dashboard?u=fixture"
+                  },
+                  {
+                    "kind": "engine",
+                    "name": "tap",
+                    "startedAt": "2026-12-04T15:44:32.240Z",
+                    "durationMs": 195,
+                    "status": "passed",
+                    "detail": "tap button \"Sign in\""
+                  }
+                ],
+                "artifacts": [],
+                "screen": {
+                  "location": "http://127.0.0.1:33485/dashboard?u=fixture",
+                  "nodes": 2,
+                  "since": 1,
+                  "changes": [
+                    "changed document \"Dashboard\" (was: document \"Login\")",
+                    "added heading \"Dashboard\"",
+                    "removed text=\"Username\"",
+                    "removed textbox \"Username\" value=\"fixture\"",
+                    "removed button \"Sign in\""
+                  ]
+                },
+                "source": {
+                  "file": "tests/auth.setup.e2e.ts",
+                  "line": 7,
+                  "column": 47
+                }
+              },
+              {
+                "id": "01a241ba-7991-71e0-83ea-dab5e5c84387:3",
+                "index": 3,
+                "kind": "assertion",
+                "api": "expect.toHaveURL",
+                "label": "/\\/dashboard/",
+                "status": "passed",
+                "startedAt": "2026-12-04T15:44:32.436Z",
+                "durationMs": 1,
+                "events": [],
+                "artifacts": [],
+                "source": {
+                  "file": "tests/auth.setup.e2e.ts",
+                  "line": 8,
+                  "column": 25
+                }
+              },
+              {
+                "id": "01a241ba-7991-71e0-83ea-dab5e5c84387:4",
+                "index": 4,
+                "kind": "session",
+                "api": "session.save",
+                "label": "user",
+                "status": "passed",
+                "startedAt": "2026-12-04T15:44:32.439Z",
+                "durationMs": 25,
+                "events": [],
+                "artifacts": [],
+                "source": {
+                  "file": "tests/auth.setup.e2e.ts",
+                  "line": 9,
+                  "column": 17
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "c41657832305e2811231bd0fa3d101dd43c4b777f435007cae19ac79e891331d",
+        "testId": "setup::tests/auth.setup.e2e.ts::log%20in",
+        "kind": "setup",
+        "declarationIndex": 0,
+        "titlePath": [
+          "log in"
+        ],
+        "file": "tests/auth.setup.e2e.ts",
+        "source": {
+          "file": "tests/auth.setup.e2e.ts",
+          "line": 4,
+          "column": 6
+        },
+        "targetId": "narrow",
+        "platform": "web",
+        "agent": "default",
+        "repeat": 0,
+        "tags": [],
+        "selected": true,
+        "status": "passed",
+        "attempts": [
+          {
+            "id": "01a241ba-7986-7800-985a-4512096d1ac7",
+            "index": 0,
+            "status": "passed",
+            "startedAt": "2026-12-04T15:44:29.575Z",
+            "durationMs": 2937,
+            "artifacts": [],
+            "secondaryErrors": [],
+            "cleanup": "complete",
+            "environment": {
+              "browser": "chromium 159.0.8154.6",
+              "user agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36"
+            },
+            "steps": [
+              {
+                "id": "01a241ba-7986-7800-985a-4512096d1ac7:0",
+                "index": 0,
+                "kind": "app",
+                "api": "app.open",
+                "label": "/login",
+                "status": "passed",
+                "startedAt": "2026-12-04T15:44:31.394Z",
+                "durationMs": 455,
+                "events": [],
+                "artifacts": [],
+                "screen": {
+                  "location": "http://127.0.0.1:41847/login",
+                  "nodes": 4,
+                  "changes": []
+                },
+                "source": {
+                  "file": "tests/auth.setup.e2e.ts",
+                  "line": 5,
+                  "column": 13
+                }
+              },
+              {
+                "id": "01a241ba-7986-7800-985a-4512096d1ac7:1",
+                "index": 1,
+                "kind": "locator",
+                "api": "locator.fill",
+                "label": "getByLabel(\"Username\")",
+                "status": "passed",
+                "startedAt": "2026-12-04T15:44:31.856Z",
+                "durationMs": 385,
+                "events": [
+                  {
+                    "kind": "engine",
+                    "name": "fill",
+                    "startedAt": "2026-12-04T15:44:31.858Z",
+                    "durationMs": 383,
+                    "status": "passed",
+                    "detail": "fill textbox \"Username\""
+                  }
+                ],
+                "artifacts": [],
+                "screen": {
+                  "location": "http://127.0.0.1:41847/login",
+                  "nodes": 4,
+                  "since": 0,
+                  "changes": [
+                    "changed textbox \"Username\" value=\"fixture\" (was: textbox \"Username\")"
+                  ]
+                },
+                "source": {
+                  "file": "tests/auth.setup.e2e.ts",
+                  "line": 6,
+                  "column": 39
+                }
+              },
+              {
+                "id": "01a241ba-7986-7800-985a-4512096d1ac7:2",
+                "index": 2,
+                "kind": "locator",
+                "api": "locator.tap",
+                "label": "getByRole(\"button\", name: \"Sign in\")",
+                "status": "passed",
+                "startedAt": "2026-12-04T15:44:32.244Z",
+                "durationMs": 203,
+                "events": [
+                  {
+                    "kind": "navigation",
+                    "startedAt": "2026-12-04T15:44:32.405Z",
+                    "durationMs": 0,
+                    "status": "passed",
+                    "detail": "navigated to http://127.0.0.1:41847/dashboard?u=fixture"
+                  },
+                  {
+                    "kind": "engine",
+                    "name": "tap",
+                    "startedAt": "2026-12-04T15:44:32.245Z",
+                    "durationMs": 202,
+                    "status": "passed",
+                    "detail": "tap button \"Sign in\""
+                  }
+                ],
+                "artifacts": [],
+                "screen": {
+                  "location": "http://127.0.0.1:41847/dashboard?u=fixture",
+                  "nodes": 2,
+                  "since": 1,
+                  "changes": [
+                    "changed document \"Dashboard\" (was: document \"Login\")",
+                    "added heading \"Dashboard\"",
+                    "removed text=\"Username\"",
+                    "removed textbox \"Username\" value=\"fixture\"",
+                    "removed button \"Sign in\""
+                  ]
+                },
+                "source": {
+                  "file": "tests/auth.setup.e2e.ts",
+                  "line": 7,
+                  "column": 47
+                }
+              },
+              {
+                "id": "01a241ba-7986-7800-985a-4512096d1ac7:3",
+                "index": 3,
+                "kind": "assertion",
+                "api": "expect.toHaveURL",
+                "label": "/\\/dashboard/",
+                "status": "passed",
+                "startedAt": "2026-12-04T15:44:32.450Z",
+                "durationMs": 3,
+                "events": [],
+                "artifacts": [],
+                "source": {
+                  "file": "tests/auth.setup.e2e.ts",
+                  "line": 8,
+                  "column": 25
+                }
+              },
+              {
+                "id": "01a241ba-7986-7800-985a-4512096d1ac7:4",
+                "index": 4,
+                "kind": "session",
+                "api": "session.save",
+                "label": "user",
+                "status": "passed",
+                "startedAt": "2026-12-04T15:44:32.454Z",
+                "durationMs": 25,
+                "events": [],
+                "artifacts": [],
+                "source": {
+                  "file": "tests/auth.setup.e2e.ts",
+                  "line": 9,
+                  "column": 17
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "9335f136fcd28376e28ae51f44b38caf5955dcce9c3119f69d1bf4d576299261",
+        "testId": "tests/duplicate.e2e.ts::duplicate%20title",
+        "kind": "test",
+        "declarationIndex": 0,
+        "titlePath": [
+          "duplicate title"
+        ],
+        "file": "tests/duplicate.e2e.ts",
+        "source": {
+          "file": "tests/duplicate.e2e.ts",
+          "line": 4,
+          "column": 1
+        },
+        "targetId": "wide",
+        "platform": "web",
+        "agent": "default",
+        "repeat": 0,
+        "tags": [],
+        "selected": true,
+        "status": "passed",
+        "attempts": [
+          {
+            "id": "01a241ba-850e-7c0e-9b1f-97f721c11ff1",
+            "index": 0,
+            "status": "passed",
+            "startedAt": "2026-12-04T15:44:32.526Z",
+            "durationMs": 27,
+            "artifacts": [],
+            "secondaryErrors": [],
+            "cleanup": "complete",
+            "steps": []
+          }
+        ]
+      },
+      {
+        "id": "904df55aed56b777a31b70998945cab879040d8ec73ffe2e067b1e425946c812",
+        "testId": "tests/duplicate.e2e.ts::duplicate%20title",
+        "kind": "test",
+        "declarationIndex": 0,
+        "titlePath": [
+          "duplicate title"
+        ],
+        "file": "tests/duplicate.e2e.ts",
+        "source": {
+          "file": "tests/duplicate.e2e.ts",
+          "line": 4,
+          "column": 1
+        },
+        "targetId": "narrow",
+        "platform": "web",
+        "agent": "default",
+        "repeat": 0,
+        "tags": [],
+        "selected": true,
+        "status": "passed",
+        "attempts": [
+          {
+            "id": "01a241ba-8ca1-7e73-9fcb-a2e73c781805",
+            "index": 0,
+            "status": "passed",
+            "startedAt": "2026-12-04T15:44:34.466Z",
+            "durationMs": 1860,
+            "artifacts": [],
+            "secondaryErrors": [],
+            "cleanup": "complete",
+            "steps": []
+          }
+        ]
+      },
+      {
+        "id": "6b3a61296a717cd77fcee5698d73c724a707807090c00620158c884d1f69f69a",
+        "testId": "tests/nested/duplicate.e2e.ts::duplicate%20title",
+        "kind": "test",
+        "declarationIndex": 0,
+        "titlePath": [
+          "duplicate title"
+        ],
+        "file": "tests/nested/duplicate.e2e.ts",
+        "source": {
+          "file": "tests/nested/duplicate.e2e.ts",
+          "line": 4,
+          "column": 1
+        },
+        "targetId": "wide",
+        "platform": "web",
+        "agent": "default",
+        "repeat": 0,
+        "tags": [],
+        "selected": true,
+        "status": "passed",
+        "attempts": [
+          {
+            "id": "01a241ba-89e7-7c39-97e6-154e410bb36f",
+            "index": 0,
+            "status": "passed",
+            "startedAt": "2026-12-04T15:44:33.768Z",
+            "durationMs": 1656,
+            "artifacts": [],
+            "secondaryErrors": [],
+            "cleanup": "complete",
+            "steps": []
+          }
+        ]
+      },
+      {
+        "id": "cef6ccc8966e961ad8c0ec86c7dc43b7c9966ea89231d33c11c4d755af8efceb",
+        "testId": "tests/nested/duplicate.e2e.ts::duplicate%20title",
+        "kind": "test",
+        "declarationIndex": 0,
+        "titlePath": [
+          "duplicate title"
+        ],
+        "file": "tests/nested/duplicate.e2e.ts",
+        "source": {
+          "file": "tests/nested/duplicate.e2e.ts",
+          "line": 4,
+          "column": 1
+        },
+        "targetId": "narrow",
+        "platform": "web",
+        "agent": "default",
+        "repeat": 0,
+        "tags": [],
+        "selected": true,
+        "status": "passed",
+        "attempts": [
+          {
+            "id": "01a241ba-9695-7edd-852f-7e47a7e217bc",
+            "index": 0,
+            "status": "passed",
+            "startedAt": "2026-12-04T15:44:37.014Z",
+            "durationMs": 1064,
+            "artifacts": [],
+            "secondaryErrors": [],
+            "cleanup": "complete",
+            "steps": []
+          }
+        ]
+      },
+      {
+        "id": "57a8d92e4fdc941f2d2a51bbe81d9bbe04863d206d3c0ecb4a2ff9cca9ea9284",
+        "testId": "tests/outcomes.e2e.ts::passes",
+        "kind": "test",
+        "declarationIndex": 0,
+        "titlePath": [
+          "passes"
+        ],
+        "file": "tests/outcomes.e2e.ts",
+        "source": {
+          "file": "tests/outcomes.e2e.ts",
+          "line": 5,
+          "column": 1
+        },
+        "targetId": "wide",
+        "platform": "web",
+        "agent": "default",
+        "repeat": 0,
+        "tags": [],
+        "selected": true,
+        "status": "passed",
+        "attempts": [
+          {
+            "id": "01a241ba-89f0-72fa-81e9-bac37bad683a",
+            "index": 0,
+            "status": "passed",
+            "startedAt": "2026-12-04T15:44:33.776Z",
+            "durationMs": 2081,
+            "artifacts": [],
+            "secondaryErrors": [],
+            "cleanup": "complete",
+            "environment": {
+              "browser": "chromium 159.0.8154.6",
+              "user agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36"
+            },
+            "steps": [
+              {
+                "id": "01a241ba-89f0-72fa-81e9-bac37bad683a:0",
+                "index": 0,
+                "kind": "app",
+                "api": "app.open",
+                "label": "/",
+                "status": "passed",
+                "startedAt": "2026-12-04T15:44:35.341Z",
+                "durationMs": 306,
+                "events": [],
+                "artifacts": [],
+                "screen": {
+                  "location": "http://127.0.0.1:33485/",
+                  "nodes": 3,
+                  "changes": []
+                },
+                "source": {
+                  "file": "tests/outcomes.e2e.ts",
+                  "line": 6,
+                  "column": 13
+                }
+              },
+              {
+                "id": "01a241ba-89f0-72fa-81e9-bac37bad683a:1",
+                "index": 1,
+                "kind": "assertion",
+                "api": "expect.toHaveText",
+                "label": "locator(\"h1\")",
+                "status": "passed",
+                "startedAt": "2026-12-04T15:44:35.656Z",
+                "durationMs": 163,
+                "events": [
+                  {
+                    "kind": "poll",
+                    "name": "expect",
+                    "startedAt": "2026-12-04T15:44:35.656Z",
+                    "durationMs": 163,
+                    "status": "passed",
+                    "count": 1
+                  }
+                ],
+                "artifacts": [],
+                "source": {
+                  "file": "tests/outcomes.e2e.ts",
+                  "line": 7,
+                  "column": 39
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "e70b50249cebfb662e72754da1ad059cb4622674427016ff0810d81a9b5496de",
+        "testId": "tests/outcomes.e2e.ts::passes",
+        "kind": "test",
+        "declarationIndex": 0,
+        "titlePath": [
+          "passes"
+        ],
+        "file": "tests/outcomes.e2e.ts",
+        "source": {
+          "file": "tests/outcomes.e2e.ts",
+          "line": 5,
+          "column": 1
+        },
+        "targetId": "narrow",
+        "platform": "web",
+        "agent": "default",
+        "repeat": 0,
+        "tags": [],
+        "selected": true,
+        "status": "passed",
+        "attempts": [
+          {
+            "id": "01a241ba-96d7-7a5e-92ca-a0eea50d0c91",
+            "index": 0,
+            "status": "passed",
+            "startedAt": "2026-12-04T15:44:37.080Z",
+            "durationMs": 1298,
+            "artifacts": [],
+            "secondaryErrors": [],
+            "cleanup": "complete",
+            "environment": {
+              "browser": "chromium 159.0.8154.6",
+              "user agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36"
+            },
+            "steps": [
+              {
+                "id": "01a241ba-96d7-7a5e-92ca-a0eea50d0c91:0",
+                "index": 0,
+                "kind": "app",
+                "api": "app.open",
+                "label": "/",
+                "status": "passed",
+                "startedAt": "2026-12-04T15:44:38.103Z",
+                "durationMs": 154,
+                "events": [],
+                "artifacts": [],
+                "screen": {
+                  "location": "http://127.0.0.1:41847/",
+                  "nodes": 3,
+                  "changes": []
+                },
+                "source": {
+                  "file": "tests/outcomes.e2e.ts",
+                  "line": 6,
+                  "column": 13
+                }
+              },
+              {
+                "id": "01a241ba-96d7-7a5e-92ca-a0eea50d0c91:1",
+                "index": 1,
+                "kind": "assertion",
+                "api": "expect.toHaveText",
+                "label": "locator(\"h1\")",
+                "status": "passed",
+                "startedAt": "2026-12-04T15:44:38.261Z",
+                "durationMs": 101,
+                "events": [
+                  {
+                    "kind": "poll",
+                    "name": "expect",
+                    "startedAt": "2026-12-04T15:44:38.262Z",
+                    "durationMs": 101,
+                    "status": "passed",
+                    "count": 1
+                  }
+                ],
+                "artifacts": [],
+                "source": {
+                  "file": "tests/outcomes.e2e.ts",
+                  "line": 7,
+                  "column": 39
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "61ec727af7bebd70039947080d3c9474fe1140eff7a4ad6997e432175bd07aec",
+        "testId": "tests/outcomes.e2e.ts::fails%20on%20assertion",
+        "kind": "test",
+        "declarationIndex": 1,
+        "titlePath": [
+          "fails on assertion"
+        ],
+        "file": "tests/outcomes.e2e.ts",
+        "source": {
+          "file": "tests/outcomes.e2e.ts",
+          "line": 10,
+          "column": 1
+        },
+        "targetId": "wide",
+        "platform": "web",
+        "agent": "default",
+        "repeat": 0,
+        "tags": [],
+        "selected": true,
+        "status": "failed",
+        "attempts": [
+          {
+            "id": "01a241ba-9215-7108-acb3-3f0dd4dbffc6",
+            "index": 0,
+            "status": "failed",
+            "startedAt": "2026-12-04T15:44:35.861Z",
+            "durationMs": 5512,
+            "artifacts": [
+              {
+                "id": "01a241ba-9215-7108-acb3-3f0dd4dbffc6:artifact:0",
+                "kind": "log",
+                "mediaType": "text/plain",
+                "redaction": "complete",
+                "producer": {
+                  "kind": "attempt"
+                },
+                "path": "outcomes-fails-on-assertion-61ec727af7bebd70/attempt-1/screen-at-failure.txt",
+                "size": 83,
+                "sha256": "4ef230465f6d25e18e42050b76241afe5340a2fe4fee62c015196d320a3d4e6a"
+              },
+              {
+                "id": "01a241ba-9215-7108-acb3-3f0dd4dbffc6:artifact:1",
+                "kind": "screenshot",
+                "mediaType": "image/png",
+                "redaction": "complete",
+                "producer": {
+                  "kind": "attempt"
+                },
+                "path": "outcomes-fails-on-assertion-61ec727af7bebd70/attempt-1/screenshots/001-failure.png",
+                "size": 8298,
+                "sha256": "96dc363a9d710e82ab2099d4cf5c096e453dec4beffc8ad36997af674272740c"
+              }
+            ],
+            "error": {
+              "category": "test",
+              "code": "ASSERTION_FAILED",
+              "message": "expect.toHaveText failed\nlocator: locator(\"h1\")\nexpected: text \"Something else\"\nobserved: text \"Fixture home\" (match count 1)",
+              "retryable": false,
+              "phase": "body",
+              "details": {
+                "locator": "locator(\"h1\")",
+                "expected": "text \"Something else\"",
+                "observed": "text \"Fixture home\"",
+                "matches": 1
+              },
+              "source": {
+                "file": "tests/outcomes.e2e.ts",
+                "line": 12,
+                "column": 3
+              }
+            },
+            "secondaryErrors": [],
+            "cleanup": "complete",
+            "environment": {
+              "browser": "chromium 159.0.8154.6",
+              "user agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36"
+            },
+            "failure": {
+              "url": "http://127.0.0.1:33485/",
+              "viewport": {
+                "width": 1280,
+                "height": 720
+              },
+              "nodes": 3,
+              "screen": "01a241ba-9215-7108-acb3-3f0dd4dbffc6:artifact:0",
+              "screenshot": "01a241ba-9215-7108-acb3-3f0dd4dbffc6:artifact:1"
+            },
+            "steps": [
+              {
+                "id": "01a241ba-9215-7108-acb3-3f0dd4dbffc6:0",
+                "index": 0,
+                "kind": "app",
+                "api": "app.open",
+                "label": "/",
+                "status": "passed",
+                "startedAt": "2026-12-04T15:44:35.891Z",
+                "durationMs": 287,
+                "events": [],
+                "artifacts": [],
+                "screen": {
+                  "location": "http://127.0.0.1:33485/",
+                  "nodes": 3,
+                  "changes": []
+                },
+                "source": {
+                  "file": "tests/outcomes.e2e.ts",
+                  "line": 11,
+                  "column": 13
+                }
+              },
+              {
+                "id": "01a241ba-9215-7108-acb3-3f0dd4dbffc6:1",
+                "index": 1,
+                "kind": "assertion",
+                "api": "expect.toHaveText",
+                "label": "locator(\"h1\")",
+                "status": "failed",
+                "startedAt": "2026-12-04T15:44:36.180Z",
+                "durationMs": 5010,
+                "events": [
+                  {
+                    "kind": "poll",
+                    "name": "expect",
+                    "startedAt": "2026-12-04T15:44:36.180Z",
+                    "durationMs": 5009,
+                    "status": "failed",
+                    "count": 49,
+                    "detail": "text \"Fixture home\" (1 match) x49"
+                  }
+                ],
+                "artifacts": [],
+                "source": {
+                  "file": "tests/outcomes.e2e.ts",
+                  "line": 12,
+                  "column": 39
+                },
+                "error": {
+                  "category": "test",
+                  "code": "ASSERTION_FAILED",
+                  "message": "expect.toHaveText failed\nlocator: locator(\"h1\")\nexpected: text \"Something else\"\nobserved: text \"Fixture home\" (match count 1)",
+                  "retryable": false,
+                  "details": {
+                    "locator": "locator(\"h1\")",
+                    "expected": "text \"Something else\"",
+                    "observed": "text \"Fixture home\"",
+                    "matches": 1
+                  },
+                  "source": {
+                    "file": "tests/outcomes.e2e.ts",
+                    "line": 12,
+                    "column": 3
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "4e42c1e233c511ba6c8255c162733a000bac4dd5d03c837f947d3d447cf8fdb5",
+        "testId": "tests/outcomes.e2e.ts::fails%20on%20assertion",
+        "kind": "test",
+        "declarationIndex": 1,
+        "titlePath": [
+          "fails on assertion"
+        ],
+        "file": "tests/outcomes.e2e.ts",
+        "source": {
+          "file": "tests/outcomes.e2e.ts",
+          "line": 10,
+          "column": 1
+        },
+        "targetId": "narrow",
+        "platform": "web",
+        "agent": "default",
+        "repeat": 0,
+        "tags": [],
+        "selected": true,
+        "status": "failed",
+        "attempts": [
+          {
+            "id": "01a241ba-9bed-7fdc-8c03-ce66f5b7b01d",
+            "index": 0,
+            "status": "failed",
+            "startedAt": "2026-12-04T15:44:38.381Z",
+            "durationMs": 5392,
+            "artifacts": [
+              {
+                "id": "01a241ba-9bed-7fdc-8c03-ce66f5b7b01d:artifact:0",
+                "kind": "log",
+                "mediaType": "text/plain",
+                "redaction": "complete",
+                "producer": {
+                  "kind": "attempt"
+                },
+                "path": "outcomes-fails-on-assertion-4e42c1e233c511ba/attempt-1/screen-at-failure.txt",
+                "size": 83,
+                "sha256": "4ef230465f6d25e18e42050b76241afe5340a2fe4fee62c015196d320a3d4e6a"
+              },
+              {
+                "id": "01a241ba-9bed-7fdc-8c03-ce66f5b7b01d:artifact:1",
+                "kind": "screenshot",
+                "mediaType": "image/png",
+                "redaction": "complete",
+                "producer": {
+                  "kind": "attempt"
+                },
+                "path": "outcomes-fails-on-assertion-4e42c1e233c511ba/attempt-1/screenshots/001-failure.png",
+                "size": 8298,
+                "sha256": "96dc363a9d710e82ab2099d4cf5c096e453dec4beffc8ad36997af674272740c"
+              }
+            ],
+            "error": {
+              "category": "test",
+              "code": "ASSERTION_FAILED",
+              "message": "expect.toHaveText failed\nlocator: locator(\"h1\")\nexpected: text \"Something else\"\nobserved: text \"Fixture home\" (match count 1)",
+              "retryable": false,
+              "phase": "body",
+              "details": {
+                "locator": "locator(\"h1\")",
+                "expected": "text \"Something else\"",
+                "observed": "text \"Fixture home\"",
+                "matches": 1
+              },
+              "source": {
+                "file": "tests/outcomes.e2e.ts",
+                "line": 12,
+                "column": 3
+              }
+            },
+            "secondaryErrors": [],
+            "cleanup": "complete",
+            "environment": {
+              "browser": "chromium 159.0.8154.6",
+              "user agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36"
+            },
+            "failure": {
+              "url": "http://127.0.0.1:41847/",
+              "viewport": {
+                "width": 1280,
+                "height": 720
+              },
+              "nodes": 3,
+              "screen": "01a241ba-9bed-7fdc-8c03-ce66f5b7b01d:artifact:0",
+              "screenshot": "01a241ba-9bed-7fdc-8c03-ce66f5b7b01d:artifact:1"
+            },
+            "steps": [
+              {
+                "id": "01a241ba-9bed-7fdc-8c03-ce66f5b7b01d:0",
+                "index": 0,
+                "kind": "app",
+                "api": "app.open",
+                "label": "/",
+                "status": "passed",
+                "startedAt": "2026-12-04T15:44:38.393Z",
+                "durationMs": 112,
+                "events": [],
+                "artifacts": [],
+                "screen": {
+                  "location": "http://127.0.0.1:41847/",
+                  "nodes": 3,
+                  "changes": []
+                },
+                "source": {
+                  "file": "tests/outcomes.e2e.ts",
+                  "line": 11,
+                  "column": 13
+                }
+              },
+              {
+                "id": "01a241ba-9bed-7fdc-8c03-ce66f5b7b01d:1",
+                "index": 1,
+                "kind": "assertion",
+                "api": "expect.toHaveText",
+                "label": "locator(\"h1\")",
+                "status": "failed",
+                "startedAt": "2026-12-04T15:44:38.507Z",
+                "durationMs": 5011,
+                "events": [
+                  {
+                    "kind": "poll",
+                    "name": "expect",
+                    "startedAt": "2026-12-04T15:44:38.507Z",
+                    "durationMs": 5010,
+                    "status": "failed",
+                    "count": 51,
+                    "detail": "text \"Fixture home\" (1 match) x51"
+                  }
+                ],
+                "artifacts": [],
+                "source": {
+                  "file": "tests/outcomes.e2e.ts",
+                  "line": 12,
+                  "column": 39
+                },
+                "error": {
+                  "category": "test",
+                  "code": "ASSERTION_FAILED",
+                  "message": "expect.toHaveText failed\nlocator: locator(\"h1\")\nexpected: text \"Something else\"\nobserved: text \"Fixture home\" (match count 1)",
+                  "retryable": false,
+                  "details": {
+                    "locator": "locator(\"h1\")",
+                    "expected": "text \"Something else\"",
+                    "observed": "text \"Fixture home\"",
+                    "matches": 1
+                  },
+                  "source": {
+                    "file": "tests/outcomes.e2e.ts",
+                    "line": 12,
+                    "column": 3
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "918b39c56d6325a5b4dd68bc141bc0f3d844c309092f25b940d342d5b2f1e6c0",
+        "testId": "tests/outcomes.e2e.ts::is%20skipped",
+        "kind": "test",
+        "declarationIndex": 2,
+        "titlePath": [
+          "is skipped"
+        ],
+        "file": "tests/outcomes.e2e.ts",
+        "source": {
+          "file": "tests/outcomes.e2e.ts",
+          "line": 15,
+          "column": 1
+        },
+        "targetId": "wide",
+        "platform": "web",
+        "agent": "default",
+        "repeat": 0,
+        "tags": [],
+        "selected": true,
+        "status": "skipped",
+        "skip": {
+          "cause": "explicit",
+          "reason": "fixture: intentional skip"
+        },
+        "attempts": []
+      },
+      {
+        "id": "d2da7a729d157d33befc1e1b63fae83f064bf7f570ca7a0ac952e8170721561f",
+        "testId": "tests/outcomes.e2e.ts::is%20skipped",
+        "kind": "test",
+        "declarationIndex": 2,
+        "titlePath": [
+          "is skipped"
+        ],
+        "file": "tests/outcomes.e2e.ts",
+        "source": {
+          "file": "tests/outcomes.e2e.ts",
+          "line": 15,
+          "column": 1
+        },
+        "targetId": "narrow",
+        "platform": "web",
+        "agent": "default",
+        "repeat": 0,
+        "tags": [],
+        "selected": true,
+        "status": "skipped",
+        "skip": {
+          "cause": "explicit",
+          "reason": "fixture: intentional skip"
+        },
+        "attempts": []
+      },
+      {
+        "id": "39c78e2302dea2a8b5bb7055453bcb2cf4e763af69260b959d9845dfd1330703",
+        "testId": "tests/outcomes.e2e.ts::times%20out",
+        "kind": "test",
+        "declarationIndex": 3,
+        "titlePath": [
+          "times out"
+        ],
+        "file": "tests/outcomes.e2e.ts",
+        "source": {
+          "file": "tests/outcomes.e2e.ts",
+          "line": 19,
+          "column": 1
+        },
+        "targetId": "wide",
+        "platform": "web",
+        "agent": "default",
+        "repeat": 0,
+        "tags": [],
+        "selected": true,
+        "status": "timed-out",
+        "attempts": [
+          {
+            "id": "01a241ba-a7a4-7419-b639-fc876a7eaf9a",
+            "index": 0,
+            "status": "timed-out",
+            "startedAt": "2026-12-04T15:44:41.380Z",
+            "durationMs": 1233,
+            "artifacts": [
+              {
+                "id": "01a241ba-a7a4-7419-b639-fc876a7eaf9a:artifact:0",
+                "kind": "log",
+                "mediaType": "text/plain",
+                "redaction": "complete",
+                "producer": {
+                  "kind": "attempt"
+                },
+                "path": "outcomes-times-out-39c78e2302dea2a8/attempt-1/screen-at-failure.txt",
+                "size": 47,
+                "sha256": "ca61669186d6e965d8478ebb3b6ed17ae57b2a3cab79ef8fe2e0fb9879bfcc5e"
+              },
+              {
+                "id": "01a241ba-a7a4-7419-b639-fc876a7eaf9a:artifact:1",
+                "kind": "screenshot",
+                "mediaType": "image/png",
+                "redaction": "complete",
+                "producer": {
+                  "kind": "attempt"
+                },
+                "path": "outcomes-times-out-39c78e2302dea2a8/attempt-1/screenshots/001-failure.png",
+                "size": 7800,
+                "sha256": "34db25f4a25d793da91ec1637a18f4f4167ef4f95a22d954c83f6d26738d6ddb"
+              }
+            ],
+            "error": {
+              "category": "test",
+              "code": "TEST_TIMEOUT",
+              "message": "test timed out after 1000 ms in phase body",
+              "retryable": false,
+              "phase": "body"
+            },
+            "secondaryErrors": [],
+            "cleanup": "complete",
+            "environment": {
+              "browser": "chromium 159.0.8154.6",
+              "user agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36"
+            },
+            "failure": {
+              "url": "http://127.0.0.1:33485/slow",
+              "viewport": {
+                "width": 1280,
+                "height": 720
+              },
+              "nodes": 2,
+              "screen": "01a241ba-a7a4-7419-b639-fc876a7eaf9a:artifact:0",
+              "screenshot": "01a241ba-a7a4-7419-b639-fc876a7eaf9a:artifact:1"
+            },
+            "steps": [
+              {
+                "id": "01a241ba-a7a4-7419-b639-fc876a7eaf9a:0",
+                "index": 0,
+                "kind": "app",
+                "api": "app.open",
+                "label": "/slow",
+                "status": "passed",
+                "startedAt": "2026-12-04T15:44:41.394Z",
+                "durationMs": 156,
+                "events": [],
+                "artifacts": [],
+                "screen": {
+                  "location": "http://127.0.0.1:33485/slow",
+                  "nodes": 2,
+                  "changes": []
+                },
+                "source": {
+                  "file": "tests/outcomes.e2e.ts",
+                  "line": 20,
+                  "column": 13
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "95a3a6488aea7eaa4983264b51b9db3bb6b0f42d08eba648ea22a1c1a8bdcc78",
+        "testId": "tests/outcomes.e2e.ts::times%20out",
+        "kind": "test",
+        "declarationIndex": 3,
+        "titlePath": [
+          "times out"
+        ],
+        "file": "tests/outcomes.e2e.ts",
+        "source": {
+          "file": "tests/outcomes.e2e.ts",
+          "line": 19,
+          "column": 1
+        },
+        "targetId": "narrow",
+        "platform": "web",
+        "agent": "default",
+        "repeat": 0,
+        "tags": [],
+        "selected": true,
+        "status": "timed-out",
+        "attempts": [
+          {
+            "id": "01a241ba-b10e-7fd8-b93e-dbc0b47cbc05",
+            "index": 0,
+            "status": "timed-out",
+            "startedAt": "2026-12-04T15:44:43.790Z",
+            "durationMs": 1286,
+            "artifacts": [
+              {
+                "id": "01a241ba-b10e-7fd8-b93e-dbc0b47cbc05:artifact:0",
+                "kind": "log",
+                "mediaType": "text/plain",
+                "redaction": "complete",
+                "producer": {
+                  "kind": "attempt"
+                },
+                "path": "outcomes-times-out-95a3a6488aea7eaa/attempt-1/screen-at-failure.txt",
+                "size": 47,
+                "sha256": "ca61669186d6e965d8478ebb3b6ed17ae57b2a3cab79ef8fe2e0fb9879bfcc5e"
+              },
+              {
+                "id": "01a241ba-b10e-7fd8-b93e-dbc0b47cbc05:artifact:1",
+                "kind": "screenshot",
+                "mediaType": "image/png",
+                "redaction": "complete",
+                "producer": {
+                  "kind": "attempt"
+                },
+                "path": "outcomes-times-out-95a3a6488aea7eaa/attempt-1/screenshots/001-failure.png",
+                "size": 7800,
+                "sha256": "34db25f4a25d793da91ec1637a18f4f4167ef4f95a22d954c83f6d26738d6ddb"
+              }
+            ],
+            "error": {
+              "category": "test",
+              "code": "TEST_TIMEOUT",
+              "message": "test timed out after 1000 ms in phase body",
+              "retryable": false,
+              "phase": "body"
+            },
+            "secondaryErrors": [],
+            "cleanup": "complete",
+            "environment": {
+              "browser": "chromium 159.0.8154.6",
+              "user agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36"
+            },
+            "failure": {
+              "url": "http://127.0.0.1:41847/slow",
+              "viewport": {
+                "width": 1280,
+                "height": 720
+              },
+              "nodes": 2,
+              "screen": "01a241ba-b10e-7fd8-b93e-dbc0b47cbc05:artifact:0",
+              "screenshot": "01a241ba-b10e-7fd8-b93e-dbc0b47cbc05:artifact:1"
+            },
+            "steps": [
+              {
+                "id": "01a241ba-b10e-7fd8-b93e-dbc0b47cbc05:0",
+                "index": 0,
+                "kind": "app",
+                "api": "app.open",
+                "label": "/slow",
+                "status": "passed",
+                "startedAt": "2026-12-04T15:44:43.806Z",
+                "durationMs": 182,
+                "events": [],
+                "artifacts": [],
+                "screen": {
+                  "location": "http://127.0.0.1:41847/slow",
+                  "nodes": 2,
+                  "changes": []
+                },
+                "source": {
+                  "file": "tests/outcomes.e2e.ts",
+                  "line": 20,
+                  "column": 13
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "3d877cf0537ed0bfce65c8d65934f4c2fdb0d9d1d9fe14b962bc0468ab8aa819",
+        "testId": "tests/outcomes.e2e.ts::is%20flaky",
+        "kind": "test",
+        "declarationIndex": 4,
+        "titlePath": [
+          "is flaky"
+        ],
+        "file": "tests/outcomes.e2e.ts",
+        "source": {
+          "file": "tests/outcomes.e2e.ts",
+          "line": 25,
+          "column": 1
+        },
+        "targetId": "wide",
+        "platform": "web",
+        "agent": "default",
+        "repeat": 0,
+        "tags": [],
+        "selected": true,
+        "status": "flaky",
+        "attempts": [
+          {
+            "id": "01a241ba-ac81-7400-9d7d-7e93f91258a6",
+            "index": 0,
+            "status": "failed",
+            "startedAt": "2026-12-04T15:44:42.625Z",
+            "durationMs": 431,
+            "artifacts": [
+              {
+                "id": "01a241ba-ac81-7400-9d7d-7e93f91258a6:artifact:0",
+                "kind": "log",
+                "mediaType": "text/plain",
+                "redaction": "complete",
+                "producer": {
+                  "kind": "attempt"
+                },
+                "path": "outcomes-is-flaky-3d877cf0537ed0bf/attempt-1/screen-at-failure.txt",
+                "size": 83,
+                "sha256": "4ef230465f6d25e18e42050b76241afe5340a2fe4fee62c015196d320a3d4e6a"
+              },
+              {
+                "id": "01a241ba-ac81-7400-9d7d-7e93f91258a6:artifact:1",
+                "kind": "screenshot",
+                "mediaType": "image/png",
+                "redaction": "complete",
+                "producer": {
+                  "kind": "attempt"
+                },
+                "path": "outcomes-is-flaky-3d877cf0537ed0bf/attempt-1/screenshots/001-failure.png",
+                "size": 8298,
+                "sha256": "96dc363a9d710e82ab2099d4cf5c096e453dec4beffc8ad36997af674272740c"
+              }
+            ],
+            "error": {
+              "category": "test",
+              "code": "ERROR",
+              "message": "fixture: first attempt fails",
+              "retryable": false,
+              "phase": "body",
+              "source": {
+                "file": "tests/outcomes.e2e.ts",
+                "line": 30,
+                "column": 11
+              }
+            },
+            "secondaryErrors": [],
+            "cleanup": "complete",
+            "environment": {
+              "browser": "chromium 159.0.8154.6",
+              "user agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36"
+            },
+            "failure": {
+              "url": "http://127.0.0.1:33485/",
+              "viewport": {
+                "width": 1280,
+                "height": 720
+              },
+              "nodes": 3,
+              "screen": "01a241ba-ac81-7400-9d7d-7e93f91258a6:artifact:0",
+              "screenshot": "01a241ba-ac81-7400-9d7d-7e93f91258a6:artifact:1"
+            },
+            "steps": [
+              {
+                "id": "01a241ba-ac81-7400-9d7d-7e93f91258a6:0",
+                "index": 0,
+                "kind": "app",
+                "api": "app.open",
+                "label": "/",
+                "status": "passed",
+                "startedAt": "2026-12-04T15:44:42.641Z",
+                "durationMs": 125,
+                "events": [],
+                "artifacts": [],
+                "screen": {
+                  "location": "http://127.0.0.1:33485/",
+                  "nodes": 3,
+                  "changes": []
+                },
+                "source": {
+                  "file": "tests/outcomes.e2e.ts",
+                  "line": 26,
+                  "column": 13
+                }
+              }
+            ]
+          },
+          {
+            "id": "01a241ba-ae3f-7b4e-b99c-ea9cf025e970",
+            "index": 1,
+            "status": "passed",
+            "startedAt": "2026-12-04T15:44:43.071Z",
+            "durationMs": 178,
+            "artifacts": [],
+            "secondaryErrors": [],
+            "cleanup": "complete",
+            "environment": {
+              "browser": "chromium 159.0.8154.6",
+              "user agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36"
+            },
+            "steps": [
+              {
+                "id": "01a241ba-ae3f-7b4e-b99c-ea9cf025e970:0",
+                "index": 0,
+                "kind": "app",
+                "api": "app.open",
+                "label": "/",
+                "status": "passed",
+                "startedAt": "2026-12-04T15:44:43.088Z",
+                "durationMs": 144,
+                "events": [],
+                "artifacts": [],
+                "screen": {
+                  "location": "http://127.0.0.1:33485/",
+                  "nodes": 3,
+                  "changes": []
+                },
+                "source": {
+                  "file": "tests/outcomes.e2e.ts",
+                  "line": 26,
+                  "column": 13
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "0ce5aa70cb6a409e3395fb29a93458dc5855fee68b9087b5393a30f816e20302",
+        "testId": "tests/outcomes.e2e.ts::is%20flaky",
+        "kind": "test",
+        "declarationIndex": 4,
+        "titlePath": [
+          "is flaky"
+        ],
+        "file": "tests/outcomes.e2e.ts",
+        "source": {
+          "file": "tests/outcomes.e2e.ts",
+          "line": 25,
+          "column": 1
+        },
+        "targetId": "narrow",
+        "platform": "web",
+        "agent": "default",
+        "repeat": 0,
+        "tags": [],
+        "selected": true,
+        "status": "passed",
+        "attempts": [
+          {
+            "id": "01a241ba-b61f-73a8-89fe-4ca34fe72f1e",
+            "index": 0,
+            "status": "passed",
+            "startedAt": "2026-12-04T15:44:45.087Z",
+            "durationMs": 174,
+            "artifacts": [],
+            "secondaryErrors": [],
+            "cleanup": "complete",
+            "environment": {
+              "browser": "chromium 159.0.8154.6",
+              "user agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36"
+            },
+            "steps": [
+              {
+                "id": "01a241ba-b61f-73a8-89fe-4ca34fe72f1e:0",
+                "index": 0,
+                "kind": "app",
+                "api": "app.open",
+                "label": "/",
+                "status": "passed",
+                "startedAt": "2026-12-04T15:44:45.103Z",
+                "durationMs": 143,
+                "events": [],
+                "artifacts": [],
+                "screen": {
+                  "location": "http://127.0.0.1:41847/",
+                  "nodes": 3,
+                  "changes": []
+                },
+                "source": {
+                  "file": "tests/outcomes.e2e.ts",
+                  "line": 26,
+                  "column": 13
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "4933bb06329c2dcf778473088cb3e44d5337947de449e0b733dd9e2949fd5bf5",
+        "testId": "tests/outcomes.e2e.ts::tagged%20smoke",
+        "kind": "test",
+        "declarationIndex": 5,
+        "titlePath": [
+          "tagged smoke"
+        ],
+        "file": "tests/outcomes.e2e.ts",
+        "source": {
+          "file": "tests/outcomes.e2e.ts",
+          "line": 35,
+          "column": 1
+        },
+        "targetId": "wide",
+        "platform": "web",
+        "agent": "default",
+        "repeat": 0,
+        "tags": [
+          "smoke"
+        ],
+        "selected": true,
+        "status": "passed",
+        "attempts": [
+          {
+            "id": "01a241ba-aef3-7702-8e44-1d073bf24b28",
+            "index": 0,
+            "status": "passed",
+            "startedAt": "2026-12-04T15:44:43.252Z",
+            "durationMs": 200,
+            "artifacts": [],
+            "secondaryErrors": [],
+            "cleanup": "complete",
+            "environment": {
+              "browser": "chromium 159.0.8154.6",
+              "user agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36"
+            },
+            "steps": [
+              {
+                "id": "01a241ba-aef3-7702-8e44-1d073bf24b28:0",
+                "index": 0,
+                "kind": "app",
+                "api": "app.open",
+                "label": "/",
+                "status": "passed",
+                "startedAt": "2026-12-04T15:44:43.271Z",
+                "durationMs": 159,
+                "events": [],
+                "artifacts": [],
+                "screen": {
+                  "location": "http://127.0.0.1:33485/",
+                  "nodes": 3,
+                  "changes": []
+                },
+                "source": {
+                  "file": "tests/outcomes.e2e.ts",
+                  "line": 36,
+                  "column": 13
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "bf9fc52dd66b67db4b90b62f639b9ccc45944553c0d9f2d373d9d886feb86fe7",
+        "testId": "tests/outcomes.e2e.ts::tagged%20smoke",
+        "kind": "test",
+        "declarationIndex": 5,
+        "titlePath": [
+          "tagged smoke"
+        ],
+        "file": "tests/outcomes.e2e.ts",
+        "source": {
+          "file": "tests/outcomes.e2e.ts",
+          "line": 35,
+          "column": 1
+        },
+        "targetId": "narrow",
+        "platform": "web",
+        "agent": "default",
+        "repeat": 0,
+        "tags": [
+          "smoke"
+        ],
+        "selected": true,
+        "status": "passed",
+        "attempts": [
+          {
+            "id": "01a241ba-b6cd-7e05-8c5e-81959e4218dc",
+            "index": 0,
+            "status": "passed",
+            "startedAt": "2026-12-04T15:44:45.262Z",
+            "durationMs": 151,
+            "artifacts": [],
+            "secondaryErrors": [],
+            "cleanup": "complete",
+            "environment": {
+              "browser": "chromium 159.0.8154.6",
+              "user agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36"
+            },
+            "steps": [
+              {
+                "id": "01a241ba-b6cd-7e05-8c5e-81959e4218dc:0",
+                "index": 0,
+                "kind": "app",
+                "api": "app.open",
+                "label": "/",
+                "status": "passed",
+                "startedAt": "2026-12-04T15:44:45.280Z",
+                "durationMs": 124,
+                "events": [],
+                "artifacts": [],
+                "screen": {
+                  "location": "http://127.0.0.1:41847/",
+                  "nodes": 3,
+                  "changes": []
+                },
+                "source": {
+                  "file": "tests/outcomes.e2e.ts",
+                  "line": 36,
+                  "column": 13
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "1219f3a3e5c338ed5a8321cefa09b6d50c4491abc1a5752939160ba78498985e",
+        "testId": "tests/session.e2e.ts::uses%20the%20saved%20session",
+        "kind": "test",
+        "declarationIndex": 0,
+        "titlePath": [
+          "uses the saved session"
+        ],
+        "file": "tests/session.e2e.ts",
+        "source": {
+          "file": "tests/session.e2e.ts",
+          "line": 4,
+          "column": 1
+        },
+        "targetId": "wide",
+        "platform": "web",
+        "agent": "default",
+        "repeat": 0,
+        "tags": [],
+        "selected": true,
+        "status": "passed",
+        "attempts": [
+          {
+            "id": "01a241ba-8531-783d-9b5c-4c299dd59a23",
+            "index": 0,
+            "status": "passed",
+            "startedAt": "2026-12-04T15:44:32.561Z",
+            "durationMs": 273,
+            "artifacts": [],
+            "secondaryErrors": [],
+            "cleanup": "complete",
+            "environment": {
+              "browser": "chromium 159.0.8154.6",
+              "user agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36"
+            },
+            "steps": [
+              {
+                "id": "01a241ba-8531-783d-9b5c-4c299dd59a23:0",
+                "index": 0,
+                "kind": "app",
+                "api": "app.open",
+                "label": "/dashboard",
+                "status": "passed",
+                "startedAt": "2026-12-04T15:44:32.623Z",
+                "durationMs": 191,
+                "events": [],
+                "artifacts": [],
+                "screen": {
+                  "location": "http://127.0.0.1:33485/dashboard",
+                  "nodes": 2,
+                  "changes": []
+                },
+                "source": {
+                  "file": "tests/session.e2e.ts",
+                  "line": 5,
+                  "column": 13
+                }
+              },
+              {
+                "id": "01a241ba-8531-783d-9b5c-4c299dd59a23:1",
+                "index": 1,
+                "kind": "assertion",
+                "api": "expect.toHaveURL",
+                "label": "/\\/dashboard/",
+                "status": "passed",
+                "startedAt": "2026-12-04T15:44:32.815Z",
+                "durationMs": 1,
+                "events": [],
+                "artifacts": [],
+                "source": {
+                  "file": "tests/session.e2e.ts",
+                  "line": 6,
+                  "column": 25
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "58e30d5bb061b682f2ffb3dc8fdb3041210e1aa1266eb9ca6ed0e4f9d0f00c36",
+        "testId": "tests/session.e2e.ts::uses%20the%20saved%20session",
+        "kind": "test",
+        "declarationIndex": 0,
+        "titlePath": [
+          "uses the saved session"
+        ],
+        "file": "tests/session.e2e.ts",
+        "source": {
+          "file": "tests/session.e2e.ts",
+          "line": 4,
+          "column": 1
+        },
+        "targetId": "narrow",
+        "platform": "web",
+        "agent": "default",
+        "repeat": 0,
+        "tags": [],
+        "selected": true,
+        "status": "passed",
+        "attempts": [
+          {
+            "id": "01a241ba-93fe-71de-9e0f-9ad640614884",
+            "index": 0,
+            "status": "passed",
+            "startedAt": "2026-12-04T15:44:36.350Z",
+            "durationMs": 336,
+            "artifacts": [],
+            "secondaryErrors": [],
+            "cleanup": "complete",
+            "environment": {
+              "browser": "chromium 159.0.8154.6",
+              "user agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36"
+            },
+            "steps": [
+              {
+                "id": "01a241ba-93fe-71de-9e0f-9ad640614884:0",
+                "index": 0,
+                "kind": "app",
+                "api": "app.open",
+                "label": "/dashboard",
+                "status": "passed",
+                "startedAt": "2026-12-04T15:44:36.409Z",
+                "durationMs": 243,
+                "events": [],
+                "artifacts": [],
+                "screen": {
+                  "location": "http://127.0.0.1:41847/dashboard",
+                  "nodes": 2,
+                  "changes": []
+                },
+                "source": {
+                  "file": "tests/session.e2e.ts",
+                  "line": 5,
+                  "column": 13
+                }
+              },
+              {
+                "id": "01a241ba-93fe-71de-9e0f-9ad640614884:1",
+                "index": 1,
+                "kind": "assertion",
+                "api": "expect.toHaveURL",
+                "label": "/\\/dashboard/",
+                "status": "passed",
+                "startedAt": "2026-12-04T15:44:36.657Z",
+                "durationMs": 4,
+                "events": [],
+                "artifacts": [],
+                "source": {
+                  "file": "tests/session.e2e.ts",
+                  "line": 6,
+                  "column": 25
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "7120a2408cb9f33e3dabd74cdf420326d6a98d4ec4c976327ca735fdddccfdf1",
+        "testId": "tests/special.e2e.ts::price%20is%20%245%20%28approx.%29%20%5Bbeta%5D%20%2Anew%2A",
+        "kind": "test",
+        "declarationIndex": 0,
+        "titlePath": [
+          "price is $5 (approx.) [beta] *new*"
+        ],
+        "file": "tests/special.e2e.ts",
+        "source": {
+          "file": "tests/special.e2e.ts",
+          "line": 4,
+          "column": 1
+        },
+        "targetId": "wide",
+        "platform": "web",
+        "agent": "default",
+        "repeat": 0,
+        "tags": [],
+        "selected": true,
+        "status": "passed",
+        "attempts": [
+          {
+            "id": "01a241ba-8a3c-7206-b102-0f803c8be3da",
+            "index": 0,
+            "status": "passed",
+            "startedAt": "2026-12-04T15:44:33.854Z",
+            "durationMs": 1547,
+            "artifacts": [],
+            "secondaryErrors": [],
+            "cleanup": "complete",
+            "steps": []
+          }
+        ]
+      },
+      {
+        "id": "3dd338123d217f25638d7540b7f248ebc41d07e96a32fc5491ce2fa8fb6aa323",
+        "testId": "tests/special.e2e.ts::price%20is%20%245%20%28approx.%29%20%5Bbeta%5D%20%2Anew%2A",
+        "kind": "test",
+        "declarationIndex": 0,
+        "titlePath": [
+          "price is $5 (approx.) [beta] *new*"
+        ],
+        "file": "tests/special.e2e.ts",
+        "source": {
+          "file": "tests/special.e2e.ts",
+          "line": 4,
+          "column": 1
+        },
+        "targetId": "narrow",
+        "platform": "web",
+        "agent": "default",
+        "repeat": 0,
+        "tags": [],
+        "selected": true,
+        "status": "passed",
+        "attempts": [
+          {
+            "id": "01a241ba-9559-72ee-87e5-f4c9dd694338",
+            "index": 0,
+            "status": "passed",
+            "startedAt": "2026-12-04T15:44:36.697Z",
+            "durationMs": 35,
+            "artifacts": [],
+            "secondaryErrors": [],
+            "cleanup": "complete",
+            "steps": []
+          }
+        ]
+      },
+      {
+        "id": "d5c9ed7a082351fd660bb6d6a077ebaef0d6b689a0ab812a280e2fc02d84db58",
+        "testId": "tests/special.e2e.ts::price%20is",
+        "kind": "test",
+        "declarationIndex": 1,
+        "titlePath": [
+          "price is"
+        ],
+        "file": "tests/special.e2e.ts",
+        "source": {
+          "file": "tests/special.e2e.ts",
+          "line": 6,
+          "column": 1
+        },
+        "targetId": "wide",
+        "platform": "web",
+        "agent": "default",
+        "repeat": 0,
+        "tags": [],
+        "selected": true,
+        "status": "passed",
+        "attempts": [
+          {
+            "id": "01a241ba-904c-7773-81a2-57cc85fb9118",
+            "index": 0,
+            "status": "passed",
+            "startedAt": "2026-12-04T15:44:35.404Z",
+            "durationMs": 38,
+            "artifacts": [],
+            "secondaryErrors": [],
+            "cleanup": "complete",
+            "steps": []
+          }
+        ]
+      },
+      {
+        "id": "6fd5e865b92d169c87fe73c09b0335c50fe7fc3fb666604941843c10df28396e",
+        "testId": "tests/special.e2e.ts::price%20is",
+        "kind": "test",
+        "declarationIndex": 1,
+        "titlePath": [
+          "price is"
+        ],
+        "file": "tests/special.e2e.ts",
+        "source": {
+          "file": "tests/special.e2e.ts",
+          "line": 6,
+          "column": 1
+        },
+        "targetId": "narrow",
+        "platform": "web",
+        "agent": "default",
+        "repeat": 0,
+        "tags": [],
+        "selected": true,
+        "status": "passed",
+        "attempts": [
+          {
+            "id": "01a241ba-957c-7f94-8d07-2632268c4326",
+            "index": 0,
+            "status": "passed",
+            "startedAt": "2026-12-04T15:44:36.733Z",
+            "durationMs": 32,
+            "artifacts": [],
+            "secondaryErrors": [],
+            "cleanup": "complete",
+            "steps": []
+          }
+        ]
+      },
+      {
+        "id": "527e38bd7184dc41503da33b8b12b4cbc62867cafe656f1b6e9b8414fc0acf30",
+        "testId": "tests/structure.e2e.ts::outer::inner::nested%20leaf",
+        "kind": "test",
+        "declarationIndex": 0,
+        "titlePath": [
+          "outer",
+          "inner",
+          "nested leaf"
+        ],
+        "file": "tests/structure.e2e.ts",
+        "source": {
+          "file": "tests/structure.e2e.ts",
+          "line": 5,
+          "column": 5
+        },
+        "targetId": "wide",
+        "platform": "web",
+        "agent": "default",
+        "repeat": 0,
+        "tags": [],
+        "selected": true,
+        "status": "passed",
+        "attempts": [
+          {
+            "id": "01a241ba-865d-755f-b975-533ae4a8885d",
+            "index": 0,
+            "status": "passed",
+            "startedAt": "2026-12-04T15:44:32.862Z",
+            "durationMs": 52,
+            "artifacts": [],
+            "secondaryErrors": [],
+            "cleanup": "complete",
+            "steps": []
+          }
+        ]
+      },
+      {
+        "id": "807567cb7f83949e46f13493c4f228e4cb76caa5cf178628b61ec804ab5a8937",
+        "testId": "tests/structure.e2e.ts::outer::inner::nested%20leaf",
+        "kind": "test",
+        "declarationIndex": 0,
+        "titlePath": [
+          "outer",
+          "inner",
+          "nested leaf"
+        ],
+        "file": "tests/structure.e2e.ts",
+        "source": {
+          "file": "tests/structure.e2e.ts",
+          "line": 5,
+          "column": 5
+        },
+        "targetId": "narrow",
+        "platform": "web",
+        "agent": "default",
+        "repeat": 0,
+        "tags": [],
+        "selected": true,
+        "status": "passed",
+        "attempts": [
+          {
+            "id": "01a241ba-95ba-76ba-a8f0-2a761d625f0f",
+            "index": 0,
+            "status": "passed",
+            "startedAt": "2026-12-04T15:44:36.794Z",
+            "durationMs": 30,
+            "artifacts": [],
+            "secondaryErrors": [],
+            "cleanup": "complete",
+            "steps": []
+          }
+        ]
+      },
+      {
+        "id": "7a5ff5fd4d7caea392a96f4a8bdda606eead574cc01a50b20eb2f64d25736d45",
+        "testId": "tests/structure.e2e.ts::checkout::adds%20an%20item",
+        "kind": "test",
+        "declarationIndex": 1,
+        "titlePath": [
+          "checkout",
+          "adds an item"
+        ],
+        "file": "tests/structure.e2e.ts",
+        "source": {
+          "file": "tests/structure.e2e.ts",
+          "line": 10,
+          "column": 3
+        },
+        "targetId": "wide",
+        "platform": "web",
+        "agent": "default",
+        "repeat": 0,
+        "tags": [
+          "smoke"
+        ],
+        "selected": true,
+        "serialGroupId": "d18de5189f328f321ce24cbd65e28283b964e5c969386f2c43ba9bc700a150bd",
+        "status": "passed",
+        "attempts": []
+      },
+      {
+        "id": "7ea4fdf0bae400258eacf8652d94fe0c668c2f870300c7cb0e65373f4d7f9212",
+        "testId": "tests/structure.e2e.ts::checkout::adds%20an%20item",
+        "kind": "test",
+        "declarationIndex": 1,
+        "titlePath": [
+          "checkout",
+          "adds an item"
+        ],
+        "file": "tests/structure.e2e.ts",
+        "source": {
+          "file": "tests/structure.e2e.ts",
+          "line": 10,
+          "column": 3
+        },
+        "targetId": "narrow",
+        "platform": "web",
+        "agent": "default",
+        "repeat": 0,
+        "tags": [
+          "smoke"
+        ],
+        "selected": true,
+        "serialGroupId": "9b0b2f694e125d1a7fa8b17308516a3aedcc6a0396fcb9e8b6f1c0aa36981e00",
+        "status": "passed",
+        "attempts": []
+      },
+      {
+        "id": "765c8f63992ca9dd64747bcf68603105844d9f4bf3a85d8bdce9c43f036156e7",
+        "testId": "tests/structure.e2e.ts::checkout::pays",
+        "kind": "test",
+        "declarationIndex": 2,
+        "titlePath": [
+          "checkout",
+          "pays"
+        ],
+        "file": "tests/structure.e2e.ts",
+        "source": {
+          "file": "tests/structure.e2e.ts",
+          "line": 11,
+          "column": 3
+        },
+        "targetId": "wide",
+        "platform": "web",
+        "agent": "default",
+        "repeat": 0,
+        "tags": [
+          "smoke"
+        ],
+        "selected": true,
+        "serialGroupId": "d18de5189f328f321ce24cbd65e28283b964e5c969386f2c43ba9bc700a150bd",
+        "status": "passed",
+        "attempts": []
+      },
+      {
+        "id": "3e7149825c7dd179e4a13f71b35e27e3bf117546e15a4056c606883e05a8beea",
+        "testId": "tests/structure.e2e.ts::checkout::pays",
+        "kind": "test",
+        "declarationIndex": 2,
+        "titlePath": [
+          "checkout",
+          "pays"
+        ],
+        "file": "tests/structure.e2e.ts",
+        "source": {
+          "file": "tests/structure.e2e.ts",
+          "line": 11,
+          "column": 3
+        },
+        "targetId": "narrow",
+        "platform": "web",
+        "agent": "default",
+        "repeat": 0,
+        "tags": [
+          "smoke"
+        ],
+        "selected": true,
+        "serialGroupId": "9b0b2f694e125d1a7fa8b17308516a3aedcc6a0396fcb9e8b6f1c0aa36981e00",
+        "status": "passed",
+        "attempts": []
+      },
+      {
+        "id": "6070b1929e24bdb488bd13ce0ec9d92bb5b98d7488e2ac7cc07d08a9f0162841",
+        "testId": "tests/structure.e2e.ts::signs%20in%20as%20Ada",
+        "kind": "test",
+        "declarationIndex": 3,
+        "titlePath": [
+          "signs in as Ada"
+        ],
+        "file": "tests/structure.e2e.ts",
+        "source": {
+          "file": "tests/structure.e2e.ts",
+          "line": 14,
+          "column": 48
+        },
+        "targetId": "wide",
+        "platform": "web",
+        "agent": "default",
+        "repeat": 0,
+        "tags": [],
+        "selected": true,
+        "status": "passed",
+        "attempts": [
+          {
+            "id": "01a241ba-86d9-74d4-a00f-bfed623def26",
+            "index": 0,
+            "status": "passed",
+            "startedAt": "2026-12-04T15:44:32.985Z",
+            "durationMs": 39,
+            "artifacts": [],
+            "secondaryErrors": [],
+            "cleanup": "complete",
+            "steps": []
+          }
+        ]
+      },
+      {
+        "id": "feacf5ca242b656c2aebb2c032c29f1043f415315e6868849e3a930ba4d2be18",
+        "testId": "tests/structure.e2e.ts::signs%20in%20as%20Ada",
+        "kind": "test",
+        "declarationIndex": 3,
+        "titlePath": [
+          "signs in as Ada"
+        ],
+        "file": "tests/structure.e2e.ts",
+        "source": {
+          "file": "tests/structure.e2e.ts",
+          "line": 14,
+          "column": 48
+        },
+        "targetId": "narrow",
+        "platform": "web",
+        "agent": "default",
+        "repeat": 0,
+        "tags": [],
+        "selected": true,
+        "status": "passed",
+        "attempts": [
+          {
+            "id": "01a241ba-9623-7a05-a84f-8a57e34e0dc1",
+            "index": 0,
+            "status": "passed",
+            "startedAt": "2026-12-04T15:44:36.899Z",
+            "durationMs": 37,
+            "artifacts": [],
+            "secondaryErrors": [],
+            "cleanup": "complete",
+            "steps": []
+          }
+        ]
+      },
+      {
+        "id": "9055af2cb447b3c1cafa3e504b71c54fb0215fca7ec12ffaf42aa98a6241ad32",
+        "testId": "tests/structure.e2e.ts::signs%20in%20as%20Grace",
+        "kind": "test",
+        "declarationIndex": 4,
+        "titlePath": [
+          "signs in as Grace"
+        ],
+        "file": "tests/structure.e2e.ts",
+        "source": {
+          "file": "tests/structure.e2e.ts",
+          "line": 14,
+          "column": 48
+        },
+        "targetId": "wide",
+        "platform": "web",
+        "agent": "default",
+        "repeat": 0,
+        "tags": [],
+        "selected": true,
+        "status": "passed",
+        "attempts": [
+          {
+            "id": "01a241ba-8701-752e-b059-72981f4031af",
+            "index": 0,
+            "status": "passed",
+            "startedAt": "2026-12-04T15:44:33.025Z",
+            "durationMs": 41,
+            "artifacts": [],
+            "secondaryErrors": [],
+            "cleanup": "complete",
+            "steps": []
+          }
+        ]
+      },
+      {
+        "id": "050dc306481e1556e96f62c0e68fd21eda92c171763a50c31b66ec4adc171c38",
+        "testId": "tests/structure.e2e.ts::signs%20in%20as%20Grace",
+        "kind": "test",
+        "declarationIndex": 4,
+        "titlePath": [
+          "signs in as Grace"
+        ],
+        "file": "tests/structure.e2e.ts",
+        "source": {
+          "file": "tests/structure.e2e.ts",
+          "line": 14,
+          "column": 48
+        },
+        "targetId": "narrow",
+        "platform": "web",
+        "agent": "default",
+        "repeat": 0,
+        "tags": [],
+        "selected": true,
+        "status": "passed",
+        "attempts": [
+          {
+            "id": "01a241ba-9649-7b20-a951-59572c0e186c",
+            "index": 0,
+            "status": "passed",
+            "startedAt": "2026-12-04T15:44:36.937Z",
+            "durationMs": 31,
+            "artifacts": [],
+            "secondaryErrors": [],
+            "cleanup": "complete",
+            "steps": []
+          }
+        ]
+      },
+      {
+        "id": "2108ca1f75345b05afcda311f8f443d806a4233410e2057e0476661e99c76dfc",
+        "testId": "tests/structure.e2e.ts::same%20line%20A",
+        "kind": "test",
+        "declarationIndex": 5,
+        "titlePath": [
+          "same line A"
+        ],
+        "file": "tests/structure.e2e.ts",
+        "source": {
+          "file": "tests/structure.e2e.ts",
+          "line": 17,
+          "column": 1
+        },
+        "targetId": "wide",
+        "platform": "web",
+        "agent": "default",
+        "repeat": 0,
+        "tags": [],
+        "selected": true,
+        "status": "passed",
+        "attempts": [
+          {
+            "id": "01a241ba-872c-79aa-9994-0ef1b01b6700",
+            "index": 0,
+            "status": "passed",
+            "startedAt": "2026-12-04T15:44:33.068Z",
+            "durationMs": 37,
+            "artifacts": [],
+            "secondaryErrors": [],
+            "cleanup": "complete",
+            "steps": []
+          }
+        ]
+      },
+      {
+        "id": "a8b376790ef9b13d1e45ddec4223ee773d46d0d64b1c350e4514f1c4289f350e",
+        "testId": "tests/structure.e2e.ts::same%20line%20A",
+        "kind": "test",
+        "declarationIndex": 5,
+        "titlePath": [
+          "same line A"
+        ],
+        "file": "tests/structure.e2e.ts",
+        "source": {
+          "file": "tests/structure.e2e.ts",
+          "line": 17,
+          "column": 1
+        },
+        "targetId": "narrow",
+        "platform": "web",
+        "agent": "default",
+        "repeat": 0,
+        "tags": [],
+        "selected": true,
+        "status": "passed",
+        "attempts": [
+          {
+            "id": "01a241ba-9669-77f0-9014-22431f37a101",
+            "index": 0,
+            "status": "passed",
+            "startedAt": "2026-12-04T15:44:36.969Z",
+            "durationMs": 40,
+            "artifacts": [],
+            "secondaryErrors": [],
+            "cleanup": "complete",
+            "steps": []
+          }
+        ]
+      },
+      {
+        "id": "5c20e9b70c4bfe904cb7c9ade081e9f492983106ee398aec324c01cd51a2b175",
+        "testId": "tests/structure.e2e.ts::same%20line%20B",
+        "kind": "test",
+        "declarationIndex": 6,
+        "titlePath": [
+          "same line B"
+        ],
+        "file": "tests/structure.e2e.ts",
+        "source": {
+          "file": "tests/structure.e2e.ts",
+          "line": 17,
+          "column": 38
+        },
+        "targetId": "wide",
+        "platform": "web",
+        "agent": "default",
+        "repeat": 0,
+        "tags": [],
+        "selected": true,
+        "status": "passed",
+        "attempts": [
+          {
+            "id": "01a241ba-8753-7140-b375-4877081e5c86",
+            "index": 0,
+            "status": "passed",
+            "startedAt": "2026-12-04T15:44:33.107Z",
+            "durationMs": 48,
+            "artifacts": [],
+            "secondaryErrors": [],
+            "cleanup": "complete",
+            "steps": []
+          }
+        ]
+      },
+      {
+        "id": "b78f3857caf28d09ca1dc985e98fc0852654003159b9683b7ec065f99dd7206d",
+        "testId": "tests/structure.e2e.ts::same%20line%20B",
+        "kind": "test",
+        "declarationIndex": 6,
+        "titlePath": [
+          "same line B"
+        ],
+        "file": "tests/structure.e2e.ts",
+        "source": {
+          "file": "tests/structure.e2e.ts",
+          "line": 17,
+          "column": 38
+        },
+        "targetId": "narrow",
+        "platform": "web",
+        "agent": "default",
+        "repeat": 0,
+        "tags": [],
+        "selected": true,
+        "status": "passed",
+        "attempts": [
+          {
+            "id": "01a241ba-9692-7710-a411-9f944d35e18e",
+            "index": 0,
+            "status": "passed",
+            "startedAt": "2026-12-04T15:44:37.010Z",
+            "durationMs": 33,
+            "artifacts": [],
+            "secondaryErrors": [],
+            "cleanup": "complete",
+            "steps": []
+          }
+        ]
+      },
+      {
+        "id": "d2504b0dc2c77e82db3a98cdab492705c7fbc3edaede1c68874cecb4b7c9756e",
+        "testId": "tests/ünïcode dir/spaced name.e2e.ts::lives%20in%20a%20path%20with%20spaces%20and%20Unicode%20%E2%80%94%20za%C5%BC%C3%B3%C5%82%C4%87",
+        "kind": "test",
+        "declarationIndex": 0,
+        "titlePath": [
+          "lives in a path with spaces and Unicode — zażółć"
+        ],
+        "file": "tests/ünïcode dir/spaced name.e2e.ts",
+        "source": {
+          "file": "tests/ünïcode dir/spaced name.e2e.ts",
+          "line": 3,
+          "column": 1
+        },
+        "targetId": "wide",
+        "platform": "web",
+        "agent": "default",
+        "repeat": 0,
+        "tags": [],
+        "selected": true,
+        "status": "passed",
+        "attempts": [
+          {
+            "id": "01a241ba-8791-7d4c-a79d-f3e5488cf612",
+            "index": 0,
+            "status": "passed",
+            "startedAt": "2026-12-04T15:44:33.169Z",
+            "durationMs": 47,
+            "artifacts": [],
+            "secondaryErrors": [],
+            "cleanup": "complete",
+            "steps": []
+          }
+        ]
+      },
+      {
+        "id": "50812908e9900af08480f2013d6f42a46d22224c82d4d19f6bbdb3304dd52912",
+        "testId": "tests/ünïcode dir/spaced name.e2e.ts::lives%20in%20a%20path%20with%20spaces%20and%20Unicode%20%E2%80%94%20za%C5%BC%C3%B3%C5%82%C4%87",
+        "kind": "test",
+        "declarationIndex": 0,
+        "titlePath": [
+          "lives in a path with spaces and Unicode — zażółć"
+        ],
+        "file": "tests/ünïcode dir/spaced name.e2e.ts",
+        "source": {
+          "file": "tests/ünïcode dir/spaced name.e2e.ts",
+          "line": 3,
+          "column": 1
+        },
+        "targetId": "narrow",
+        "platform": "web",
+        "agent": "default",
+        "repeat": 0,
+        "tags": [],
+        "selected": true,
+        "status": "passed",
+        "attempts": [
+          {
+            "id": "01a241ba-96bf-7544-8594-a3db53c78030",
+            "index": 0,
+            "status": "passed",
+            "startedAt": "2026-12-04T15:44:37.055Z",
+            "durationMs": 24,
+            "artifacts": [],
+            "secondaryErrors": [],
+            "cleanup": "complete",
+            "steps": []
+          }
+        ]
+      }
+    ],
+    "errors": [],
+    "summary": {
+      "discovered": 40,
+      "selected": 40,
+      "executed": 38,
+      "passed": 33,
+      "failed": 4,
+      "interrupted": 0,
+      "flaky": 1,
+      "skipped": 2
+    },
+    "limits": {
+      "maxAgentContextBytes": 16384,
+      "maxLedgerBytes": 8192,
+      "maxObservationBytes": 262144,
+      "maxEventsPerStep": 1000,
+      "maxModelTokensPerCall": 64000
+    },
+    "usage": {
+      "discoveredResults": 40,
+      "maxAgentContextBytes": 0,
+      "maxLedgerBytes": 0,
+      "maxObservationBytes": 0,
+      "artifactBytes": 40837,
+      "downloads": 0,
+      "events": 10,
+      "modelTokens": 0,
+      "maxModelCallsInStep": 0,
+      "maxActionStepsInStep": 0
+    }
+  }
+}

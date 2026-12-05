@@ -1,0 +1,1 @@
+NO_TESTS: 20 tests were collected but none is runnable: 1 setup tests, which run only for the sessions selected tests need, 19 have titles matching none of /zzz-no-match/; pass --pass-with-no-tests to allow this

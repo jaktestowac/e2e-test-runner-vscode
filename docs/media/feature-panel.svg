@@ -1,0 +1,113 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="300" viewBox="0 0 480 300" role="img" aria-labelledby="t">
+<title id="t">The e2e settings panel in the Testing sidebar, scrolled through its sections</title>
+<defs>
+<clipPath id="frame"><rect width="480" height="300" rx="12"/></clipPath>
+<clipPath id="view"><rect width="440" height="218" rx="6"/></clipPath>
+<g id="chev"><path d="M0 0l4 4 4-4" fill="none" stroke="#cccccc" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></g>
+<g id="box"><rect width="14" height="14" rx="3" fill="#313131" stroke="#3c3c3c"/></g>
+<g id="chk"><rect width="14" height="14" rx="3" fill="#313131" stroke="#3c3c3c"/><path d="M3.2 7.2l2.6 2.6 5-5.4" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></g>
+<g id="sel"><rect width="200" height="24" rx="2" fill="#313131" stroke="#3c3c3c"/><path d="M182 10l4 4 4-4" fill="none" stroke="#cccccc" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></g>
+</defs>
+<style>.sans{font-family:'Segoe UI',Geist,Inter,Helvetica,Arial,sans-serif}.mono{font-family:'JetBrains Mono','Cascadia Code',Consolas,'SF Mono',Menlo,monospace}.h{font-size:11px;font-weight:700;fill:#cccccc;letter-spacing:.6px}.t{font-size:12.5px;fill:#cccccc}.d{font-size:11px;fill:#9d9d9d}.b{font-size:12.5px;fill:#cccccc;font-weight:600}</style>
+<g clip-path="url(#frame)">
+<rect width="480" height="300" fill="#0b0b0c"/>
+<rect x=".5" y=".5" width="479" height="299" rx="12" fill="none" stroke="#232326"/>
+<rect width="480" height="3" fill="#3794ff"/>
+<rect x="20" y="20" width="8" height="8" rx="1.5" fill="#3794ff"/>
+<text x="36" y="28" class="mono" font-size="11" fill="#8b8b8b" letter-spacing="1.2">SETTINGS PANEL · TESTING SIDEBAR</text>
+<path d="M0 266.5H480" stroke="#232326"/>
+<text x="20" y="287" class="sans" font-size="12.5" fill="#b4b4b4">Every control is a setting or a command; nothing is panel-only.</text>
+
+<g transform="translate(20 40)">
+<g clip-path="url(#view)">
+<rect width="440" height="218" fill="#1f1f1f"/>
+<g class="sans">
+<animateTransform attributeName="transform" type="translate" dur="16s" repeatCount="indefinite"
+  values="0 0;0 0;0 -170;0 -170;0 -410;0 -410;0 -672;0 -672;0 -870;0 -870;0 -948;0 -948"
+  keyTimes="0;.12;.16;.3;.34;.46;.5;.62;.66;.76;.8;1"/>
+
+<!-- Configs and targets -->
+<use href="#chev" x="14" y="15"/><text x="30" y="22" class="h">CONFIGS AND TARGETS</text>
+<use href="#chk" x="16" y="34"/><text x="38" y="46" class="t">e2e.config.ts</text>
+<path d="M24.5 54V128" stroke="#3c3c3c"/>
+<use href="#chk" x="40" y="58"/><text x="62" y="70" class="t">narrow</text><text x="106" y="70" class="d">target</text>
+<use href="#chk" x="40" y="82"/><text x="62" y="94" class="t">narrow2</text><text x="114" y="94" class="d">target</text>
+<use href="#chk" x="40" y="106"/><text x="62" y="118" class="t">wide</text><text x="94" y="118" class="d">target</text>
+<rect x="14" y="134" width="104" height="24" rx="2" fill="#313131"/><text x="66" y="150" class="t" text-anchor="middle">Pin to settings</text>
+<path d="M14 172.5H426" stroke="#3c3c3c"/>
+
+<!-- Run options -->
+<use href="#chev" x="14" y="187"/><text x="30" y="194" class="h">RUN OPTIONS</text>
+<use href="#box" x="16" y="206"/><text x="38" y="218" class="t">Show browser — one worker</text>
+<g opacity="0"><use href="#chk" x="16" y="206"/><animate attributeName="opacity" values="0;1;0" keyTimes="0;.19;.97" calcMode="discrete" dur="16s" repeatCount="indefinite"/></g>
+<use href="#box" x="16" y="230"/><text x="38" y="242" class="t">Show trace on failure (single-test runs)</text>
+<use href="#box" x="16" y="254"/><text x="38" y="266" class="t">Update snapshots on the next run only</text>
+<text x="14" y="301" class="t">Reveal output</text><use href="#sel" x="226" y="284"/><text x="236" y="301" class="t">on failure</text>
+<text x="14" y="331" class="t">Save before run</text><use href="#sel" x="226" y="314"/><text x="236" y="331" class="t">ask</text>
+<text x="14" y="361" class="t">Concurrency</text><use href="#sel" x="226" y="344"/><text x="236" y="361" class="t">one run at a time</text>
+<text x="14" y="391" class="t">Confirm live runs above</text><rect x="226" y="374" width="150" height="24" rx="2" fill="#313131" stroke="#3c3c3c"/><text x="236" y="391" class="t">5</text><text x="384" y="391" class="d" font-size="12">tests</text>
+<path d="M14 412.5H426" stroke="#3c3c3c"/>
+
+<!-- Setup -->
+<use href="#chev" x="14" y="427"/><text x="30" y="434" class="h">SETUP</text>
+<circle cx="418" cy="430" r="8" fill="#4d4d4d"/><text x="418" y="434" class="d" font-size="10.5" style="fill:#ffffff" text-anchor="middle" font-weight="600">3</text>
+<rect x="14.5" y="448.5" width="411" height="52" rx="4" fill="none" stroke="#454545"/>
+<text x="26" y="468" class="b">log in</text><rect x="68" y="456" width="36" height="17" rx="3" fill="none" stroke="#5a5a5a"/><text x="86" y="468" class="d" font-size="10.5" text-anchor="middle">wide</text>
+<text x="26" y="488" class="d">Sessions: user · used by 1 test</text>
+<rect x="290" y="462" width="124" height="24" rx="2" fill="#313131"/><text x="352" y="478" class="t" text-anchor="middle">Run tests that use it</text>
+<rect x="14.5" y="508.5" width="411" height="52" rx="4" fill="none" stroke="#454545"/>
+<text x="26" y="528" class="b">log in</text><rect x="68" y="516" width="44" height="17" rx="3" fill="none" stroke="#5a5a5a"/><text x="90" y="528" class="d" font-size="10.5" text-anchor="middle">narrow</text>
+<text x="26" y="548" class="d">Sessions: user · used by 1 test</text>
+<rect x="290" y="522" width="124" height="24" rx="2" fill="#313131"/><text x="352" y="538" class="t" text-anchor="middle">Run tests that use it</text>
+<rect x="14.5" y="568.5" width="411" height="52" rx="4" fill="none" stroke="#454545"/>
+<text x="26" y="588" class="b">log in</text><rect x="68" y="576" width="50" height="17" rx="3" fill="none" stroke="#5a5a5a"/><text x="93" y="588" class="d" font-size="10.5" text-anchor="middle">narrow2</text>
+<text x="26" y="608" class="d">Sessions: user · used by 1 test</text>
+<rect x="290" y="582" width="124" height="24" rx="2" fill="#313131"/><text x="352" y="598" class="t" text-anchor="middle">Run tests that use it</text>
+<text x="14" y="642" class="d">e2e runs a setup only for the tests that need it, so a setup cannot</text>
+<text x="14" y="658" class="d">run alone.</text>
+<path d="M14 674.5H426" stroke="#3c3c3c"/>
+
+<!-- Model usage -->
+<use href="#chev" x="14" y="689"/><text x="30" y="696" class="h">MODEL USAGE</text>
+<text x="14" y="722" class="b">This VS Code session</text><text x="426" y="722" class="d" font-size="12" text-anchor="end">0 runs</text>
+<text x="14" y="744" class="d" font-size="12">Model calls</text><text x="426" y="744" class="t" text-anchor="end">0</text>
+<text x="14" y="766" class="d" font-size="12">Input / output tokens</text><text x="426" y="766" class="t" text-anchor="end">0 / 0</text>
+<text x="14" y="788" class="d" font-size="12">Cached tokens (model prompt cache)</text><text x="426" y="788" class="t" text-anchor="end">0</text>
+<path d="M14 800.5H426" stroke="#3c3c3c"/>
+<text x="14" y="820" class="b">Estimated cost</text><text x="426" y="820" class="b" text-anchor="end">$0.0000</text>
+<rect x="14" y="832" width="128" height="24" rx="2" fill="#2a2a2a"/><text x="78" y="848" class="t" style="fill:#6f6f6f" text-anchor="middle">Reset session total</text>
+<path d="M14 872.5H426" stroke="#3c3c3c"/>
+
+<!-- Status -->
+<use href="#chev" x="14" y="887"/><text x="30" y="894" class="h">STATUS</text>
+<rect x="14.5" y="908.5" width="411" height="76" rx="4" fill="none" stroke="#454545"/>
+<text x="26" y="930" class="b">e2e.config.ts</text>
+<text x="26" y="953" class="d" font-size="12">e2e</text><text x="74" y="953" class="t">0.26.1</text>
+<text x="26" y="975" class="d" font-size="12">Node</text><text x="74" y="975" class="t">C:\Program Files\nodejs\node.exe</text>
+<rect x="272" y="963" width="38" height="17" rx="3" fill="none" stroke="#5a5a5a"/><text x="291" y="975" class="d" font-size="10.5" text-anchor="middle">PATH</text>
+<text x="14" y="1014" class="d" font-size="12">Workspace</text>
+<rect x="86" y="1002" width="52" height="17" rx="3" fill="none" stroke="#3fb950"/><text x="112" y="1014" class="d" font-size="10.5" style="fill:#3fb950" text-anchor="middle">trusted</text>
+<path d="M14 1032.5H426" stroke="#3c3c3c"/>
+
+<!-- Actions -->
+<use href="#chev" x="14" y="1047"/><text x="30" y="1054" class="h">ACTIONS</text>
+<rect x="14" y="1066" width="202" height="24" rx="2" fill="#313131"/><text x="115" y="1082" class="t" text-anchor="middle">Refresh Tests</text>
+<rect x="224" y="1066" width="202" height="24" rx="2" fill="#313131"/><text x="325" y="1082" class="t" text-anchor="middle">Check Environment</text>
+<rect x="14" y="1096" width="202" height="24" rx="2" fill="#313131"/><text x="115" y="1112" class="t" text-anchor="middle">Test Statistics</text>
+<rect x="224" y="1096" width="202" height="24" rx="2" fill="#313131"/><text x="325" y="1112" class="t" text-anchor="middle">Clean Old Runs</text>
+<rect x="14" y="1126" width="202" height="24" rx="2" fill="#313131"/><text x="115" y="1142" class="t" text-anchor="middle">Copy Diagnostics</text>
+<rect x="224" y="1126" width="202" height="24" rx="2" fill="#313131"/><text x="325" y="1142" class="t" text-anchor="middle">Open Settings</text>
+</g>
+
+<!-- scrollbar thumb -->
+<rect x="433" width="4" height="41" rx="2" fill="#4f4f4f">
+<animateTransform attributeName="transform" type="translate" dur="16s" repeatCount="indefinite"
+  values="0 0;0 0;0 32;0 32;0 77;0 77;0 126;0 126;0 163;0 163;0 177;0 177"
+  keyTimes="0;.12;.16;.3;.34;.46;.5;.62;.66;.76;.8;1"/>
+</rect>
+</g>
+<rect x=".5" y=".5" width="439" height="217" rx="6" fill="none" stroke="#232326"/>
+</g>
+
+<rect width="480" height="300" fill="#0b0b0c" opacity="0"><animate attributeName="opacity" values="0;0;1;0" keyTimes="0;.96;.985;1" dur="16s" repeatCount="indefinite"/></rect>
+</g></svg>

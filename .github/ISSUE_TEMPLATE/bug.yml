@@ -1,0 +1,97 @@
+name: Bug Report 🐛
+description: Create a bug report to help us improve
+title: "[Bug]: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        # Please follow these steps first:
+  - type: markdown
+    attributes:
+      value: |
+        ## Troubleshoot
+        - [ ] I have checked the [e2e documentation](https://www.npmjs.com/package/e2e) and the [e2e Test Runner for VS Code documentation](https://github.com/jaktestowac/e2e-test-runner-vscode) for help.
+        - [ ] I have checked the [compatibility notes](https://github.com/jaktestowac/e2e-test-runner-vscode/blob/main/docs/release/compatibility.md): supported e2e, VS Code and Node versions.
+        - [ ] I have searched the issues of this repository and believe that this is not a duplicate.
+        - [ ] I have checked the [changelog](https://github.com/jaktestowac/e2e-test-runner-vscode/blob/main/CHANGELOG.md) for breaking changes.
+  - type: markdown
+    attributes:
+      value: |
+        ## Make a minimal reproduction
+        To file the report, you will need to provide simple/clear steps on how to reproduce the bug.
+        This is important because it helps us to understand the problem and fix it.
+        If you are unable to provide a minimal reproduction, the issue will be closed.
+  - type: markdown
+    attributes:
+      value: |
+        > [!IMPORTANT]
+        > Bug reports without a minimal reproduction will be closed.
+
+        ---
+  - type: input
+    id: version
+    attributes:
+      label: Extension version
+      description: |
+        The version of `e2e Test Runner for VS Code` you are using (Extensions view → e2e Test Runner).
+      placeholder: ex. 0.5.0
+    validations:
+      required: true
+  - type: input
+    id: e2e-version
+    attributes:
+      label: e2e version
+      description: The `e2e` version installed in your project (`npx e2e --version`).
+      placeholder: ex. 0.26.1
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: VS Code, Node and OS
+      description: VS Code version (Help → About), Node version (`node --version`) and operating system.
+      placeholder: ex. VS Code 1.134.0, Node 22.22.3, Windows 11
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to reproduce
+      description: Please provide a minimal reproduction of the issue here.
+      placeholder: |
+        Example steps (replace with your own):
+        1. Open a project with e2e tests
+        2. Open the Testing view
+        3. Run a test file with the "Run" profile
+        4. See error
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+      description: A description of what you expect to happen.
+      placeholder: I expect to see X or Y
+    validations:
+      required: true
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: Actual behavior
+      description: |
+        A clear and concise description of the unexpected behavior.
+        Please include any relevant output here, especially error messages, screenshots, or stack traces.
+        Logs: View → Output, then choose **e2e** in the channel list, and paste the relevant part.
+
+        > [!IMPORTANT]
+        > Bug reports without logs/stack traces/screenshots/clear description will be closed.
+      placeholder: I see Z or W instead of X or Y
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: Additional context
+      description: Anything else that might be relevant to the issue (e.g. e2e config, multi-root workspace, Restricted Mode).
+    validations:
+      required: false

@@ -1,0 +1,17 @@
+# Ship only the bundle, the interrupt bridge, the manifest and user docs.
+**
+!dist/extension.cjs
+!dist/interrupt-bridge.mjs
+!dist/mcp.mjs
+!docs/agents/e2e-runner/SKILL.md
+!dist/panel/panel.js
+!dist/panel/panel.css
+!dist/views/doc.js
+!dist/views/doc.css
+!package.json
+!README.md
+!CHANGELOG.md
+!LICENSE
+!NOTICE
+!docs/release/compatibility.md
+!docs/media/icon.png

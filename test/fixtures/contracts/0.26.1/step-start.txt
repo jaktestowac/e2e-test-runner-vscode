@@ -1,0 +1,15 @@
+No terminal, so the run goes on in the background. Drive it from this directory with e2e run --step next, rest, or stop.
+
+[1m[30m[46m RUN [49m[39m[22m [36me2e v0.26.1[39m [90me:\Projects\git-repos\e2e-test-runner\spikes\.work\0.26.1[39m
+      [2mrun 01a24239-4678-797a-b56c-003e9568e2e0 · targets: wide[22m
+
+ [32m✓[39m target "wide" command at http://127.0.0.1:55230/ [2mready 515ms[22m
+✓ app.open "/" 813ms
+Paused (eby2) before step 2 of passes [wide]:
+  expect.toHaveText "locator("h1")"
+Screen:
+  http://127.0.0.1:55230/
+  document "Home"
+  heading "Fixture home"
+  link "Log in" href="/login"
+Next: e2e run --step next to run it, e2e run --step rest to run the rest, or e2e run --step stop to end the run.

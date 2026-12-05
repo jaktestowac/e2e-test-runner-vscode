@@ -1,0 +1,45 @@
+name: Feature Request 🚀
+description: Submit a proposal for a new feature
+title: "[Feature]: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ### Thank you for taking the time to suggest a new feature!
+  - type: textarea
+    id: description
+    attributes:
+      label: "🚀 Feature Request"
+      description: |
+        A clear and concise description of the feature you are proposing.
+        Include any relevant context or examples to support your proposal.
+        E.g. "As a user, I want to be able to..."
+        E.g. "I want to use the e2e flag X from the Testing view to achieve Y..."
+
+        > [!IMPORTANT]
+        > If you are suggesting a change to an existing feature, please provide a clear and concise description of the problem you are trying to solve.
+
+        > [!IMPORTANT]
+        > If you are suggesting support for an e2e CLI option, please name the option and describe the use case.
+        > E.g. "When I run `npx e2e --xyz`, I want to do the same from the Testing view and see..."
+    validations:
+      required: true
+  - type: textarea
+    id: example
+    attributes:
+      label: Example
+      description: |
+        Describe a use case for the feature you are proposing.
+         E.g. "When I click on the button, I want to see..."
+         E.g. "When I run this command, I want to see..."
+    validations:
+      required: true
+  - type: textarea
+    id: motivation
+    attributes:
+      label: Motivation
+      description: |
+        Why do you think this feature is important?
+        What are you trying to accomplish?
+    validations:
+      required: true

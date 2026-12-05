@@ -1,0 +1,796 @@
+{
+  "pairs": [
+    {
+      "id": "ad038e6a17849226f8731dbaf797674e14b5f25d5435761df5a95e47a07abbde",
+      "file": "tests/auth.setup.e2e.ts",
+      "title": "log in",
+      "titlePath": [
+        "log in"
+      ],
+      "kind": "setup",
+      "tags": [],
+      "source": {
+        "file": "tests/auth.setup.e2e.ts",
+        "line": 4,
+        "column": 6
+      },
+      "sessions": [
+        "user"
+      ],
+      "target": "wide",
+      "agent": "default",
+      "disposition": "run"
+    },
+    {
+      "id": "9335f136fcd28376e28ae51f44b38caf5955dcce9c3119f69d1bf4d576299261",
+      "file": "tests/duplicate.e2e.ts",
+      "title": "duplicate title",
+      "titlePath": [
+        "duplicate title"
+      ],
+      "kind": "test",
+      "tags": [],
+      "source": {
+        "file": "tests/duplicate.e2e.ts",
+        "line": 4,
+        "column": 1
+      },
+      "sessions": [],
+      "target": "wide",
+      "agent": "default",
+      "disposition": "run"
+    },
+    {
+      "id": "6b3a61296a717cd77fcee5698d73c724a707807090c00620158c884d1f69f69a",
+      "file": "tests/nested/duplicate.e2e.ts",
+      "title": "duplicate title",
+      "titlePath": [
+        "duplicate title"
+      ],
+      "kind": "test",
+      "tags": [],
+      "source": {
+        "file": "tests/nested/duplicate.e2e.ts",
+        "line": 4,
+        "column": 1
+      },
+      "sessions": [],
+      "target": "wide",
+      "agent": "default",
+      "disposition": "run"
+    },
+    {
+      "id": "57a8d92e4fdc941f2d2a51bbe81d9bbe04863d206d3c0ecb4a2ff9cca9ea9284",
+      "file": "tests/outcomes.e2e.ts",
+      "title": "passes",
+      "titlePath": [
+        "passes"
+      ],
+      "kind": "test",
+      "tags": [],
+      "source": {
+        "file": "tests/outcomes.e2e.ts",
+        "line": 5,
+        "column": 1
+      },
+      "sessions": [],
+      "target": "wide",
+      "agent": "default",
+      "disposition": "run"
+    },
+    {
+      "id": "61ec727af7bebd70039947080d3c9474fe1140eff7a4ad6997e432175bd07aec",
+      "file": "tests/outcomes.e2e.ts",
+      "title": "fails on assertion",
+      "titlePath": [
+        "fails on assertion"
+      ],
+      "kind": "test",
+      "tags": [],
+      "source": {
+        "file": "tests/outcomes.e2e.ts",
+        "line": 10,
+        "column": 1
+      },
+      "sessions": [],
+      "target": "wide",
+      "agent": "default",
+      "disposition": "run"
+    },
+    {
+      "id": "918b39c56d6325a5b4dd68bc141bc0f3d844c309092f25b940d342d5b2f1e6c0",
+      "file": "tests/outcomes.e2e.ts",
+      "title": "is skipped",
+      "titlePath": [
+        "is skipped"
+      ],
+      "kind": "test",
+      "tags": [],
+      "source": {
+        "file": "tests/outcomes.e2e.ts",
+        "line": 15,
+        "column": 1
+      },
+      "sessions": [],
+      "target": "wide",
+      "agent": "default",
+      "disposition": "skip",
+      "reason": "fixture: intentional skip"
+    },
+    {
+      "id": "39c78e2302dea2a8b5bb7055453bcb2cf4e763af69260b959d9845dfd1330703",
+      "file": "tests/outcomes.e2e.ts",
+      "title": "times out",
+      "titlePath": [
+        "times out"
+      ],
+      "kind": "test",
+      "tags": [],
+      "source": {
+        "file": "tests/outcomes.e2e.ts",
+        "line": 19,
+        "column": 1
+      },
+      "sessions": [],
+      "target": "wide",
+      "agent": "default",
+      "disposition": "run"
+    },
+    {
+      "id": "3d877cf0537ed0bfce65c8d65934f4c2fdb0d9d1d9fe14b962bc0468ab8aa819",
+      "file": "tests/outcomes.e2e.ts",
+      "title": "is flaky",
+      "titlePath": [
+        "is flaky"
+      ],
+      "kind": "test",
+      "tags": [],
+      "source": {
+        "file": "tests/outcomes.e2e.ts",
+        "line": 25,
+        "column": 1
+      },
+      "sessions": [],
+      "target": "wide",
+      "agent": "default",
+      "disposition": "run"
+    },
+    {
+      "id": "4933bb06329c2dcf778473088cb3e44d5337947de449e0b733dd9e2949fd5bf5",
+      "file": "tests/outcomes.e2e.ts",
+      "title": "tagged smoke",
+      "titlePath": [
+        "tagged smoke"
+      ],
+      "kind": "test",
+      "tags": [
+        "smoke"
+      ],
+      "source": {
+        "file": "tests/outcomes.e2e.ts",
+        "line": 35,
+        "column": 1
+      },
+      "sessions": [],
+      "target": "wide",
+      "agent": "default",
+      "disposition": "run"
+    },
+    {
+      "id": "1219f3a3e5c338ed5a8321cefa09b6d50c4491abc1a5752939160ba78498985e",
+      "file": "tests/session.e2e.ts",
+      "title": "uses the saved session",
+      "titlePath": [
+        "uses the saved session"
+      ],
+      "kind": "test",
+      "tags": [],
+      "source": {
+        "file": "tests/session.e2e.ts",
+        "line": 4,
+        "column": 1
+      },
+      "session": "user",
+      "sessions": [],
+      "target": "wide",
+      "agent": "default",
+      "disposition": "run"
+    },
+    {
+      "id": "7120a2408cb9f33e3dabd74cdf420326d6a98d4ec4c976327ca735fdddccfdf1",
+      "file": "tests/special.e2e.ts",
+      "title": "price is $5 (approx.) [beta] *new*",
+      "titlePath": [
+        "price is $5 (approx.) [beta] *new*"
+      ],
+      "kind": "test",
+      "tags": [],
+      "source": {
+        "file": "tests/special.e2e.ts",
+        "line": 4,
+        "column": 1
+      },
+      "sessions": [],
+      "target": "wide",
+      "agent": "default",
+      "disposition": "run"
+    },
+    {
+      "id": "d5c9ed7a082351fd660bb6d6a077ebaef0d6b689a0ab812a280e2fc02d84db58",
+      "file": "tests/special.e2e.ts",
+      "title": "price is",
+      "titlePath": [
+        "price is"
+      ],
+      "kind": "test",
+      "tags": [],
+      "source": {
+        "file": "tests/special.e2e.ts",
+        "line": 6,
+        "column": 1
+      },
+      "sessions": [],
+      "target": "wide",
+      "agent": "default",
+      "disposition": "run"
+    },
+    {
+      "id": "527e38bd7184dc41503da33b8b12b4cbc62867cafe656f1b6e9b8414fc0acf30",
+      "file": "tests/structure.e2e.ts",
+      "title": "nested leaf",
+      "titlePath": [
+        "outer",
+        "inner",
+        "nested leaf"
+      ],
+      "kind": "test",
+      "tags": [],
+      "source": {
+        "file": "tests/structure.e2e.ts",
+        "line": 5,
+        "column": 5
+      },
+      "sessions": [],
+      "target": "wide",
+      "agent": "default",
+      "disposition": "run"
+    },
+    {
+      "id": "7a5ff5fd4d7caea392a96f4a8bdda606eead574cc01a50b20eb2f64d25736d45",
+      "file": "tests/structure.e2e.ts",
+      "title": "adds an item",
+      "titlePath": [
+        "checkout",
+        "adds an item"
+      ],
+      "kind": "test",
+      "tags": [
+        "smoke"
+      ],
+      "source": {
+        "file": "tests/structure.e2e.ts",
+        "line": 10,
+        "column": 3
+      },
+      "sessions": [],
+      "serialId": "serial::tests/structure.e2e.ts::checkout",
+      "target": "wide",
+      "agent": "default",
+      "disposition": "run"
+    },
+    {
+      "id": "765c8f63992ca9dd64747bcf68603105844d9f4bf3a85d8bdce9c43f036156e7",
+      "file": "tests/structure.e2e.ts",
+      "title": "pays",
+      "titlePath": [
+        "checkout",
+        "pays"
+      ],
+      "kind": "test",
+      "tags": [
+        "smoke"
+      ],
+      "source": {
+        "file": "tests/structure.e2e.ts",
+        "line": 11,
+        "column": 3
+      },
+      "sessions": [],
+      "serialId": "serial::tests/structure.e2e.ts::checkout",
+      "target": "wide",
+      "agent": "default",
+      "disposition": "run"
+    },
+    {
+      "id": "6070b1929e24bdb488bd13ce0ec9d92bb5b98d7488e2ac7cc07d08a9f0162841",
+      "file": "tests/structure.e2e.ts",
+      "title": "signs in as Ada",
+      "titlePath": [
+        "signs in as Ada"
+      ],
+      "kind": "test",
+      "tags": [],
+      "source": {
+        "file": "tests/structure.e2e.ts",
+        "line": 14,
+        "column": 48
+      },
+      "sessions": [],
+      "target": "wide",
+      "agent": "default",
+      "disposition": "run"
+    },
+    {
+      "id": "9055af2cb447b3c1cafa3e504b71c54fb0215fca7ec12ffaf42aa98a6241ad32",
+      "file": "tests/structure.e2e.ts",
+      "title": "signs in as Grace",
+      "titlePath": [
+        "signs in as Grace"
+      ],
+      "kind": "test",
+      "tags": [],
+      "source": {
+        "file": "tests/structure.e2e.ts",
+        "line": 14,
+        "column": 48
+      },
+      "sessions": [],
+      "target": "wide",
+      "agent": "default",
+      "disposition": "run"
+    },
+    {
+      "id": "2108ca1f75345b05afcda311f8f443d806a4233410e2057e0476661e99c76dfc",
+      "file": "tests/structure.e2e.ts",
+      "title": "same line A",
+      "titlePath": [
+        "same line A"
+      ],
+      "kind": "test",
+      "tags": [],
+      "source": {
+        "file": "tests/structure.e2e.ts",
+        "line": 17,
+        "column": 1
+      },
+      "sessions": [],
+      "target": "wide",
+      "agent": "default",
+      "disposition": "run"
+    },
+    {
+      "id": "5c20e9b70c4bfe904cb7c9ade081e9f492983106ee398aec324c01cd51a2b175",
+      "file": "tests/structure.e2e.ts",
+      "title": "same line B",
+      "titlePath": [
+        "same line B"
+      ],
+      "kind": "test",
+      "tags": [],
+      "source": {
+        "file": "tests/structure.e2e.ts",
+        "line": 17,
+        "column": 38
+      },
+      "sessions": [],
+      "target": "wide",
+      "agent": "default",
+      "disposition": "run"
+    },
+    {
+      "id": "d2504b0dc2c77e82db3a98cdab492705c7fbc3edaede1c68874cecb4b7c9756e",
+      "file": "tests/ünïcode dir/spaced name.e2e.ts",
+      "title": "lives in a path with spaces and Unicode — zażółć",
+      "titlePath": [
+        "lives in a path with spaces and Unicode — zażółć"
+      ],
+      "kind": "test",
+      "tags": [],
+      "source": {
+        "file": "tests/ünïcode dir/spaced name.e2e.ts",
+        "line": 3,
+        "column": 1
+      },
+      "sessions": [],
+      "target": "wide",
+      "agent": "default",
+      "disposition": "run"
+    },
+    {
+      "id": "c41657832305e2811231bd0fa3d101dd43c4b777f435007cae19ac79e891331d",
+      "file": "tests/auth.setup.e2e.ts",
+      "title": "log in",
+      "titlePath": [
+        "log in"
+      ],
+      "kind": "setup",
+      "tags": [],
+      "source": {
+        "file": "tests/auth.setup.e2e.ts",
+        "line": 4,
+        "column": 6
+      },
+      "sessions": [
+        "user"
+      ],
+      "target": "narrow",
+      "agent": "default",
+      "disposition": "run"
+    },
+    {
+      "id": "904df55aed56b777a31b70998945cab879040d8ec73ffe2e067b1e425946c812",
+      "file": "tests/duplicate.e2e.ts",
+      "title": "duplicate title",
+      "titlePath": [
+        "duplicate title"
+      ],
+      "kind": "test",
+      "tags": [],
+      "source": {
+        "file": "tests/duplicate.e2e.ts",
+        "line": 4,
+        "column": 1
+      },
+      "sessions": [],
+      "target": "narrow",
+      "agent": "default",
+      "disposition": "run"
+    },
+    {
+      "id": "cef6ccc8966e961ad8c0ec86c7dc43b7c9966ea89231d33c11c4d755af8efceb",
+      "file": "tests/nested/duplicate.e2e.ts",
+      "title": "duplicate title",
+      "titlePath": [
+        "duplicate title"
+      ],
+      "kind": "test",
+      "tags": [],
+      "source": {
+        "file": "tests/nested/duplicate.e2e.ts",
+        "line": 4,
+        "column": 1
+      },
+      "sessions": [],
+      "target": "narrow",
+      "agent": "default",
+      "disposition": "run"
+    },
+    {
+      "id": "e70b50249cebfb662e72754da1ad059cb4622674427016ff0810d81a9b5496de",
+      "file": "tests/outcomes.e2e.ts",
+      "title": "passes",
+      "titlePath": [
+        "passes"
+      ],
+      "kind": "test",
+      "tags": [],
+      "source": {
+        "file": "tests/outcomes.e2e.ts",
+        "line": 5,
+        "column": 1
+      },
+      "sessions": [],
+      "target": "narrow",
+      "agent": "default",
+      "disposition": "run"
+    },
+    {
+      "id": "4e42c1e233c511ba6c8255c162733a000bac4dd5d03c837f947d3d447cf8fdb5",
+      "file": "tests/outcomes.e2e.ts",
+      "title": "fails on assertion",
+      "titlePath": [
+        "fails on assertion"
+      ],
+      "kind": "test",
+      "tags": [],
+      "source": {
+        "file": "tests/outcomes.e2e.ts",
+        "line": 10,
+        "column": 1
+      },
+      "sessions": [],
+      "target": "narrow",
+      "agent": "default",
+      "disposition": "run"
+    },
+    {
+      "id": "d2da7a729d157d33befc1e1b63fae83f064bf7f570ca7a0ac952e8170721561f",
+      "file": "tests/outcomes.e2e.ts",
+      "title": "is skipped",
+      "titlePath": [
+        "is skipped"
+      ],
+      "kind": "test",
+      "tags": [],
+      "source": {
+        "file": "tests/outcomes.e2e.ts",
+        "line": 15,
+        "column": 1
+      },
+      "sessions": [],
+      "target": "narrow",
+      "agent": "default",
+      "disposition": "skip",
+      "reason": "fixture: intentional skip"
+    },
+    {
+      "id": "95a3a6488aea7eaa4983264b51b9db3bb6b0f42d08eba648ea22a1c1a8bdcc78",
+      "file": "tests/outcomes.e2e.ts",
+      "title": "times out",
+      "titlePath": [
+        "times out"
+      ],
+      "kind": "test",
+      "tags": [],
+      "source": {
+        "file": "tests/outcomes.e2e.ts",
+        "line": 19,
+        "column": 1
+      },
+      "sessions": [],
+      "target": "narrow",
+      "agent": "default",
+      "disposition": "run"
+    },
+    {
+      "id": "0ce5aa70cb6a409e3395fb29a93458dc5855fee68b9087b5393a30f816e20302",
+      "file": "tests/outcomes.e2e.ts",
+      "title": "is flaky",
+      "titlePath": [
+        "is flaky"
+      ],
+      "kind": "test",
+      "tags": [],
+      "source": {
+        "file": "tests/outcomes.e2e.ts",
+        "line": 25,
+        "column": 1
+      },
+      "sessions": [],
+      "target": "narrow",
+      "agent": "default",
+      "disposition": "run"
+    },
+    {
+      "id": "bf9fc52dd66b67db4b90b62f639b9ccc45944553c0d9f2d373d9d886feb86fe7",
+      "file": "tests/outcomes.e2e.ts",
+      "title": "tagged smoke",
+      "titlePath": [
+        "tagged smoke"
+      ],
+      "kind": "test",
+      "tags": [
+        "smoke"
+      ],
+      "source": {
+        "file": "tests/outcomes.e2e.ts",
+        "line": 35,
+        "column": 1
+      },
+      "sessions": [],
+      "target": "narrow",
+      "agent": "default",
+      "disposition": "run"
+    },
+    {
+      "id": "58e30d5bb061b682f2ffb3dc8fdb3041210e1aa1266eb9ca6ed0e4f9d0f00c36",
+      "file": "tests/session.e2e.ts",
+      "title": "uses the saved session",
+      "titlePath": [
+        "uses the saved session"
+      ],
+      "kind": "test",
+      "tags": [],
+      "source": {
+        "file": "tests/session.e2e.ts",
+        "line": 4,
+        "column": 1
+      },
+      "session": "user",
+      "sessions": [],
+      "target": "narrow",
+      "agent": "default",
+      "disposition": "run"
+    },
+    {
+      "id": "3dd338123d217f25638d7540b7f248ebc41d07e96a32fc5491ce2fa8fb6aa323",
+      "file": "tests/special.e2e.ts",
+      "title": "price is $5 (approx.) [beta] *new*",
+      "titlePath": [
+        "price is $5 (approx.) [beta] *new*"
+      ],
+      "kind": "test",
+      "tags": [],
+      "source": {
+        "file": "tests/special.e2e.ts",
+        "line": 4,
+        "column": 1
+      },
+      "sessions": [],
+      "target": "narrow",
+      "agent": "default",
+      "disposition": "run"
+    },
+    {
+      "id": "6fd5e865b92d169c87fe73c09b0335c50fe7fc3fb666604941843c10df28396e",
+      "file": "tests/special.e2e.ts",
+      "title": "price is",
+      "titlePath": [
+        "price is"
+      ],
+      "kind": "test",
+      "tags": [],
+      "source": {
+        "file": "tests/special.e2e.ts",
+        "line": 6,
+        "column": 1
+      },
+      "sessions": [],
+      "target": "narrow",
+      "agent": "default",
+      "disposition": "run"
+    },
+    {
+      "id": "807567cb7f83949e46f13493c4f228e4cb76caa5cf178628b61ec804ab5a8937",
+      "file": "tests/structure.e2e.ts",
+      "title": "nested leaf",
+      "titlePath": [
+        "outer",
+        "inner",
+        "nested leaf"
+      ],
+      "kind": "test",
+      "tags": [],
+      "source": {
+        "file": "tests/structure.e2e.ts",
+        "line": 5,
+        "column": 5
+      },
+      "sessions": [],
+      "target": "narrow",
+      "agent": "default",
+      "disposition": "run"
+    },
+    {
+      "id": "7ea4fdf0bae400258eacf8652d94fe0c668c2f870300c7cb0e65373f4d7f9212",
+      "file": "tests/structure.e2e.ts",
+      "title": "adds an item",
+      "titlePath": [
+        "checkout",
+        "adds an item"
+      ],
+      "kind": "test",
+      "tags": [
+        "smoke"
+      ],
+      "source": {
+        "file": "tests/structure.e2e.ts",
+        "line": 10,
+        "column": 3
+      },
+      "sessions": [],
+      "serialId": "serial::tests/structure.e2e.ts::checkout",
+      "target": "narrow",
+      "agent": "default",
+      "disposition": "run"
+    },
+    {
+      "id": "3e7149825c7dd179e4a13f71b35e27e3bf117546e15a4056c606883e05a8beea",
+      "file": "tests/structure.e2e.ts",
+      "title": "pays",
+      "titlePath": [
+        "checkout",
+        "pays"
+      ],
+      "kind": "test",
+      "tags": [
+        "smoke"
+      ],
+      "source": {
+        "file": "tests/structure.e2e.ts",
+        "line": 11,
+        "column": 3
+      },
+      "sessions": [],
+      "serialId": "serial::tests/structure.e2e.ts::checkout",
+      "target": "narrow",
+      "agent": "default",
+      "disposition": "run"
+    },
+    {
+      "id": "feacf5ca242b656c2aebb2c032c29f1043f415315e6868849e3a930ba4d2be18",
+      "file": "tests/structure.e2e.ts",
+      "title": "signs in as Ada",
+      "titlePath": [
+        "signs in as Ada"
+      ],
+      "kind": "test",
+      "tags": [],
+      "source": {
+        "file": "tests/structure.e2e.ts",
+        "line": 14,
+        "column": 48
+      },
+      "sessions": [],
+      "target": "narrow",
+      "agent": "default",
+      "disposition": "run"
+    },
+    {
+      "id": "050dc306481e1556e96f62c0e68fd21eda92c171763a50c31b66ec4adc171c38",
+      "file": "tests/structure.e2e.ts",
+      "title": "signs in as Grace",
+      "titlePath": [
+        "signs in as Grace"
+      ],
+      "kind": "test",
+      "tags": [],
+      "source": {
+        "file": "tests/structure.e2e.ts",
+        "line": 14,
+        "column": 48
+      },
+      "sessions": [],
+      "target": "narrow",
+      "agent": "default",
+      "disposition": "run"
+    },
+    {
+      "id": "a8b376790ef9b13d1e45ddec4223ee773d46d0d64b1c350e4514f1c4289f350e",
+      "file": "tests/structure.e2e.ts",
+      "title": "same line A",
+      "titlePath": [
+        "same line A"
+      ],
+      "kind": "test",
+      "tags": [],
+      "source": {
+        "file": "tests/structure.e2e.ts",
+        "line": 17,
+        "column": 1
+      },
+      "sessions": [],
+      "target": "narrow",
+      "agent": "default",
+      "disposition": "run"
+    },
+    {
+      "id": "b78f3857caf28d09ca1dc985e98fc0852654003159b9683b7ec065f99dd7206d",
+      "file": "tests/structure.e2e.ts",
+      "title": "same line B",
+      "titlePath": [
+        "same line B"
+      ],
+      "kind": "test",
+      "tags": [],
+      "source": {
+        "file": "tests/structure.e2e.ts",
+        "line": 17,
+        "column": 38
+      },
+      "sessions": [],
+      "target": "narrow",
+      "agent": "default",
+      "disposition": "run"
+    },
+    {
+      "id": "50812908e9900af08480f2013d6f42a46d22224c82d4d19f6bbdb3304dd52912",
+      "file": "tests/ünïcode dir/spaced name.e2e.ts",
+      "title": "lives in a path with spaces and Unicode — zażółć",
+      "titlePath": [
+        "lives in a path with spaces and Unicode — zażółć"
+      ],
+      "kind": "test",
+      "tags": [],
+      "source": {
+        "file": "tests/ünïcode dir/spaced name.e2e.ts",
+        "line": 3,
+        "column": 1
+      },
+      "sessions": [],
+      "target": "narrow",
+      "agent": "default",
+      "disposition": "run"
+    }
+  ]
+}

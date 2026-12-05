@@ -1,0 +1,47 @@
+# Changelog
+
+## 0.5.0 — coding agents (first Marketplace release)
+
+First version published on the Visual Studio Marketplace. It includes everything from the local-only versions 0.1.0–0.4.0 below.
+
+
+- **Agent MCP server** (`e2e-runner`, ADR 0002): fifteen tools (`list_projects`, `list_tests`, `plan_run`, `run_tests`, `rerun_failed`, `cancel_run`, `get_run`, `list_runs`, `get_failure`, `get_trace`, `get_insights`, `get_regressions`, `compare_runs`, `diagnose_project`, `get_stats`), with the same selection tiers, cost rules and run history as the Test Explorer. Confirmations are tool arguments, and the cost budget is a hard limit for agents.
+- **Off by default:** `e2eRunner.agentServer` (also in the panel's new **Coding agents** section, with its status) turns the server on. **VS Code agents** then get it automatically in trusted workspaces. **e2e: Copy MCP Server Config for Coding Agents** copies a `claude mcp add --scope local …` line for Claude Code, plus the JSON form for other clients.
+- **Run lock:** one e2e run per project at a time across VS Code and agents (`.e2e/vscode-runs/.lock`).
+- **Shared history:** each run writes `run.json` into its run folder. Agent runs appear in the Run History view, and VS Code runs are visible to agents.
+- Agent skill: `docs/agents/e2e-runner/SKILL.md`.
+
+## 0.4.0 — history and insights (local only)
+
+- **Run history:** every run from VS Code is recorded per project (last 50, workspace storage). New **e2e Run History** view in the Testing sidebar.
+- **Open Run Report:** a report rendered by the extension (e2e 0.26 has no HTML reporter): counts, failures with messages and expected/actual, all results with duration, attempts and cost, links to the test, its source and its trace.
+- **Compare Runs** / *Compare with Previous Run*: new failures, fixed, still failing, added, removed, slower, faster, cost changes.
+- **Show Test Insights:** flaky tests, tests slower than usual, slowest tests, model cost per test over time. Flaky tests get the `flaky` test tag.
+- **Trace view:** Open Test Trace and Show trace on failure show `trace.md` as a step timeline with the screenshot and source links; *Open as Markdown* is still there.
+- **CodeLens:** Run · Debug · last result above each test (`e2eRunner.codeLens`).
+- **Budget guard:** `e2eRunner.costBudgetPerRun` asks before a run whose estimated model cost (from earlier runs) is above the budget. Off by default.
+- Settings panel: *Test Insights*, *Open Run Report* and *Cost per test over time*.
+
+## 0.3.0 — settings panel (local only)
+
+- **e2e panel** in the Testing sidebar: configs and targets, run options (Show browser — one worker, Show trace on failure, one-shot Update snapshots, reveal output, save before run, concurrency, live threshold), Setup (run the tests that use a setup), Model usage (last run per project, session total, most expensive tests), status and actions. Read-only in Restricted Mode; strict CSP; every control also has a setting or command.
+- New settings `e2eRunner.showBrowser`, `e2eRunner.showTraceOnFailure`, `e2eRunner.revealOutput`; new commands Select Configs, Toggle Update Snapshots on Next Run, Pin Enabled Configs to Settings, Reset Model Usage Session Total.
+
+## 0.2.0 — advanced workflows (local only)
+
+- **Step Through Test:** run one test step by step with Next / Run Rest / Stop, the held step's line highlighted, the screen's accessibility tree shown at each pause, and the final result in the Testing view (built on e2e's step command mode).
+- **Initialize e2e Project** (wizard in a terminal) and **Initialize e2e Project (Quick, Default Answers)** (`e2e init --yes` after a confirmation listing what it writes), pinned to the supported e2e line and the folder's package manager. **Open e2e Repository** and **Open e2e Documentation**. All in the Testing view's "…" menu; a welcome message offers them when no e2e project is found.
+- **Renamed** to "e2e Test Runner for VS Code" (ids and settings unchanged).
+- **Continuous run** on the Run profile: selected tests rerun after relevant saves, once the project has been re-listed; triggers during a rerun coalesce; stopping cancels a rerun in progress.
+
+## 0.1.0 — first local release (local only)
+
+Run and debug e2e tests from the VS Code Testing view. Supports e2e **0.26.x** (newer minors run with a warning). The extension is verified on Windows with VS Code 1.134; e2e's behaviour was also verified on Linux; macOS is untested. See `docs/release/compatibility.md`.
+
+- **Discovery:** e2e projects found automatically (or via `e2eRunner.configPaths`), multi-root and nested projects, npm and pnpm installs. The tree shows project › file › describe › test › target, refreshes on save, keeps a stale tree with the error when a listing fails, and runs nothing in Restricted Mode.
+- **Running:** Run, Run Headed, Run Strict Replay, Run Live (No Cache) and Debug profiles. Exact selection (file:line + exact title + target) checked with a dry-run listing first; batches or asks before running anything extra. Dependencies (setups, serial groups) are disclosed. Live "started" progress, native results with diffs, graceful cancel.
+- **Evidence and recovery:** Open Test Trace (trace.md, screenshots, logs), Rerun Last Selection, Rerun Failed Tests, Copy Equivalent CLI Command, Check Project Environment (e2e doctor), Copy Diagnostics, Clean Old Runs (never automatic).
+- **Insight:** Show Test Statistics (dry run; by tag, top-level describe, folder, file; JSON and Markdown) and model usage and cost per run and per test, from e2e's report only.
+- **Settings:** `configPaths`, `nodePath`, `autoDiscover`, `discoveryDebounceMs`, `discoveryTimeoutMs`, `saveBeforeRun`, `concurrency`, `liveConfirmThreshold`, `artifactRetentionRuns`, `logLevel`.
+
+Known limitations: see the README.

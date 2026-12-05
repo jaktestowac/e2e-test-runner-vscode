@@ -1,0 +1,422 @@
+{
+  "name": "e2e-test-runner",
+  "displayName": "e2e Test Runner for VS Code",
+  "description": "Run and debug e2e tests from the VS Code Testing view.",
+  "version": "0.5.0",
+  "publisher": "jaktestowac-pl",
+  "license": "Apache-2.0",
+  "author": "Freudenberger",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/jaktestowac/e2e-test-runner-vscode.git"
+  },
+  "homepage": "https://github.com/jaktestowac/e2e-test-runner-vscode#readme",
+  "bugs": {
+    "url": "https://github.com/jaktestowac/e2e-test-runner-vscode/issues"
+  },
+  "private": true,
+  "type": "module",
+  "engines": {
+    "vscode": "^1.134.0",
+    "node": ">=22"
+  },
+  "categories": [
+    "Testing"
+  ],
+  "keywords": [
+    "e2e",
+    "end-to-end",
+    "testing",
+    "test runner",
+    "automation",
+    "AI",
+    "trace"
+  ],
+  "icon": "docs/media/icon.png",
+  "galleryBanner": {
+    "color": "#2b3137",
+    "theme": "dark"
+  },
+  "main": "./dist/extension.cjs",
+  "activationEvents": [
+    "workspaceContains:**/e2e.config.{ts,mts,js,mjs}"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": "limited",
+      "description": "Discovering and running e2e tests executes project code, so it is disabled until the workspace is trusted."
+    },
+    "virtualWorkspaces": false
+  },
+  "contributes": {
+    "commands": [
+      {
+        "command": "e2eRunner.refreshTests",
+        "title": "Refresh Tests",
+        "category": "e2e"
+      },
+      {
+        "command": "e2eRunner.openOutput",
+        "title": "Show Runner Output",
+        "category": "e2e"
+      },
+      {
+        "command": "e2eRunner.selectTargets",
+        "title": "Select Targets",
+        "category": "e2e"
+      },
+      {
+        "command": "e2eRunner.rerunLast",
+        "title": "Rerun Last Selection",
+        "category": "e2e"
+      },
+      {
+        "command": "e2eRunner.rerunFailed",
+        "title": "Rerun Failed Tests",
+        "category": "e2e"
+      },
+      {
+        "command": "e2eRunner.openTrace",
+        "title": "Open Test Trace",
+        "category": "e2e"
+      },
+      {
+        "command": "e2eRunner.cleanOldRuns",
+        "title": "Clean Old Runs",
+        "category": "e2e"
+      },
+      {
+        "command": "e2eRunner.doctor",
+        "title": "Check Project Environment",
+        "category": "e2e"
+      },
+      {
+        "command": "e2eRunner.copyDiagnostics",
+        "title": "Copy Diagnostics",
+        "category": "e2e"
+      },
+      {
+        "command": "e2eRunner.copyCommand",
+        "title": "Copy Equivalent CLI Command",
+        "category": "e2e"
+      },
+      {
+        "command": "e2eRunner.showStats",
+        "title": "Show Test Statistics",
+        "category": "e2e"
+      },
+      {
+        "command": "e2eRunner.initProject",
+        "title": "Initialize e2e Project",
+        "category": "e2e"
+      },
+      {
+        "command": "e2eRunner.initProjectQuick",
+        "title": "Initialize e2e Project (Quick, Default Answers)",
+        "category": "e2e"
+      },
+      {
+        "command": "e2eRunner.openRepository",
+        "title": "Open e2e Repository",
+        "category": "e2e"
+      },
+      {
+        "command": "e2eRunner.openDocs",
+        "title": "Open e2e Documentation",
+        "category": "e2e"
+      },
+      {
+        "command": "e2eRunner.selectConfigs",
+        "title": "Select Configs",
+        "category": "e2e"
+      },
+      {
+        "command": "e2eRunner.toggleUpdateSnapshots",
+        "title": "Toggle Update Snapshots on Next Run",
+        "category": "e2e"
+      },
+      {
+        "command": "e2eRunner.pinConfigs",
+        "title": "Pin Enabled Configs to Settings",
+        "category": "e2e"
+      },
+      {
+        "command": "e2eRunner.resetUsage",
+        "title": "Reset Model Usage Session Total",
+        "category": "e2e"
+      },
+      {
+        "command": "e2eRunner.openReport",
+        "title": "Open Run Report",
+        "category": "e2e",
+        "icon": "$(preview)"
+      },
+      {
+        "command": "e2eRunner.compareRuns",
+        "title": "Compare Runs",
+        "category": "e2e",
+        "icon": "$(diff)"
+      },
+      {
+        "command": "e2eRunner.compareWithPrevious",
+        "title": "Compare with Previous Run",
+        "category": "e2e",
+        "icon": "$(diff)"
+      },
+      {
+        "command": "e2eRunner.showInsights",
+        "title": "Show Test Insights",
+        "category": "e2e",
+        "icon": "$(graph)"
+      },
+      {
+        "command": "e2eRunner.clearHistory",
+        "title": "Clear Run History",
+        "category": "e2e",
+        "icon": "$(clear-all)"
+      },
+      {
+        "command": "e2eRunner.refreshHistory",
+        "title": "Refresh Run History",
+        "category": "e2e",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "e2eRunner.revealTest",
+        "title": "Reveal Test in Test Explorer",
+        "category": "e2e"
+      },
+      {
+        "command": "e2eRunner.runTest",
+        "title": "Run Test (CodeLens)",
+        "category": "e2e"
+      },
+      {
+        "command": "e2eRunner.copyMcpConfig",
+        "title": "Copy MCP Server Config for Coding Agents",
+        "category": "e2e"
+      }
+    ],
+    "mcpServerDefinitionProviders": [
+      { "id": "e2eRunner.agentServer", "label": "e2e Test Runner" }
+    ],
+    "views": {
+      "test": [
+        {
+          "type": "webview",
+          "id": "e2eRunner.settingsView",
+          "name": "e2e",
+          "contextualTitle": "e2e Test Runner for VS Code"
+        },
+        {
+          "id": "e2eRunner.historyView",
+          "name": "e2e Run History",
+          "contextualTitle": "e2e Test Runner for VS Code"
+        }
+      ]
+    },
+    "viewsWelcome": [
+      {
+        "view": "workbench.view.testing",
+        "contents": "No e2e project was found in this workspace.\n[Initialize e2e Project](command:e2eRunner.initProject)\n[Quick Setup (Default Answers)](command:e2eRunner.initProjectQuick)\nLearn more in the [e2e documentation](command:e2eRunner.openDocs) or the [e2e repository](command:e2eRunner.openRepository).",
+        "when": "e2eRunner.noProjects"
+      }
+    ],
+    "menus": {
+      "view/title": [
+        { "command": "e2eRunner.initProject", "when": "view == workbench.view.testing", "group": "e2e@1" },
+        { "command": "e2eRunner.initProjectQuick", "when": "view == workbench.view.testing", "group": "e2e@2" },
+        { "command": "e2eRunner.openDocs", "when": "view == workbench.view.testing", "group": "e2e@3" },
+        { "command": "e2eRunner.openRepository", "when": "view == workbench.view.testing", "group": "e2e@4" },
+        { "command": "e2eRunner.showInsights", "when": "view == e2eRunner.historyView", "group": "navigation@1" },
+        { "command": "e2eRunner.compareRuns", "when": "view == e2eRunner.historyView", "group": "navigation@2" },
+        { "command": "e2eRunner.refreshHistory", "when": "view == e2eRunner.historyView", "group": "navigation@3" },
+        { "command": "e2eRunner.clearHistory", "when": "view == e2eRunner.historyView", "group": "e2e@1" }
+      ],
+      "view/item/context": [
+        { "command": "e2eRunner.openReport", "when": "view == e2eRunner.historyView && viewItem == e2eRun", "group": "inline@1" },
+        { "command": "e2eRunner.compareWithPrevious", "when": "view == e2eRunner.historyView && viewItem == e2eRun", "group": "inline@2" },
+        { "command": "e2eRunner.openReport", "when": "view == e2eRunner.historyView && viewItem == e2eRun", "group": "e2e@1" },
+        { "command": "e2eRunner.compareWithPrevious", "when": "view == e2eRunner.historyView && viewItem == e2eRun", "group": "e2e@2" }
+      ],
+      "commandPalette": [
+        { "command": "e2eRunner.compareWithPrevious", "when": "false" },
+        { "command": "e2eRunner.refreshHistory", "when": "false" },
+        { "command": "e2eRunner.revealTest", "when": "false" },
+        { "command": "e2eRunner.runTest", "when": "false" }
+      ],
+      "testing/item/context": [
+        {
+          "command": "e2eRunner.openTrace",
+          "when": "controllerId == e2eRunner",
+          "group": "e2e@1"
+        },
+        {
+          "command": "e2eRunner.copyCommand",
+          "when": "controllerId == e2eRunner",
+          "group": "e2e@2"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "e2e Test Runner for VS Code",
+      "properties": {
+        "e2eRunner.configPaths": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [],
+          "scope": "resource",
+          "description": "Explicit e2e config files, relative to the workspace folder. Empty means discover them automatically."
+        },
+        "e2eRunner.nodePath": {
+          "type": "string",
+          "default": "",
+          "scope": "machine-overridable",
+          "description": "Node executable used to run e2e. Empty means: login-shell probe, then PATH."
+        },
+        "e2eRunner.autoDiscover": {
+          "type": "boolean",
+          "default": true,
+          "scope": "resource",
+          "description": "Refresh tests after relevant files are saved."
+        },
+        "e2eRunner.discoveryDebounceMs": {
+          "type": "integer",
+          "default": 500,
+          "minimum": 100,
+          "maximum": 10000,
+          "scope": "resource",
+          "description": "Wait this long after the last change before refreshing tests."
+        },
+        "e2eRunner.discoveryTimeoutMs": {
+          "type": "integer",
+          "default": 30000,
+          "minimum": 5000,
+          "maximum": 600000,
+          "scope": "resource",
+          "description": "Cancel a test listing that takes longer than this."
+        },
+        "e2eRunner.saveBeforeRun": {
+          "type": "string",
+          "enum": [
+            "prompt",
+            "always",
+            "never"
+          ],
+          "enumDescriptions": [
+            "Ask when unsaved files would affect a run.",
+            "Save them without asking.",
+            "Run the files on disk and note the unsaved ones in the output."
+          ],
+          "default": "prompt",
+          "description": "What to do with unsaved files under the project when a run starts. e2e always runs the files on disk."
+        },
+        "e2eRunner.concurrency": {
+          "type": "string",
+          "enum": [
+            "serial",
+            "perProject"
+          ],
+          "enumDescriptions": [
+            "One run at a time across all projects.",
+            "One run at a time per project; different projects run in parallel. Use only if projects share no ports, caches or databases."
+          ],
+          "default": "serial",
+          "description": "How runs are queued. A debug session never blocks other projects."
+        },
+        "e2eRunner.liveConfirmThreshold": {
+          "type": "integer",
+          "default": 5,
+          "minimum": 0,
+          "maximum": 10000,
+          "description": "Ask before a Live (No Cache) run of more tests than this. Tests that use agents may call a billed model."
+        },
+        "e2eRunner.costBudgetPerRun": {
+          "type": "number",
+          "default": 0,
+          "minimum": 0,
+          "maximum": 10000,
+          "description": "Budget guard in USD (0 = off). Before a run, the extension adds up the highest model cost each selected test had in earlier runs; above this amount it asks first. Tests whose cost e2e did not report are listed as unknown, never counted as 0."
+        },
+        "e2eRunner.codeLens": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show Run, Debug and the last result above each e2e test in the editor."
+        },
+        "e2eRunner.showBrowser": {
+          "type": "boolean",
+          "default": false,
+          "description": "Show browser — one worker: normal Run and Debug add --headed --workers 1, so one browser window is open at a time. The Run Headed profile is unchanged."
+        },
+        "e2eRunner.showTraceOnFailure": {
+          "type": "boolean",
+          "default": false,
+          "description": "After a run of a single test fails, open its trace (trace.md)."
+        },
+        "e2eRunner.revealOutput": {
+          "type": "string",
+          "enum": ["never", "onRun", "onFailure"],
+          "enumDescriptions": ["Never bring the e2e output to the front.", "Show it when a run starts.", "Show it when a run has a failed or errored test."],
+          "default": "onFailure",
+          "description": "When the e2e output channel comes to the front."
+        },
+        "e2eRunner.artifactRetentionRuns": {
+          "type": "integer",
+          "default": 10,
+          "minimum": 1,
+          "maximum": 1000,
+          "scope": "resource",
+          "description": "How many run folders per project 'e2e: Clean Old Runs' keeps. Nothing is deleted automatically."
+        },
+        "e2eRunner.logLevel": {
+          "type": "string",
+          "enum": [
+            "error",
+            "warn",
+            "info",
+            "debug"
+          ],
+          "default": "info",
+          "description": "Output channel verbosity."
+        },
+        "e2eRunner.agentServer": {
+          "type": "boolean",
+          "default": false,
+          "description": "Offer the e2e agent MCP server (list, run and rerun tests) to coding agents: VS Code's own agents get it automatically, other agents through 'e2e: Copy MCP Server Config for Coding Agents'. Needs a trusted workspace: the server runs project code."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "node --test \"test/unit/**/*.test.ts\" \"test/contracts/**/*.test.ts\"",
+    "rule-check": "node .claude/skills/self-improve/scripts/rule-check.mjs --since",
+    "check": "npm run typecheck && npm test",
+    "test:host": "npm run build && node test/extension-host/run.mjs",
+    "test:vsix": "npm run package && node test/extension-host/run.mjs vsix",
+    "fixture": "node scripts/prepare-fixture.mjs",
+    "perf": "node scripts/perf.mjs",
+    "vscode:prepublish": "npm run build",
+    "version:patch": "npm version patch --no-git-tag-version && node scripts/sync-version.mjs",
+    "version:minor": "npm version minor --no-git-tag-version && node scripts/sync-version.mjs",
+    "version:major": "npm version major --no-git-tag-version && node scripts/sync-version.mjs",
+    "publish:vsix": "vsce publish --packagePath e2e-test-runner.vsix",
+    "test:integration": "node --test \"test/integration/*.test.mjs\"",
+    "package": "npm run build && vsce package --no-dependencies --skip-license --baseContentUrl https://github.com/jaktestowac/e2e-test-runner-vscode/blob/main --baseImagesUrl https://raw.githubusercontent.com/jaktestowac/e2e-test-runner-vscode/main --out e2e-test-runner.vsix",
+    "test:spikes": "node --test \".dev/spikes/tests/*.test.mjs\"",
+    "clean:fixture": "node fixture/clean.mjs"
+  },
+  "devDependencies": {
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "@types/node": "24.19.4",
+    "@types/vscode": "1.125.0",
+    "@vscode/test-electron": "3.1.0",
+    "@vscode/vsce": "4.1.1",
+    "esbuild": "0.28.2",
+    "typescript": "7.0.2",
+    "zod": "4.6.7"
+  }
+}

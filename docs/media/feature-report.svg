@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="300" viewBox="0 0 480 300" role="img" aria-labelledby="t">
+<title id="t">e2e run report</title>
+<defs>
+<clipPath id="frame"><rect width="480" height="300" rx="12"/></clipPath>
+<clipPath id="page"><rect x="20" y="40" width="440" height="218" rx="4"/></clipPath>
+<clipPath id="body"><rect x="20" y="62" width="440" height="196"/></clipPath>
+</defs>
+<style>.sans{font-family:Geist,Inter,'Segoe UI',Helvetica,Arial,sans-serif}.mono{font-family:'JetBrains Mono','Cascadia Code',Consolas,'SF Mono',Menlo,monospace}</style>
+<g clip-path="url(#frame)">
+<rect width="480" height="300" fill="#0b0b0c"/>
+<rect x=".5" y=".5" width="479" height="299" rx="12" fill="none" stroke="#232326"/>
+<rect width="480" height="3" fill="#3794ff"/>
+<rect x="20" y="20" width="8" height="8" rx="1.5" fill="#3794ff"/>
+<text x="36" y="28" class="mono" font-size="11" fill="#8b8b8b" letter-spacing="1.2">RUN REPORT</text>
+<path d="M0 266.5H480" stroke="#232326"/>
+<text x="20" y="287" class="sans" font-size="12.5" fill="#b4b4b4">One page per run: counts, failures with messages, traces.</text>
+
+<rect x="20" y="40" width="440" height="218" rx="4" fill="#1e1e1e" stroke="#2b2b2b"/>
+<g clip-path="url(#page)">
+<!-- editor tab -->
+<rect x="20" y="40" width="440" height="22" fill="#181818"/>
+<rect x="20" y="40" width="182" height="22" fill="#1e1e1e"/>
+<rect x="20" y="40" width="182" height="1.5" fill="#3794ff"/>
+<path d="M30 46.5h6M30 49.5h6M30 52.5h4" stroke="#8b8b8b" stroke-width="1"/>
+<text x="42" y="55" class="sans" font-size="10.5" fill="#cccccc">e2e report · e2e.config.ts</text>
+<path d="M186 48l5 5M191 48l-5 5" stroke="#8b8b8b" stroke-width="1"/>
+
+<!-- page content scrolls up a little after the cards appear; clipped below the tab -->
+<g clip-path="url(#body)">
+<g>
+<animateTransform attributeName="transform" type="translate" values="0 0;0 0;0 -40;0 -40;0 0" keyTimes="0;.40;.46;.965;1" calcMode="spline" keySplines="0 0 1 1;.4 0 .2 1;0 0 1 1;0 0 1 1" dur="12s" repeatCount="indefinite"/>
+<text x="32" y="82" class="sans" font-size="13" font-weight="700" fill="#e5e5e5">e2e run report — e2e.config.ts</text>
+<text x="32" y="96" class="sans" font-size="9.5" fill="#8b8b8b">Run · 12/4/2026, 10:38:29 PM · 1 invocation(s)</text>
+
+<!-- stat tiles, staggered -->
+<g class="sans">
+<g opacity="0"><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;.04;.07;.965;.97;1" dur="12s" repeatCount="indefinite"/>
+<rect x="32" y="104" width="64" height="38" rx="3" fill="#252526" stroke="#3a3a3e"/><text x="38" y="116" font-size="8.5" fill="#9d9d9d">Tests</text><text x="38" y="135" font-size="14" font-weight="700" fill="#e5e5e5">12</text></g>
+<g opacity="0"><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;.07;.10;.965;.97;1" dur="12s" repeatCount="indefinite"/>
+<rect x="102" y="104" width="64" height="38" rx="3" fill="#252526" stroke="#3a3a3e"/><text x="108" y="116" font-size="8.5" fill="#9d9d9d">Passed</text><text x="108" y="135" font-size="14" font-weight="700" fill="#3fb950">5</text></g>
+<g opacity="0"><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;.10;.13;.965;.97;1" dur="12s" repeatCount="indefinite"/>
+<rect x="172" y="104" width="64" height="38" rx="3" fill="#252526" stroke="#3a3a3e"/><text x="178" y="116" font-size="8.5" fill="#9d9d9d">Failed</text><text x="178" y="135" font-size="14" font-weight="700" fill="#f85149">4</text></g>
+<g opacity="0"><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;.13;.16;.965;.97;1" dur="12s" repeatCount="indefinite"/>
+<rect x="242" y="104" width="64" height="38" rx="3" fill="#252526" stroke="#3a3a3e"/><text x="248" y="116" font-size="8.5" fill="#9d9d9d">Flaky</text><text x="248" y="135" font-size="14" font-weight="700" fill="#d29922">1</text></g>
+<g opacity="0"><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;.16;.19;.965;.97;1" dur="12s" repeatCount="indefinite"/>
+<rect x="312" y="104" width="64" height="38" rx="3" fill="#252526" stroke="#3a3a3e"/><text x="318" y="116" font-size="8.5" fill="#9d9d9d">Skipped</text><text x="318" y="135" font-size="14" font-weight="700" fill="#e5e5e5">2</text></g>
+<g opacity="0"><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;.19;.22;.965;.97;1" dur="12s" repeatCount="indefinite"/>
+<rect x="382" y="104" width="66" height="38" rx="3" fill="#252526" stroke="#3a3a3e"/><text x="388" y="116" font-size="8.5" fill="#9d9d9d">Model cost</text><text x="388" y="135" font-size="11" font-weight="700" fill="#e5e5e5">$0.042</text></g>
+</g>
+<text x="32" y="160" class="sans" font-size="10" fill="#3794ff">Compare with previous run<tspan dx="14">Reveal 20261204T213831-31a346</tspan></text>
+
+<!-- failures -->
+<g opacity="0"><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;.24;.29;.965;.97;1" dur="12s" repeatCount="indefinite"/>
+<text x="32" y="182" class="sans" font-size="11" font-weight="700" fill="#e5e5e5">Failures and flaky tests (5)</text>
+<path d="M32 188.5H448" stroke="#3a3a3e"/>
+<text x="32" y="204" class="sans" font-size="10.5" font-weight="700" fill="#d4d4d4">fails on assertion [narrow]</text>
+<text x="32" y="218" class="sans" font-size="9.5" fill="#f85149">✗ failed<tspan fill="#9d9d9d"> · 5.6 s · </tspan><tspan class="mono" fill="#b4b4b4">tests/outcomes.e2e.ts</tspan></text>
+<rect x="32" y="225" width="416" height="34" rx="3" fill="#252526"/>
+<text x="40" y="239" class="mono" font-size="9" fill="#b4b4b4">expected: text "Something else"</text>
+<text x="40" y="252" class="mono" font-size="9" fill="#b4b4b4">actual:   text "Fixture home"</text>
+<text x="32" y="276" class="sans" font-size="10" fill="#3794ff">Reveal in Test Explorer<tspan dx="14">Go to source</tspan><tspan dx="14">Open trace</tspan></text>
+<rect x="227" y="266" width="58" height="14" rx="2" fill="#3794ff" opacity="0"><animate attributeName="opacity" values="0;0;.25;0;0" keyTimes="0;.54;.555;.60;1" dur="12s" repeatCount="indefinite"/></rect>
+<text x="32" y="300" class="sans" font-size="10.5" font-weight="700" fill="#d4d4d4">is flaky [narrow]</text>
+</g>
+</g>
+</g>
+
+<!-- trace view slides in -->
+<g>
+<animateTransform attributeName="transform" type="translate" values="230 0;230 0;0 0;0 0;230 0" keyTimes="0;.56;.62;.965;1" calcMode="spline" keySplines="0 0 1 1;.3 0 .2 1;0 0 1 1;0 0 1 1" dur="12s" repeatCount="indefinite"/>
+<rect x="250" y="62" width="210" height="196" fill="#1b1b1c" stroke="#3a3a3e"/>
+<rect x="250" y="40" width="210" height="22" fill="#1e1e1e"/>
+<rect x="250" y="40" width="210" height="1.5" fill="#3794ff"/>
+<text x="260" y="55" class="sans" font-size="10.5" fill="#cccccc">trace · fails on assertion</text>
+<text x="260" y="82" class="sans" font-size="10.5" font-weight="700" fill="#e5e5e5">Step timeline</text>
+<g class="sans" font-size="9.5">
+<g opacity="0"><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;.63;.65;.965;.97;1" dur="12s" repeatCount="indefinite"/>
+<circle cx="266" cy="98" r="4" fill="#3fb950"/><text x="276" y="101" fill="#cccccc">goto /</text><text x="450" y="101" fill="#8b8b8b" text-anchor="end">0.4 s</text></g>
+<g opacity="0"><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;.66;.68;.965;.97;1" dur="12s" repeatCount="indefinite"/>
+<path d="M266 102v12" stroke="#3a3a3e"/><circle cx="266" cy="118" r="4" fill="#3fb950"/><text x="276" y="121" fill="#cccccc">agent.act "open home"</text><text x="450" y="121" fill="#8b8b8b" text-anchor="end">replayed</text></g>
+<g opacity="0"><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;.69;.71;.965;.97;1" dur="12s" repeatCount="indefinite"/>
+<path d="M266 122v12" stroke="#3a3a3e"/><circle cx="266" cy="138" r="4" fill="#f85149"/><text x="276" y="141" fill="#f85149">expect h1 toHaveText</text><text x="450" y="141" fill="#8b8b8b" text-anchor="end">5.0 s</text></g>
+</g>
+<g opacity="0"><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;.73;.76;.965;.97;1" dur="12s" repeatCount="indefinite"/>
+<rect x="260" y="152" width="190" height="80" rx="3" fill="#f4f4f5"/>
+<rect x="260" y="152" width="190" height="12" rx="3" fill="#d4d4d8"/>
+<circle cx="267" cy="158" r="2" fill="#f87171"/><circle cx="274" cy="158" r="2" fill="#fbbf24"/><circle cx="281" cy="158" r="2" fill="#4ade80"/>
+<text x="272" y="184" class="sans" font-size="12" font-weight="700" fill="#18181b">Fixture home</text>
+<rect x="268" y="171" width="88" height="18" rx="2" fill="none" stroke="#f85149" stroke-width="1.4"/>
+<rect x="272" y="196" width="120" height="4" rx="2" fill="#a1a1aa"/>
+<rect x="272" y="205" width="90" height="4" rx="2" fill="#a1a1aa"/>
+<rect x="272" y="214" width="104" height="4" rx="2" fill="#a1a1aa"/>
+<text x="260" y="248" class="sans" font-size="9.5" fill="#3794ff">outcomes.e2e.ts:14<tspan dx="12">Open as Markdown</tspan></text>
+</g>
+</g>
+</g>
+
+<!-- pointer -->
+<g>
+<animateTransform attributeName="transform" type="translate" values="360 240;360 240;252 231;252 231;300 231;300 231" keyTimes="0;.44;.53;.62;.70;1" calcMode="spline" keySplines="0 0 1 1;.4 0 .2 1;0 0 1 1;.4 0 .2 1;0 0 1 1" dur="12s" repeatCount="indefinite"/>
+<animate attributeName="opacity" values="1;1;0;0;1" keyTimes="0;.66;.68;.965;1" dur="12s" repeatCount="indefinite"/>
+<path d="M0 0v13l3.2-3 2.3 5 1.8-.8-2.2-4.9h4.4z" fill="#f0f0f0" stroke="#111" stroke-width=".8"/>
+</g>
+
+<rect width="480" height="300" fill="#0b0b0c" opacity="0"><animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;.93;.96;.975;1" dur="12s" repeatCount="indefinite"/></rect>
+</g></svg>

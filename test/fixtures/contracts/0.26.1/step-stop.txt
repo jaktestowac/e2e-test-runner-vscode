@@ -1,0 +1,11 @@
+[33minterrupted: stopping the running test and tearing down (interrupt again to force)[39m
+   [33m×[39m [30m[103m wide [49m[39m tests/outcomes.e2e.ts[2m > [22mpasses [33m(interrupted)[39m [2m2.60s[22m
+ [33m❯[39m [30m[103m wide [49m[39m tests/outcomes.e2e.ts [2m([22m[2m1 test[22m[2m | [22m[33m1 interrupted[39m[2m)[22m [2m2.60s[22m
+
+[2m Test Files  [22m[1m[33m1 interrupted[39m[22m[2m | [22m[1m[32m0 passed[39m[22m[90m (1)[39m
+[2m      Tests  [22m[1m[33m1 interrupted[39m[22m[2m | [22m[1m[32m0 passed[39m[22m[90m (1)[39m
+[2m   Start at  [22m19:03:15
+[2m   Duration  [22m3.31s [2m(startup 526ms)[22m
+[2m     Traces  [22m.e2e/step-B/results/ [2m(1 page, trace.md in each test's directory)[22m
+
+The stepped run has ended.

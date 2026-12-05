@@ -1,0 +1,161 @@
+// Run ledger (FR-16): one compact entry per project per run, kept in workspace state so run history,
+// reports, comparison and insights (FR-16..FR-18) survive Clean Old Runs. No vscode imports.
+// Built from the report's results (never console text); verdicts keep e2e's nuance (flaky, timed-out).
+import { isRecord } from '../model/guards.ts';
+import type { NormalizedResult, RunUsage, Verdict } from '../model/results.ts';
+import type { ProjectId, VariantId } from '../model/types.ts';
+
+export interface LedgerResult {
+  /** "describe › test [target]" as shown when the run happened. */
+  label: string;
+  /** Project-relative POSIX path of the test file. */
+  file?: string;
+  verdict: Verdict;
+  durationMs?: number;
+  /** Number of attempts e2e made (1 = no retry). */
+  attempts: number;
+  /** Model usage of this test, when it used agents. */
+  modelCalls?: number;
+  tokens?: number;
+  /** Absent with model calls = unknown cost (never 0). */
+  costUsd?: number;
+  /** Run folder id (one invocation) holding this result's evidence. */
+  folder: string;
+}
+
+export interface LedgerUsage {
+  modelCalls: number;
+  tokens: number;
+  costUsd?: number;
+  upperBound: boolean;
+}
+
+export interface LedgerRun {
+  /** Unique entry id: the first invocation's run folder id. */
+  id: string;
+  projectId: ProjectId;
+  projectLabel: string;
+  /** ISO time the run was requested. */
+  at: string;
+  profileId: string;
+  profileLabel: string;
+  cancelled: boolean;
+  /** Run folder ids (one per invocation). */
+  folders: string[];
+  results: Record<VariantId, LedgerResult>;
+  usage?: LedgerUsage;
+  /** Who started the run; absent = the extension (entries from before ADR 0002). */
+  source?: 'vscode' | 'agent';
+}
+
+export interface RunSummary {
+  total: number;
+  passed: number;
+  failed: number;
+  flaky: number;
+  skipped: number;
+  errored: number;
+  /** Sum of test durations (not wall time). */
+  durationMs: number;
+}
+
+export const FAILING: ReadonlySet<Verdict> = new Set(['failed', 'timed-out']);
+export const PASSING: ReadonlySet<Verdict> = new Set(['passed', 'flaky']);
+
+export function summarize(run: LedgerRun): RunSummary {
+  const s: RunSummary = { total: 0, passed: 0, failed: 0, flaky: 0, skipped: 0, errored: 0, durationMs: 0 };
+  for (const r of Object.values(run.results)) {
+    s.total++;
+    s.durationMs += r.durationMs ?? 0;
+    if (r.verdict === 'passed') s.passed++;
+    else if (r.verdict === 'flaky') s.flaky++;
+    else if (FAILING.has(r.verdict)) s.failed++;
+    else if (r.verdict === 'skipped' || r.verdict === 'interrupted') s.skipped++;
+    else s.errored++;
+  }
+  return s;
+}
+
+/** "describe › test [target]" (agent added when not the default). */
+export const ledgerLabel = (v: { titlePath: readonly string[]; target: string; agent: string }): string => `${v.titlePath.join(' › ')} [${v.agent === 'default' ? v.target : `${v.target} · ${v.agent}`}]`;
+
+/** The ledger entry of one test result: verdict from the report, else `fallback` (no result was reported). */
+export function ledgerResult(label: string, file: string | undefined, folder: string, fallback: Verdict, report: NormalizedResult | undefined): LedgerResult {
+  const out: LedgerResult = { label, verdict: report?.verdict ?? fallback, attempts: Math.max(1, report?.attempts.length ?? 1), folder };
+  if (file !== undefined) out.file = file;
+  if (report?.durationMs !== undefined) out.durationMs = report.durationMs;
+  const u = report?.usage;
+  if (u) {
+    out.modelCalls = u.modelCalls;
+    out.tokens = u.inputTokens + u.outputTokens;
+    if (u.costUsd !== undefined) out.costUsd = u.costUsd;
+  }
+  return out;
+}
+
+export function ledgerUsage(u: RunUsage): LedgerUsage {
+  const out: LedgerUsage = { modelCalls: u.modelCalls, tokens: u.inputTokens + u.outputTokens, upperBound: u.upperBound };
+  if (u.costUsd !== undefined) out.costUsd = u.costUsd;
+  return out;
+}
+
+/** Adds `run` (replacing an entry with the same id) and keeps the newest `maxPerProject` per project. Oldest first. */
+export function addRun(runs: readonly LedgerRun[], run: LedgerRun, maxPerProject: number): LedgerRun[] {
+  const all = [...runs.filter((r) => r.id !== run.id), run].sort((a, b) => a.at.localeCompare(b.at) || a.id.localeCompare(b.id));
+  const kept: LedgerRun[] = [];
+  const counts = new Map<ProjectId, number>();
+  for (let i = all.length - 1; i >= 0; i--) {
+    const r = all[i]!;
+    const n = counts.get(r.projectId) ?? 0;
+    if (n >= maxPerProject) continue;
+    counts.set(r.projectId, n + 1);
+    kept.unshift(r);
+  }
+  return kept;
+}
+
+/** Runs of one project, oldest first. */
+export const runsOf = (runs: readonly LedgerRun[], projectId: ProjectId): LedgerRun[] => runs.filter((r) => r.projectId === projectId);
+
+/** The run before `run` in the same project, if any. */
+export function previousRun(runs: readonly LedgerRun[], run: LedgerRun): LedgerRun | undefined {
+  const same = runsOf(runs, run.projectId);
+  const i = same.findIndex((r) => r.id === run.id);
+  return i > 0 ? same[i - 1] : undefined;
+}
+
+// ---- validation of stored data (older versions, hand edits) ----
+
+const VERDICTS: ReadonlySet<string> = new Set(['passed', 'failed', 'flaky', 'skipped', 'timed-out', 'interrupted', 'errored', 'unknown']);
+const num = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
+const optNum = (v: unknown): boolean => v === undefined || num(v);
+
+function isLedgerResult(v: unknown): v is LedgerResult {
+  return (
+    isRecord(v) &&
+    typeof v['label'] === 'string' &&
+    (v['file'] === undefined || typeof v['file'] === 'string') &&
+    typeof v['verdict'] === 'string' &&
+    VERDICTS.has(v['verdict']) &&
+    num(v['attempts']) &&
+    typeof v['folder'] === 'string' &&
+    optNum(v['durationMs']) &&
+    optNum(v['modelCalls']) &&
+    optNum(v['tokens']) &&
+    optNum(v['costUsd'])
+  );
+}
+
+/** A stored run, with malformed results dropped; undefined when the entry itself is unusable. */
+export function readLedgerRun(v: unknown): LedgerRun | undefined {
+  if (!isRecord(v)) return undefined;
+  for (const k of ['id', 'projectId', 'projectLabel', 'at', 'profileId', 'profileLabel']) if (typeof v[k] !== 'string') return undefined;
+  if (typeof v['cancelled'] !== 'boolean' || !Array.isArray(v['folders']) || !v['folders'].every((f) => typeof f === 'string') || !isRecord(v['results'])) return undefined;
+  const results: Record<VariantId, LedgerResult> = {};
+  for (const [id, r] of Object.entries(v['results'])) if (isLedgerResult(r)) results[id] = r;
+  const run = { ...(v as unknown as LedgerRun), results };
+  const u = v['usage'];
+  if (u !== undefined && !(isRecord(u) && num(u['modelCalls']) && num(u['tokens']) && optNum(u['costUsd']) && typeof u['upperBound'] === 'boolean')) delete run.usage;
+  if (v['source'] !== undefined && v['source'] !== 'vscode' && v['source'] !== 'agent') delete run.source;
+  return run;
+}

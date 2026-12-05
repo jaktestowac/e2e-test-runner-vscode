@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.vscode-test/
+*.vsix
+fixture/.work/
+.flaky-marker
+.e2e/
+*.log
+.DS_Store
+NUL

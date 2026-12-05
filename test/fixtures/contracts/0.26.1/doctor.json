@@ -1,0 +1,47 @@
+{
+  "schemaVersion": "doctor-1",
+  "version": "0.26.1",
+  "ok": true,
+  "checks": [
+    {
+      "id": "node",
+      "status": "pass",
+      "message": "Node.js 24.18.0 (^22.22.3 || >=24.8.0)"
+    },
+    {
+      "id": "config",
+      "status": "pass",
+      "path": "e:\\Projects\\git-repos\\e2e-test-runner\\spikes\\.work\\0.26.1\\e2e.config.ts",
+      "targets": [
+        {
+          "name": "wide",
+          "platform": "web",
+          "engine": "web"
+        },
+        {
+          "name": "narrow",
+          "platform": "web",
+          "engine": "web"
+        }
+      ]
+    },
+    {
+      "id": "browser",
+      "status": "pass",
+      "target": "wide",
+      "message": "chromium is installed"
+    },
+    {
+      "id": "browser",
+      "status": "pass",
+      "target": "narrow",
+      "message": "chromium is installed"
+    },
+    {
+      "id": "model",
+      "status": "skip",
+      "agent": "default",
+      "message": "no model configured: tests without agent steps run, agent steps fail"
+    }
+  ]
+}

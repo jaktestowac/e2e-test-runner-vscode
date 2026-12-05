@@ -1,0 +1,265 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="660" viewBox="0 0 1000 660" role="img" aria-labelledby="t d">
+  <title id="t">e2e Test Runner for VS Code: run tests from the Testing view</title>
+  <desc id="d">Animated illustration: a test file is run from the Testing view, tests pass and fail, model usage is reported, and the failed test's trace is opened.</desc>
+  <defs>
+    <clipPath id="win"><rect width="1000" height="660" rx="14"/></clipPath>
+    <linearGradient id="accent" x1="0" x2="1">
+      <stop offset="0" stop-color="#22d3ee"/><stop offset=".5" stop-color="#818cf8"/><stop offset="1" stop-color="#c084fc"/>
+    </linearGradient>
+    <g id="i-idle"><circle r="5" fill="none" stroke="#848484" stroke-width="1.4"/></g>
+    <g id="i-pass"><circle r="6" fill="#73c991"/><path d="M-3 .2 -.8 2.4 3-2" stroke="#1e1e1e" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>
+    <g id="i-fail"><circle r="6" fill="#f14c4c"/><path d="M-2.3-2.3 2.3 2.3M2.3-2.3-2.3 2.3" stroke="#1e1e1e" stroke-width="1.6" stroke-linecap="round"/></g>
+    <g id="i-spin"><circle r="5" fill="none" stroke="#3794ff" stroke-opacity=".25" stroke-width="1.6"/><path d="M0-5A5 5 0 0 1 5 0" stroke="#3794ff" stroke-width="1.8" fill="none" stroke-linecap="round"><animateTransform attributeName="transform" type="rotate" from="0" to="360" dur=".8s" repeatCount="indefinite"/></path></g>
+    <g id="i-run"><path d="M-3.5-5 4.5 0-3.5 5Z" fill="#73c991"/></g>
+    <g id="cursor"><path d="M0 0V17l4.6-4.1 3.1 6.6 2.6-1.2-3-6.4h6.2Z" fill="#fff" stroke="#000" stroke-width="1.1" stroke-linejoin="round"/></g>
+  </defs>
+  <style>
+    .ui{font-family:'Segoe UI',-apple-system,BlinkMacSystemFont,Helvetica,Arial,sans-serif}
+    .mono{font-family:'Cascadia Code',Consolas,'SF Mono',Menlo,monospace}
+    .kw{fill:#c586c0}.fn{fill:#dcdcaa}.str{fill:#ce9178}.var{fill:#9cdcfe}.p{fill:#d4d4d4}.dim{fill:#858585}
+  </style>
+
+  <g clip-path="url(#win)">
+    <rect width="1000" height="660" fill="#1e1e1e"/>
+
+    <!-- title bar -->
+    <rect width="1000" height="34" fill="#323233"/>
+    <circle cx="20" cy="17" r="6" fill="#ff5f57"/><circle cx="40" cy="17" r="6" fill="#febc2e"/><circle cx="60" cy="17" r="6" fill="#28c840"/>
+    <text x="500" y="22" text-anchor="middle" class="ui" font-size="12" fill="#cccccc">checkout.e2e.ts — shop — Visual Studio Code</text>
+
+    <!-- activity bar -->
+    <rect y="34" width="48" height="562" fill="#2c2c2c"/>
+    <g fill="none" stroke="#858585" stroke-width="1.6">
+      <path d="M16 52h11l5 5v15H16Z"/>
+      <circle cx="23" cy="100" r="6"/><path d="M27.5 104.5 32 109"/>
+      <circle cx="18" cy="140" r="2.5"/><circle cx="30" cy="132" r="2.5"/><circle cx="18" cy="152" r="2.5"/><path d="M18 142.5v7M30 134.5c0 8-12 4-12 13"/>
+      <path d="M18 180l12 8-12 8Z"/>
+    </g>
+    <rect y="216" width="2" height="34" fill="#ffffff"/>
+    <path d="M19 222h10M21 222v8l-6 12h18l-6-12v-8" fill="none" stroke="#ffffff" stroke-width="1.6" stroke-linejoin="round"/>
+    <path d="M17.5 236h13" stroke="#ffffff" stroke-width="1.4"/>
+
+    <!-- sidebar -->
+    <rect x="48" y="34" width="292" height="562" fill="#252526"/>
+    <text x="64" y="51" class="ui" font-size="11" fill="#bbbbbb" letter-spacing=".6">TESTING</text>
+    <g fill="none" stroke="#c5c5c5" stroke-width="1.3">
+      <path d="M248 41l7 5-7 5Z"/><path d="M268 41l7 5-7 5Z"/><circle cx="279" cy="49" r="2.4" fill="#c5c5c5" stroke="none"/>
+      <path d="M296 46a5 5 0 1 1-1.5-3.6M296 41v3.4h-3.4"/>
+      <circle cx="312" cy="46" r=".8" fill="#c5c5c5"/><circle cx="318" cy="46" r=".8" fill="#c5c5c5"/><circle cx="324" cy="46" r=".8" fill="#c5c5c5"/>
+    </g>
+    <text x="56" y="73" class="ui" font-size="11" font-weight="700" fill="#cccccc">⌄  TEST EXPLORER</text>
+    <rect x="58" y="84" width="272" height="20" rx="2" fill="#3c3c3c"/>
+    <text x="66" y="98" class="ui" font-size="11" fill="#8b8b8b">Filter (e.g. text, !exclude, @tag)</text>
+
+    <!-- row backgrounds: hover/selected -->
+    <rect x="48" y="132" width="292" height="22" fill="#2a2d2e" opacity="0"><animate attributeName="opacity" values="0;1;0" keyTimes="0;.1;.125" calcMode="discrete" dur="16s" repeatCount="indefinite"/></rect>
+    <rect x="48" y="132" width="292" height="22" fill="#04395e" opacity="0"><animate attributeName="opacity" values="0;1;0" keyTimes="0;.125;.525" calcMode="discrete" dur="16s" repeatCount="indefinite"/></rect>
+    <rect x="48" y="198" width="292" height="22" fill="#04395e" opacity="0"><animate attributeName="opacity" values="0;1;0" keyTimes="0;.525;.975" calcMode="discrete" dur="16s" repeatCount="indefinite"/></rect>
+
+    <!-- tree -->
+    <g class="ui" font-size="13" fill="#cccccc">
+      <text x="56" y="125">⌄</text><text x="92" y="125">shop</text><text x="124" y="125" font-size="11" class="dim">e2e.config.ts</text>
+      <text x="68" y="147">⌄</text><text x="104" y="147">checkout.e2e.ts</text>
+      <text x="116" y="169">guest can pay with card</text>
+      <text x="116" y="191">applies discount code</text>
+      <text x="116" y="213">rejects an expired card</text>
+      <text x="68" y="235">⌄</text><text x="104" y="235">search.e2e.ts</text>
+      <text x="116" y="257">finds a product by name</text>
+      <text x="116" y="279">agent: filters by price</text>
+    </g>
+    <!-- static idle icons for rows that never run -->
+    <use href="#i-idle" x="92" y="231"/><use href="#i-idle" x="104" y="253"/><use href="#i-idle" x="104" y="275"/>
+
+    <!-- r0 shop -->
+    <g><use href="#i-idle" x="80" y="121"/><animate attributeName="opacity" values="1;0;1" keyTimes="0;.1375;.975" calcMode="discrete" dur="16s" repeatCount="indefinite"/></g>
+    <g opacity="0"><use href="#i-spin" x="80" y="121"/><animate attributeName="opacity" values="0;1;0" keyTimes="0;.1375;.325" calcMode="discrete" dur="16s" repeatCount="indefinite"/></g>
+    <g opacity="0"><use href="#i-fail" x="80" y="121"/><animate attributeName="opacity" values="0;1;0" keyTimes="0;.325;.975" calcMode="discrete" dur="16s" repeatCount="indefinite"/></g>
+    <!-- r1 checkout.e2e.ts -->
+    <g><use href="#i-idle" x="92" y="143"/><animate attributeName="opacity" values="1;0;1" keyTimes="0;.1375;.975" calcMode="discrete" dur="16s" repeatCount="indefinite"/></g>
+    <g opacity="0"><use href="#i-spin" x="92" y="143"/><animate attributeName="opacity" values="0;1;0" keyTimes="0;.1375;.325" calcMode="discrete" dur="16s" repeatCount="indefinite"/></g>
+    <g opacity="0"><use href="#i-fail" x="92" y="143"/><animate attributeName="opacity" values="0;1;0" keyTimes="0;.325;.975" calcMode="discrete" dur="16s" repeatCount="indefinite"/></g>
+    <!-- r2 -->
+    <g><use href="#i-idle" x="104" y="165"/><animate attributeName="opacity" values="1;0;1" keyTimes="0;.1375;.975" calcMode="discrete" dur="16s" repeatCount="indefinite"/></g>
+    <g opacity="0"><use href="#i-spin" x="104" y="165"/><animate attributeName="opacity" values="0;1;0" keyTimes="0;.1375;.225" calcMode="discrete" dur="16s" repeatCount="indefinite"/></g>
+    <g opacity="0"><use href="#i-pass" x="104" y="165"/><animate attributeName="opacity" values="0;1;0" keyTimes="0;.225;.975" calcMode="discrete" dur="16s" repeatCount="indefinite"/></g>
+    <!-- r3 -->
+    <g><use href="#i-idle" x="104" y="187"/><animate attributeName="opacity" values="1;0;1" keyTimes="0;.1375;.975" calcMode="discrete" dur="16s" repeatCount="indefinite"/></g>
+    <g opacity="0"><use href="#i-spin" x="104" y="187"/><animate attributeName="opacity" values="0;1;0" keyTimes="0;.1375;.275" calcMode="discrete" dur="16s" repeatCount="indefinite"/></g>
+    <g opacity="0"><use href="#i-pass" x="104" y="187"/><animate attributeName="opacity" values="0;1;0" keyTimes="0;.275;.975" calcMode="discrete" dur="16s" repeatCount="indefinite"/></g>
+    <!-- r4 -->
+    <g><use href="#i-idle" x="104" y="209"/><animate attributeName="opacity" values="1;0;1" keyTimes="0;.1375;.975" calcMode="discrete" dur="16s" repeatCount="indefinite"/></g>
+    <g opacity="0"><use href="#i-spin" x="104" y="209"/><animate attributeName="opacity" values="0;1;0" keyTimes="0;.1375;.325" calcMode="discrete" dur="16s" repeatCount="indefinite"/></g>
+    <g opacity="0"><use href="#i-fail" x="104" y="209"/><animate attributeName="opacity" values="0;1;0" keyTimes="0;.325;.975" calcMode="discrete" dur="16s" repeatCount="indefinite"/></g>
+
+    <!-- inline actions on hover of checkout.e2e.ts -->
+    <g opacity="0">
+      <path d="M294 138l8 5-8 5Z" fill="none" stroke="#c5c5c5" stroke-width="1.3"/><circle cx="302" cy="148" r="2.2" fill="#c5c5c5"/>
+      <path d="M314 138l8 5-8 5Z" fill="#c5c5c5"/>
+      <animate attributeName="opacity" values="0;1;0" keyTimes="0;.1;.14" calcMode="discrete" dur="16s" repeatCount="indefinite"/>
+    </g>
+
+    <!-- settings view header -->
+    <rect x="48" y="572" width="292" height="24" fill="#252526" stroke="#3c3c3c" stroke-width="1"/>
+    <text x="56" y="589" class="ui" font-size="11" font-weight="700" fill="#cccccc">›  E2E</text>
+    <text x="96" y="589" class="ui" font-size="11" fill="#858585">configs · run options · model usage</text>
+
+    <!-- editor tabs -->
+    <rect x="340" y="34" width="660" height="32" fill="#252526"/>
+    <rect x="340" y="34" width="150" height="32" fill="#1e1e1e"/>
+    <rect x="340" y="34" width="150" height="1.5" fill="#3794ff"/>
+    <text x="356" y="55" class="ui" font-size="12" fill="#ffffff"><tspan fill="#3178c6" font-weight="700">TS</tspan>  checkout.e2e.ts</text>
+
+    <!-- red highlight for the failing line -->
+    <rect x="340" y="357.5" width="660" height="15.5" fill="#f14c4c" opacity="0"><animate attributeName="opacity" values="0;.16;0" keyTimes="0;.3375;.975" calcMode="discrete" dur="16s" repeatCount="indefinite"/></rect>
+
+    <!-- line numbers -->
+    <g class="mono" font-size="12" fill="#6e7681" text-anchor="end">
+      <text x="384" y="90">1</text><text x="384" y="105.5">2</text><text x="384" y="121">3</text><text x="384" y="136.5">4</text><text x="384" y="152">5</text><text x="384" y="167.5">6</text><text x="384" y="183">7</text><text x="384" y="198.5">8</text><text x="384" y="214">9</text><text x="384" y="229.5">10</text><text x="384" y="245">11</text><text x="384" y="260.5">12</text><text x="384" y="276">13</text><text x="384" y="291.5">14</text><text x="384" y="307">15</text><text x="384" y="322.5">16</text><text x="384" y="338">17</text><text x="384" y="353.5">18</text><text x="384" y="369">19</text><text x="384" y="384.5">20</text>
+    </g>
+
+    <!-- gutter state icons: lines 4, 10, 16 -->
+    <g><use href="#i-run" x="398" y="132.5"/><use href="#i-run" x="398" y="225.5"/><use href="#i-run" x="398" y="318.5"/><animate attributeName="opacity" values="1;0;1" keyTimes="0;.1375;.975" calcMode="discrete" dur="16s" repeatCount="indefinite"/></g>
+    <g opacity="0"><use href="#i-spin" x="398" y="132.5"/><animate attributeName="opacity" values="0;1;0" keyTimes="0;.1375;.225" calcMode="discrete" dur="16s" repeatCount="indefinite"/></g>
+    <g opacity="0"><use href="#i-pass" x="398" y="132.5"/><animate attributeName="opacity" values="0;1;0" keyTimes="0;.225;.975" calcMode="discrete" dur="16s" repeatCount="indefinite"/></g>
+    <g opacity="0"><use href="#i-spin" x="398" y="225.5"/><animate attributeName="opacity" values="0;1;0" keyTimes="0;.1375;.275" calcMode="discrete" dur="16s" repeatCount="indefinite"/></g>
+    <g opacity="0"><use href="#i-pass" x="398" y="225.5"/><animate attributeName="opacity" values="0;1;0" keyTimes="0;.275;.975" calcMode="discrete" dur="16s" repeatCount="indefinite"/></g>
+    <g opacity="0"><use href="#i-spin" x="398" y="318.5"/><animate attributeName="opacity" values="0;1;0" keyTimes="0;.1375;.325" calcMode="discrete" dur="16s" repeatCount="indefinite"/></g>
+    <g opacity="0"><use href="#i-fail" x="398" y="318.5"/><animate attributeName="opacity" values="0;1;0" keyTimes="0;.325;.975" calcMode="discrete" dur="16s" repeatCount="indefinite"/></g>
+
+    <!-- code -->
+    <g class="mono" font-size="12" fill="#d4d4d4">
+      <text x="412" y="90"><tspan class="kw">import</tspan> { <tspan class="var">test</tspan> } <tspan class="kw">from</tspan> <tspan class="str">'@e2e-dev/web'</tspan>;</text>
+      <text x="412" y="105.5"><tspan class="kw">import</tspan> { <tspan class="var">expect</tspan> } <tspan class="kw">from</tspan> <tspan class="str">'e2e'</tspan>;</text>
+      <text x="412" y="136.5"><tspan class="fn">test</tspan>(<tspan class="str">'guest can pay with card'</tspan>, <tspan class="kw">async</tspan> ({ <tspan class="var">app</tspan>, <tspan class="var">agent</tspan>, <tspan class="var">browser</tspan> }) =&gt; {</text>
+      <text x="428" y="152"><tspan class="kw">await</tspan> <tspan class="var">app</tspan>.<tspan class="fn">open</tspan>(<tspan class="str">'/checkout'</tspan>);</text>
+      <text x="428" y="167.5"><tspan class="kw">await</tspan> <tspan class="var">agent</tspan>.<tspan class="fn">act</tspan>(<tspan class="str">'fill the card form with test data'</tspan>);</text>
+      <text x="428" y="183"><tspan class="kw">await</tspan> <tspan class="fn">expect</tspan>(<tspan class="var">browser</tspan>.<tspan class="fn">locator</tspan>(<tspan class="str">'.receipt'</tspan>)).<tspan class="fn">toBeVisible</tspan>();</text>
+      <text x="412" y="198.5">});</text>
+      <text x="412" y="229.5"><tspan class="fn">test</tspan>(<tspan class="str">'applies discount code'</tspan>, <tspan class="kw">async</tspan> ({ <tspan class="var">app</tspan>, <tspan class="var">browser</tspan> }) =&gt; {</text>
+      <text x="428" y="245"><tspan class="kw">await</tspan> <tspan class="var">app</tspan>.<tspan class="fn">open</tspan>(<tspan class="str">'/cart'</tspan>);</text>
+      <text x="428" y="260.5"><tspan class="kw">await</tspan> <tspan class="var">browser</tspan>.<tspan class="fn">locator</tspan>(<tspan class="str">'#code'</tspan>).<tspan class="fn">fill</tspan>(<tspan class="str">'SAVE10'</tspan>);</text>
+      <text x="428" y="276"><tspan class="kw">await</tspan> <tspan class="fn">expect</tspan>(<tspan class="var">browser</tspan>.<tspan class="fn">locator</tspan>(<tspan class="str">'.total'</tspan>)).<tspan class="fn">toHaveText</tspan>(<tspan class="str">'$90.00'</tspan>);</text>
+      <text x="412" y="291.5">});</text>
+      <text x="412" y="322.5"><tspan class="fn">test</tspan>(<tspan class="str">'rejects an expired card'</tspan>, <tspan class="kw">async</tspan> ({ <tspan class="var">app</tspan>, <tspan class="var">agent</tspan>, <tspan class="var">browser</tspan> }) =&gt; {</text>
+      <text x="428" y="338"><tspan class="kw">await</tspan> <tspan class="var">app</tspan>.<tspan class="fn">open</tspan>(<tspan class="str">'/checkout'</tspan>);</text>
+      <text x="428" y="353.5"><tspan class="kw">await</tspan> <tspan class="var">agent</tspan>.<tspan class="fn">act</tspan>(<tspan class="str">'pay with an expired card'</tspan>);</text>
+      <text x="428" y="369"><tspan class="kw">await</tspan> <tspan class="fn">expect</tspan>(<tspan class="var">browser</tspan>.<tspan class="fn">locator</tspan>(<tspan class="str">'.error'</tspan>)).<tspan class="fn">toHaveText</tspan>(<tspan class="str">'Card expired'</tspan>);</text>
+      <text x="412" y="384.5">});</text>
+    </g>
+
+    <!-- failure hover -->
+    <g opacity="0">
+      <rect x="772" y="327" width="218" height="31" rx="4" fill="#252526" stroke="#f14c4c" stroke-width="1"/>
+      <text x="780" y="339.5" class="ui" font-size="11" fill="#f48771">✗ Expected text "Card expired"</text>
+      <text x="780" y="353" class="ui" font-size="11" fill="#cccccc">Received "Payment declined"</text>
+      <animate attributeName="opacity" values="0;1;0" keyTimes="0;.3375;.65" calcMode="discrete" dur="16s" repeatCount="indefinite"/>
+    </g>
+
+    <!-- bottom panel -->
+    <rect x="340" y="400" width="660" height="196" fill="#1e1e1e" stroke="#2b2b2b"/>
+    <g class="ui" font-size="11" fill="#8b8b8b" letter-spacing=".4">
+      <text x="356" y="418">PROBLEMS</text><text x="430" y="418">OUTPUT</text><text x="494" y="418">DEBUG CONSOLE</text><text x="594" y="418">TERMINAL</text><text x="666" y="418" fill="#e7e7e7">TEST RESULTS</text>
+    </g>
+    <rect x="666" y="424" width="80" height="1.5" fill="#e7e7e7"/>
+
+    <g class="mono" font-size="11.5">
+      <clipPath id="type1"><rect x="356" y="434" width="0" height="18"><animate attributeName="width" values="0;0;640;640;0" keyTimes="0;.1375;.17;.975;1" dur="16s" repeatCount="indefinite"/></rect></clipPath>
+      <text x="356" y="447" fill="#9cdcfe" clip-path="url(#type1)">› npx e2e run tests/checkout.e2e.ts --config e2e.config.ts --reporter list,json</text>
+      <g opacity="0"><text x="368" y="466" fill="#73c991">✓ <tspan fill="#cccccc">guest can pay with card</tspan> <tspan fill="#858585">[chromium] 3.1s</tspan></text><animate attributeName="opacity" values="0;1;0" keyTimes="0;.225;.975" calcMode="discrete" dur="16s" repeatCount="indefinite"/></g>
+      <g opacity="0"><text x="368" y="485" fill="#73c991">✓ <tspan fill="#cccccc">applies discount code</tspan> <tspan fill="#858585">[chromium] 1.2s</tspan></text><animate attributeName="opacity" values="0;1;0" keyTimes="0;.275;.975" calcMode="discrete" dur="16s" repeatCount="indefinite"/></g>
+      <g opacity="0"><text x="368" y="504" fill="#f14c4c">✗ <tspan fill="#cccccc">rejects an expired card</tspan> <tspan fill="#858585">[chromium] 2.4s</tspan></text><animate attributeName="opacity" values="0;1;0" keyTimes="0;.325;.975" calcMode="discrete" dur="16s" repeatCount="indefinite"/></g>
+      <g opacity="0"><text x="356" y="527" fill="#cccccc"><tspan fill="#73c991">2 passed</tspan> · <tspan fill="#f14c4c">1 failed</tspan> <tspan fill="#858585">· output .e2e/vscode-runs/&lt;runId&gt;/</tspan></text><animate attributeName="opacity" values="0;1;0" keyTimes="0;.3625;.975" calcMode="discrete" dur="16s" repeatCount="indefinite"/></g>
+      <g opacity="0">
+        <rect x="350" y="537" width="640" height="46" rx="4" fill="#818cf8" fill-opacity=".1" stroke="#818cf8" stroke-opacity=".45"/>
+        <text x="360" y="555" fill="#c4b5fd">Model usage: <tspan fill="#cccccc">6 model call(s) · 8,412 in / 1,096 out tokens · 7,980 cached · estimated cost $0.014</tspan></text>
+        <text x="360" y="574" fill="#c4b5fd">agent steps: <tspan fill="#cccccc">4 replayed, 2 live</tspan></text>
+        <animate attributeName="opacity" values="0;1;0" keyTimes="0;.4;.975" calcMode="discrete" dur="16s" repeatCount="indefinite"/>
+      </g>
+    </g>
+
+    <!-- status bar -->
+    <rect y="596" width="1000" height="24" fill="#007acc"/>
+    <text x="12" y="612" class="ui" font-size="12" fill="#ffffff">⎇ main    ⚗ e2e 0.26.1 · Node 22.22</text>
+    <text x="988" y="612" text-anchor="end" class="ui" font-size="12" fill="#ffffff">Ln 19, Col 5   UTF-8   TypeScript</text>
+
+    <!-- context menu on the failed test -->
+    <g opacity="0">
+      <rect x="196" y="214" width="244" height="130" rx="6" fill="#252526" stroke="#454545"/>
+      <rect x="200" y="294" width="236" height="22" rx="3" fill="#04395e" opacity="0"><animate attributeName="opacity" values="0;1;0" keyTimes="0;.585;.6375" calcMode="discrete" dur="16s" repeatCount="indefinite"/></rect>
+      <g class="ui" font-size="12.5" fill="#cccccc">
+        <text x="214" y="233">Run Test</text><text x="214" y="255">Debug Test</text><text x="214" y="277">Execute Using Profile…</text>
+        <text x="214" y="309">Open Test Trace</text><text x="214" y="331">Copy Equivalent CLI Command</text>
+      </g>
+      <path d="M204 289h228" stroke="#454545"/>
+      <animate attributeName="opacity" values="0;1;0" keyTimes="0;.53;.6375" calcMode="discrete" dur="16s" repeatCount="indefinite"/>
+    </g>
+
+    <!-- trace.md preview -->
+    <g opacity="0">
+      <rect x="340" y="34" width="660" height="366" fill="#1e1e1e"/>
+      <rect x="340" y="34" width="660" height="32" fill="#252526"/>
+      <text x="356" y="55" class="ui" font-size="12" fill="#969696"><tspan fill="#3178c6" font-weight="700">TS</tspan>  checkout.e2e.ts</text>
+      <rect x="490" y="34" width="170" height="32" fill="#1e1e1e"/><rect x="490" y="34" width="170" height="1.5" fill="#3794ff"/>
+      <text x="504" y="55" class="ui" font-size="12" fill="#ffffff">◫  Preview trace.md</text>
+      <text x="372" y="102" class="ui" font-size="20" font-weight="600" fill="#ffffff">rejects an expired card</text>
+      <rect x="372" y="114" width="168" height="20" rx="10" fill="#f14c4c" fill-opacity=".18" stroke="#f14c4c" stroke-opacity=".6"/>
+      <text x="456" y="128" text-anchor="middle" class="ui" font-size="11" fill="#f48771">failed · chromium · 2.4s</text>
+      <g class="mono" font-size="12">
+        <use href="#i-pass" x="380" y="163"/><text x="396" y="167" fill="#cccccc">app.open('/checkout')</text><text x="396" y="183" class="ui" font-size="11" fill="#858585">0.4s</text>
+        <use href="#i-pass" x="380" y="207"/><text x="396" y="211" fill="#cccccc">agent.act('pay with an expired card')</text><text x="396" y="227" class="ui" font-size="11" fill="#c4b5fd">live · 2 model calls</text>
+        <use href="#i-fail" x="380" y="251"/><text x="396" y="255" fill="#cccccc">expect(.error).toHaveText('Card expired')</text><text x="396" y="271" class="ui" font-size="11" fill="#f48771">received "Payment declined"</text>
+      </g>
+      <text x="372" y="306" class="mono" font-size="10.5" fill="#6e7681">.e2e/vscode-runs/&lt;runId&gt;/…/trace.md</text>
+      <!-- screenshot -->
+      <rect x="752" y="88" width="224" height="196" rx="6" fill="#ffffff"/>
+      <rect x="752" y="88" width="224" height="22" rx="6" fill="#e5e7eb"/><rect x="752" y="100" width="224" height="10" fill="#e5e7eb"/>
+      <circle cx="764" cy="99" r="3" fill="#f87171"/><circle cx="774" cy="99" r="3" fill="#fbbf24"/><circle cx="784" cy="99" r="3" fill="#34d399"/>
+      <rect x="796" y="93" width="170" height="12" rx="6" fill="#ffffff"/><text x="804" y="102.5" class="ui" font-size="8" fill="#6b7280">localhost:3000/checkout</text>
+      <text x="766" y="132" class="ui" font-size="13" font-weight="700" fill="#111827">Checkout</text>
+      <rect x="766" y="142" width="196" height="18" rx="3" fill="none" stroke="#d1d5db"/><text x="772" y="155" class="ui" font-size="9" fill="#6b7280">4000 0000 0000 0069</text>
+      <rect x="766" y="166" width="94" height="18" rx="3" fill="none" stroke="#d1d5db"/><text x="772" y="179" class="ui" font-size="9" fill="#6b7280">01 / 24</text>
+      <rect x="868" y="166" width="94" height="18" rx="3" fill="none" stroke="#d1d5db"/><text x="874" y="179" class="ui" font-size="9" fill="#6b7280">123</text>
+      <rect x="766" y="192" width="196" height="22" rx="4" fill="#4f46e5"/><text x="864" y="207" text-anchor="middle" class="ui" font-size="10" font-weight="600" fill="#ffffff">Pay $90.00</text>
+      <rect x="766" y="222" width="196" height="24" rx="4" fill="#fee2e2" stroke="#f87171"/><text x="776" y="238" class="ui" font-size="10" fill="#b91c1c">⚠ Payment declined</text>
+      <text x="864" y="300" text-anchor="middle" class="ui" font-size="10.5" fill="#858585">screenshot.png</text>
+      <animate attributeName="opacity" values="0;1;0" keyTimes="0;.65;.975" calcMode="discrete" dur="16s" repeatCount="indefinite"/>
+    </g>
+
+    <!-- click ripples -->
+    <circle cx="318" cy="143" r="0" fill="none" stroke="#22d3ee" stroke-width="2" opacity="0">
+      <animate attributeName="r" values="0;0;16;16" keyTimes="0;.125;.145;1" dur="16s" repeatCount="indefinite"/>
+      <animate attributeName="opacity" values="0;0;.9;0;0" keyTimes="0;.1249;.125;.145;1" dur="16s" repeatCount="indefinite"/>
+    </circle>
+    <circle cx="190" cy="209" r="0" fill="none" stroke="#c084fc" stroke-width="2" opacity="0">
+      <animate attributeName="r" values="0;0;16;16" keyTimes="0;.525;.545;1" dur="16s" repeatCount="indefinite"/>
+      <animate attributeName="opacity" values="0;0;.9;0;0" keyTimes="0;.5249;.525;.545;1" dur="16s" repeatCount="indefinite"/>
+    </circle>
+    <circle cx="262" cy="327" r="0" fill="none" stroke="#22d3ee" stroke-width="2" opacity="0">
+      <animate attributeName="r" values="0;0;16;16" keyTimes="0;.6375;.6575;1" dur="16s" repeatCount="indefinite"/>
+      <animate attributeName="opacity" values="0;0;.9;0;0" keyTimes="0;.6374;.6375;.6575;1" dur="16s" repeatCount="indefinite"/>
+    </circle>
+
+    <!-- cursor -->
+    <g>
+      <use href="#cursor"/>
+      <animateTransform attributeName="transform" type="translate" dur="16s" repeatCount="indefinite"
+        values="760 250;760 250;318 143;318 143;930 452;930 452;190 209;190 209;262 305;262 305;640 460;640 460;760 250"
+        keyTimes="0;.05;.1125;.15;.2;.4375;.5125;.55;.585;.6375;.7;.95;1"/>
+    </g>
+
+    <!-- caption strip -->
+    <rect y="620" width="1000" height="40" fill="#0b0f1a"/>
+    <rect y="620" width="1000" height="1.5" fill="url(#accent)"/>
+    <g class="ui" font-size="14" fill="#e5e7eb">
+      <g><text x="24" y="645"><tspan fill="#22d3ee" font-weight="700">01</tspan>  Tests from e2e.config.ts appear in the native Testing view</text><animate attributeName="opacity" values="1;0;1" keyTimes="0;.1375;.975" calcMode="discrete" dur="16s" repeatCount="indefinite"/></g>
+      <g opacity="0"><text x="24" y="645"><tspan fill="#22d3ee" font-weight="700">02</tspan>  Run exactly what you picked with the project's own e2e CLI</text><animate attributeName="opacity" values="0;1;0" keyTimes="0;.1375;.4" calcMode="discrete" dur="16s" repeatCount="indefinite"/></g>
+      <g opacity="0"><text x="24" y="645"><tspan fill="#818cf8" font-weight="700">03</tspan>  Pass/fail per test, inline failures and model usage from e2e's report</text><animate attributeName="opacity" values="0;1;0" keyTimes="0;.4;.65" calcMode="discrete" dur="16s" repeatCount="indefinite"/></g>
+      <g opacity="0"><text x="24" y="645"><tspan fill="#c084fc" font-weight="700">04</tspan>  Open Test Trace: steps, live vs replayed agent calls, screenshots</text><animate attributeName="opacity" values="0;1;0" keyTimes="0;.65;.975" calcMode="discrete" dur="16s" repeatCount="indefinite"/></g>
+    </g>
+    <!-- progress bar -->
+    <rect x="0" y="657" width="0" height="3" fill="url(#accent)"><animate attributeName="width" values="0;1000" dur="16s" repeatCount="indefinite"/></rect>
+
+    <!-- loop fade -->
+    <rect width="1000" height="620" fill="#000" opacity="0"><animate attributeName="opacity" values="0;0;.85;0" keyTimes="0;.95;.975;1" dur="16s" repeatCount="indefinite"/></rect>
+  </g>
+</svg>
