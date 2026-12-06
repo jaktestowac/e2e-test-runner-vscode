@@ -2,7 +2,7 @@
   "name": "e2e-test-runner",
   "displayName": "e2e Test Runner for VS Code",
   "description": "Run and debug e2e tests from the VS Code Testing view.",
-  "version": "0.5.1",
+  "version": "0.5.2",
   "publisher": "jaktestowac-pl",
   "license": "Apache-2.0",
   "author": "Freudenberger",
@@ -208,12 +208,14 @@
         {
           "type": "webview",
           "id": "e2eRunner.settingsView",
-          "name": "e2e",
+          "name": "e2e Settings",
+          "icon": "docs/media/view-settings.svg",
           "contextualTitle": "e2e Test Runner for VS Code"
         },
         {
           "id": "e2eRunner.historyView",
           "name": "e2e Run History",
+          "icon": "docs/media/view-history.svg",
           "contextualTitle": "e2e Test Runner for VS Code"
         }
       ]

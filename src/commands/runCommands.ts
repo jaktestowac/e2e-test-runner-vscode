@@ -7,7 +7,9 @@ import { runProcess } from '../runner/processSupervisor.ts';
 import { setting } from '../settings.ts';
 import type { VariantId } from '../model/types.ts';
 import { folderSize, removeOwnedRun } from '../artifacts/cleanup.ts';
-import { hasEvidence, locateEvidence, type Evidence } from '../artifacts/evidence.ts';
+import { hasEvidence, locateEvidenceItems, ownedPath, type Evidence } from '../artifacts/evidence.ts';
+import { errorMessage } from '../model/errorMessage.ts';
+import { evidencePicks, type EvidenceItem, type EvidenceOpenHost, type EvidencePick } from '../artifacts/evidenceHandlers/registry.ts';
 import type { HistoryStore } from '../testing/historyStore.ts';
 import type { ItemIndex } from '../testing/intent.ts';
 import { failedSelection, lastSelection, planCleanup, type OwnedRun, type RerunSelection } from '../testing/runHistory.ts';
@@ -73,12 +75,12 @@ export function createRunCommands(deps: RunCommandDeps) {
     const index = deps.index();
     const record = deps.history.lastRun();
     const variantIds = item ? [...(index.get(item.id)?.variantIds ?? [])] : Object.entries(record?.results ?? {}).filter(([, s]) => s !== 'passed').map(([id]) => id);
-    const found: { id: VariantId; evidence: Evidence; outputDir: string }[] = [];
+    const found: { id: VariantId; evidence: Evidence; items: EvidenceItem[]; outputDir: string }[] = [];
     for (const id of variantIds) {
       const rec = deps.history.evidence(id);
       if (!rec) continue;
-      const evidence = locateEvidence(rec.runId, rec.outputDir, rec.frameworkId, rec.artifacts);
-      if (hasEvidence(evidence)) found.push({ id, evidence, outputDir: rec.outputDir });
+      const { evidence, items } = locateEvidenceItems(rec.runId, rec.outputDir, rec.frameworkId, rec.artifacts, { log: (m) => deps.output.info(m) });
+      if (hasEvidence(evidence)) found.push({ id, evidence, items, outputDir: rec.outputDir });
     }
     if (found.length === 0) {
       const anyRecord = variantIds.some((id) => deps.history.evidence(id));
@@ -94,23 +96,40 @@ export function createRunCommands(deps: RunCommandDeps) {
       const i = items.get(id);
       return i ? `${i.parent?.label ? `${i.parent.label} › ` : ''}${i.label}` : id;
     };
-    const picks: (vscode.QuickPickItem & { path: string; trace: boolean; outputDir?: string; title?: string })[] = [];
-    for (const { id, evidence, outputDir } of found) {
-      if (evidence.trace) picks.push({ label: `$(book) Trace — ${label(id)}`, description: `run ${evidence.runId}`, path: evidence.trace, trace: true, outputDir, title: label(id) });
-      for (const s of evidence.screenshots) picks.push({ label: `$(file-media) Screenshot — ${label(id)}`, description: s.split(/[\\/]/).pop() ?? '', path: s, trace: false });
-      for (const l of evidence.logs) picks.push({ label: `$(output) Log — ${label(id)}`, description: l.split(/[\\/]/).pop() ?? '', path: l, trace: false });
+    // Labels, order and opening come from the EvidenceHandler registry (PRD §9.6).
+    const picks: (vscode.QuickPickItem & EvidencePick & { outputDir: string; title: string })[] = [];
+    for (const { id, evidence, items: evItems, outputDir } of found) {
+      for (const p of evidencePicks(evItems, label(id), evidence.runId)) picks.push({ ...p, outputDir, title: label(id) });
     }
-    const pick = picks.length === 1 || (picks[0]?.trace && found.length === 1 && item) ? picks[0] : await vscode.window.showQuickPick(picks, { title: 'e2e: Open Test Evidence' });
+    if (picks.length === 0) {
+      void vscode.window.showInformationMessage('This test has no evidence that VS Code can open (only files no evidence handler recognises).');
+      return;
+    }
+    const pick = picks.length === 1 || (picks[0]?.handler.bucket === 'trace' && found.length === 1 && item) ? picks[0] : await vscode.window.showQuickPick(picks, { title: 'e2e: Open Test Evidence' });
     if (!pick) return;
     if (!existsSync(pick.path)) {
       void vscode.window.showWarningMessage('That file no longer exists.');
       return;
     }
-    const uri = vscode.Uri.file(pick.path);
-    // Run folder = <project>/.e2e/vscode-runs/<runId> (runPaths.ts).
-    if (pick.trace && pick.outputDir && deps.openTraceView) await deps.openTraceView(pick.path, join(pick.outputDir, 'results'), join(pick.outputDir, '..', '..', '..'), pick.title ?? 'trace');
-    else if (pick.trace) await vscode.commands.executeCommand('markdown.showPreview', uri);
-    else await vscode.commands.executeCommand('vscode.open', uri);
+    // Checked again at open time: the file may have been swapped while the quick pick was open.
+    if (!ownedPath(join(pick.outputDir, 'results'), pick.path)) {
+      void vscode.window.showWarningMessage('That file is no longer inside the run folder; not opened.');
+      return;
+    }
+    const host: EvidenceOpenHost = {
+      openFile: async (path) => void (await vscode.commands.executeCommand('vscode.open', vscode.Uri.file(path))),
+      openTrace: async (path) => {
+        // Run folder = <project>/.e2e/vscode-runs/<runId> (runPaths.ts).
+        if (deps.openTraceView) await deps.openTraceView(path, join(pick.outputDir, 'results'), join(pick.outputDir, '..', '..', '..'), pick.title);
+        else await vscode.commands.executeCommand('markdown.showPreview', vscode.Uri.file(path));
+      },
+    };
+    try {
+      await pick.handler.open(pick.path, host);
+    } catch (e) {
+      deps.output.info(`evidence handler "${pick.handler.id}" could not open ${pick.path}: ${errorMessage(e)}`);
+      void vscode.window.showWarningMessage(`Could not open the ${pick.handler.pick?.noun.toLowerCase() ?? 'file'}: ${errorMessage(e)}`);
+    }
   }
 
   async function cleanOldRuns(): Promise<void> {

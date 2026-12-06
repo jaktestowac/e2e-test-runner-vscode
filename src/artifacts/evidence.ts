@@ -7,6 +7,8 @@ import { existsSync, lstatSync, readdirSync, realpathSync } from 'node:fs';
 import { isAbsolute, join, relative, sep } from 'node:path';
 import { isStrictlyInside } from '../model/paths.ts';
 import type { ArtifactRef } from '../model/results.ts';
+import { defaultEvidenceHandlers } from './evidenceHandlers/index.ts';
+import { classify, type EvidenceHandler, type EvidenceItem } from './evidenceHandlers/registry.ts';
 
 export interface Evidence {
   runId: string;
@@ -47,22 +49,49 @@ function testDirFromId(resultsDir: string, frameworkId: string): string | undefi
   }
 }
 
-export function locateEvidence(runId: string, outputDir: string, frameworkId: string, artifacts: readonly ArtifactRef[]): Evidence {
+export interface LocateOptions {
+  /** Ordered handler registry; default `defaultEvidenceHandlers`. */
+  handlers?: readonly EvidenceHandler[];
+  log?: (msg: string) => void;
+}
+
+/**
+ * Evidence plus each located artifact with the handler that claimed it (PRD §9.6 EvidenceHandler).
+ * Paths are checked for ownership before any handler sees them. Only the trace.md found in the test
+ * directory fills `trace`; report artifacts skip trace-bucket handlers (an unclaimed one counts as `other`).
+ */
+export function locateEvidenceItems(runId: string, outputDir: string, frameworkId: string, artifacts: readonly ArtifactRef[], opts: LocateOptions = {}): { evidence: Evidence; items: EvidenceItem[] } {
+  const handlers = opts.handlers ?? defaultEvidenceHandlers;
   const resultsDir = join(outputDir, 'results');
   const evidence: Evidence = { runId, screenshots: [], logs: [], other: [] };
-  for (const a of artifacts) {
-    if (!ownedPath(resultsDir, a.path)) continue;
-    if (a.kind === 'screenshot' || a.mediaType?.startsWith('image/')) evidence.screenshots.push(a.path);
-    else if (a.kind === 'log' || a.mediaType === 'text/plain') evidence.logs.push(a.path);
-    else evidence.other.push(a.path);
-  }
+  const items: EvidenceItem[] = [];
+  const add = (artifact: ArtifactRef, fromReport: boolean): void => {
+    // Report artifacts never reach trace handlers, so an image or log that a report calls "trace"
+    // still lands in screenshots or logs, as before the registry.
+    const hit = classify(handlers, artifact, opts.log, fromReport ? (h) => h.bucket === 'trace' : undefined);
+    if (!hit) {
+      evidence.other.push(artifact.path);
+      items.push({ path: artifact.path, rank: handlers.length });
+      return;
+    }
+    if (hit.handler.bucket === 'trace') evidence.trace = artifact.path;
+    else evidence[hit.handler.bucket].push(artifact.path);
+    items.push({ path: artifact.path, handler: hit.handler, rank: hit.rank });
+  };
   const testDir = testDirFromArtifacts(resultsDir, artifacts) ?? testDirFromId(resultsDir, frameworkId);
   if (testDir && ownedPath(resultsDir, testDir)) {
     evidence.testDir = testDir;
     const trace = join(testDir, 'trace.md');
-    if (existsSync(trace) && ownedPath(resultsDir, trace)) evidence.trace = trace;
+    if (existsSync(trace) && ownedPath(resultsDir, trace)) add({ kind: 'trace', mediaType: 'text/markdown', path: trace }, false);
   }
-  return evidence;
+  for (const a of artifacts) {
+    if (ownedPath(resultsDir, a.path)) add(a, true);
+  }
+  return { evidence, items };
+}
+
+export function locateEvidence(runId: string, outputDir: string, frameworkId: string, artifacts: readonly ArtifactRef[]): Evidence {
+  return locateEvidenceItems(runId, outputDir, frameworkId, artifacts).evidence;
 }
 
 export function hasEvidence(e: Evidence): boolean {

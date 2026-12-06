@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <img alt="version 0.5.1" src="https://img.shields.io/badge/version-0.5.1-818cf8?style=for-the-badge">
+  <img alt="version 0.5.2" src="https://img.shields.io/badge/version-0.5.2-818cf8?style=for-the-badge">
   <img alt="VS Code 1.134+" src="https://img.shields.io/badge/VS%20Code-1.134%2B-007ACC?style=for-the-badge">
   <img alt="e2e 0.26.x" src="https://img.shields.io/badge/e2e-0.26.x-c084fc?style=for-the-badge">
   <img alt="Node 22.22.3+ or 24.8+" src="https://img.shields.io/badge/Node-22.22.3%2B%20%7C%2024.8%2B-3c873a?style=for-the-badge&logo=nodedotjs&logoColor=white">
@@ -26,7 +26,7 @@
 
 > [!NOTE]
 > Independent project, not affiliated with e2e-inc. Working name; it can change.
-> **Status:** 0.5.1, on the Visual Studio Marketplace. Verified on Windows with VS Code 1.134; macOS untested. Details: [compatibility](https://github.com/jaktestowac/e2e-test-runner-vscode/blob/main/docs/release/compatibility.md).
+> **Status:** 0.5.2, on the Visual Studio Marketplace. Verified on Windows with VS Code 1.134; macOS untested. Details: [compatibility](https://github.com/jaktestowac/e2e-test-runner-vscode/blob/main/docs/release/compatibility.md).
 
 ## ◆ What is e2e?
 
@@ -148,7 +148,7 @@ No e2e project yet? Run **e2e: Initialize e2e Project** (also in the Testing vie
 | 🔁  | **Rerun and continuous run** | Rerun Last Selection, Rerun Failed Tests, and _Run Tests Continuously_ on the Run profile                                                       |
 | 🔍  | **Traces and evidence**      | Open a result's `trace.md`, screenshots and logs; optionally open the trace automatically when a single-test run fails                          |
 | 💸  | **Model usage**              | Model calls, tokens, cached tokens, estimated cost (or _unknown_) and replayed vs. live agent steps, per test and per run                       |
-| 🎚  | **Settings panel**           | An **e2e** view in the Testing sidebar for configs, targets, run options, setups and usage                                                      |
+| 🎚  | **Settings panel**           | An **e2e Settings** view in the Testing sidebar for configs, targets, run options, setups and usage                                            |
 | 🗂  | **Run history and reports**  | An **e2e Run History** view, a report per run, and a comparison of two runs (new failures, fixed, slower, cost)                                 |
 | 📈  | **Test insights**            | Flaky tests (also tagged `flaky` in the Testing view), tests slower than usual, slowest tests, model cost per test over time                    |
 | 🧭  | **Trace view**               | A failed test's `trace.md` as a step timeline with its screenshot and source links                                                              |
@@ -170,7 +170,7 @@ No e2e project yet? Run **e2e: Initialize e2e Project** (also in the Testing vie
 
 ### Settings panel
 
-The **e2e** view in the Testing sidebar (below Test Explorer) configures the extension without editing `settings.json`:
+The **e2e Settings** view in the Testing sidebar (below Test Explorer) configures the extension without editing `settings.json`:
 
 - **Configs and targets:** a checkbox per config (unchecked configs leave the tree and _Run all_) and per target (the same selection as _e2e: Select Targets_). _Pin to settings_ writes the enabled configs to `e2eRunner.configPaths`.
 - **Run options:** _Show browser — one worker_ (normal Run and Debug add `--headed --workers 1`), _Show trace on failure_ (single-test runs), _Update snapshots on the next run only_ (`--update-snapshots`, switches itself off), reveal output, save before run, concurrency, live confirmation threshold.
@@ -188,7 +188,7 @@ After each run, Test Results and the output channel show the model calls, tokens
 
 Each run started from VS Code is recorded and can be opened again later. See [Run history, insights and budget](#run-history-insights-and-budget) for what is stored and how flaky and slow tests are detected.
 
-**e2e Run History view** (Testing sidebar, below the **e2e** panel)
+**e2e Run History view** (Testing sidebar, below the **e2e Settings** panel)
 
 - One row per run, newest first: project and profile, how long ago, the counts (`✓` passed, `✗` failed, `~` flaky, `–` skipped) and the total test time. Cancelled runs are kept and marked _cancelled_.
 - The icon gives the outcome: passed, failed, flaky only, or cancelled.

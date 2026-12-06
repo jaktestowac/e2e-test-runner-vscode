@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.2
+
+- The settings view in the Testing sidebar is now called **e2e Settings** (was **e2e**). It and the **e2e Run History** view have their own icons.
+- **Open Test Evidence:** a file that cannot be opened now shows a warning (and a line in the output channel) instead of a generic command error. A file moved out of the run folder while the list is open is not opened.
+- Internal: evidence types (trace, screenshot, log) are handled by one registry, so new types such as video can be added without changing the commands.
+
 ## 0.5.1 — docs
 
 Documentation only; the extension itself is unchanged from 0.5.0.

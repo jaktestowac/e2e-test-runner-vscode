@@ -141,6 +141,10 @@ describe('agent service (read-only tools)', () => {
     assert.deepEqual(d.history.map((h) => h.verdict), ['failed', 'passed']);
     assert.deepEqual(d.rerun, { selection: { variantIds: [v.id] } });
     assert.deepEqual(d.evidence.screenshots, []);
+    // VSF-004 AC6: the MCP evidence shape stays as it was before the EvidenceHandler registry.
+    const keys = Object.keys(d.evidence);
+    assert.ok(keys.every((k) => ['testDir', 'trace', 'screenshots', 'logs', 'other'].includes(k)), keys.join());
+    assert.ok(['screenshots', 'logs', 'other'].every((k) => keys.includes(k)), keys.join());
   });
 
   test('list_tests shows the last verdict and that no model was used', async () => {
