@@ -19,7 +19,7 @@ interface Pair {
   source: { line: number };
 }
 
-export function filterList(args: readonly string[]): string {
+export function filterList(args: readonly string[], greedyGrep = false): string {
   const files: string[] = [];
   const greps: RegExp[] = [];
   let targets: string[] | undefined;
@@ -39,6 +39,10 @@ export function filterList(args: readonly string[]): string {
       });
     return p.kind === 'test' && fileOk && (greps.length === 0 || greps.some((g) => g.test(p.titlePath.join(' ')))) && (!targets || targets.includes(p.target));
   });
+  if (greedyGrep && greps.length > 0) {
+    const matchedFiles = new Set(pairs.map((p) => p.file));
+    for (const p of all.pairs) if (p.kind === 'test' && matchedFiles.has(p.file) && (!targets || targets.includes(p.target)) && !pairs.includes(p)) pairs.push(p);
+  }
   return JSON.stringify({ ...all, pairs });
 }
 
@@ -50,6 +54,12 @@ export interface FakeE2e {
   doctors: number;
   /** Milliseconds a run takes (abortable). */
   runDelayMs: number;
+  /** What a run writes to stderr and stdout before it ends. */
+  runOutput: { stderr: string; stdout: string };
+  /** A run that writes no report (e2e failed before any test ran). */
+  runWithoutReport: boolean;
+  /** A listing with --grep also returns the other tests of the matched files (forces widening, VSF-042). */
+  greedyGrep: boolean;
 }
 
 export function fakeE2e(): FakeE2e {
@@ -58,13 +68,16 @@ export function fakeE2e(): FakeE2e {
     runs: [],
     doctors: 0,
     runDelayMs: 0,
+    runOutput: { stderr: '', stdout: '' },
+    runWithoutReport: false,
+    greedyGrep: false,
     exec: async (cmd, opts) => {
       const base = { signal: null, stderr: '', timedOut: false, truncated: false, durationMs: 1 };
       const list = cmd.args.indexOf('list');
       if (list >= 0) {
         const args = cmd.args.slice(list + 1, cmd.args.indexOf('--config'));
         fake.lists.push(args);
-        return { ...base, exitCode: 0, aborted: false, stdout: filterList(args) };
+        return { ...base, exitCode: 0, aborted: false, stdout: filterList(args, fake.greedyGrep) };
       }
       if (cmd.args.includes('doctor')) {
         fake.doctors++;
@@ -72,6 +85,8 @@ export function fakeE2e(): FakeE2e {
       }
       const run = cmd.args.indexOf('run');
       fake.runs.push(cmd.args.slice(run + 1));
+      if (fake.runOutput.stderr) opts?.onStderr?.(fake.runOutput.stderr);
+      if (fake.runOutput.stdout) opts?.onStdout?.(fake.runOutput.stdout);
       const aborted = await new Promise<boolean>((resolve) => {
         const timer = setTimeout(() => resolve(false), fake.runDelayMs);
         opts?.signal?.addEventListener('abort', () => {
@@ -80,6 +95,7 @@ export function fakeE2e(): FakeE2e {
         });
       });
       if (aborted) return { ...base, exitCode: null, aborted: true, stdout: '' };
+      if (fake.runWithoutReport) return { ...base, exitCode: 1, aborted: false, stdout: '', stderr: fake.runOutput.stderr };
       const out = join(cmd.cwd, cmd.args[cmd.args.indexOf('--output') + 1]!);
       mkdirSync(out, { recursive: true });
       writeFileSync(join(out, 'report.json'), REPORT_TEXT);

@@ -7,7 +7,8 @@ import { isStrictlyInside } from '../../../src/model/paths.ts';
 import type { NormalizedResult } from '../../../src/model/results.ts';
 import { parseDocMessage, type Block, type BuiltDoc, type Span } from '../../../src/views/doc.ts';
 import { buildCompareDoc, buildInsightsDoc, buildReportDoc } from '../../../src/views/historyDocs.ts';
-import { lastResultText, latestResults } from '../../../src/views/lensText.ts';
+import { latestResults } from '../../../src/history/ledger.ts';
+import { lastResultText } from '../../../src/views/lensText.ts';
 import { buildTraceDoc, inlineSpans } from '../../../src/views/traceDoc.ts';
 
 const fixture = (name: string): string => readFileSync(new URL(`../../fixtures/traces/0.26.1/${name}`, import.meta.url), 'utf8');
@@ -158,6 +159,16 @@ describe('run report', () => {
     assert.ok(![...d.actions.values()].some((a) => (a.kind === 'reveal' || a.kind === 'source') && a.variantId === 'c'));
     const table = d.doc.blocks.find((b): b is Extract<Block, { type: 'table' }> => b.type === 'table')!;
     assert.equal(table.rows.length, 3);
+  });
+
+  test('the report offers each output.log that exists (VSF-024), and none without them', () => {
+    const one = buildReportDoc({ run, traces: new Map(), runDirs: ['/p/.e2e/vscode-runs/r2'], outputLogs: ['/p/.e2e/vscode-runs/r2/output.log'], exists: () => false });
+    assert.deepEqual(
+      [...one.actions.values()].filter((a) => a.kind === 'openFile'),
+      [{ kind: 'openFile', path: '/p/.e2e/vscode-runs/r2/output.log' }],
+    );
+    const none = buildReportDoc({ run, traces: new Map(), runDirs: ['/p/.e2e/vscode-runs/r2'], exists: () => false });
+    assert.equal([...none.actions.values()].filter((a) => a.kind === 'openFile').length, 0);
   });
 
   test('without details a note explains why', () => {

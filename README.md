@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <img alt="version 0.5.2" src="https://img.shields.io/badge/version-0.5.2-818cf8?style=for-the-badge">
+  <img alt="version 0.5.3" src="https://img.shields.io/badge/version-0.5.3-818cf8?style=for-the-badge">
   <img alt="VS Code 1.134+" src="https://img.shields.io/badge/VS%20Code-1.134%2B-007ACC?style=for-the-badge">
   <img alt="e2e 0.26.x" src="https://img.shields.io/badge/e2e-0.26.x-c084fc?style=for-the-badge">
   <img alt="Node 22.22.3+ or 24.8+" src="https://img.shields.io/badge/Node-22.22.3%2B%20%7C%2024.8%2B-3c873a?style=for-the-badge&logo=nodedotjs&logoColor=white">
@@ -26,7 +26,7 @@
 
 > [!NOTE]
 > Independent project, not affiliated with e2e-inc. Working name; it can change.
-> **Status:** 0.5.2, on the Visual Studio Marketplace. Verified on Windows with VS Code 1.134; macOS untested. Details: [compatibility](https://github.com/jaktestowac/e2e-test-runner-vscode/blob/main/docs/release/compatibility.md).
+> **Status:** 0.5.3, on the Visual Studio Marketplace. Verified on Windows with VS Code 1.134; macOS untested. Details: [compatibility](https://github.com/jaktestowac/e2e-test-runner-vscode/blob/main/docs/release/compatibility.md).
 
 ## ◆ What is e2e?
 
@@ -199,7 +199,7 @@ Each run started from VS Code is recorded and can be opened again later. See [Ru
 **Run report**
 
 - Tiles for tests, passed, failed, flaky, skipped, errored, test time and model cost.
-- Links to compare with the previous run and to reveal each run folder.
+- Links to compare with the previous run, to reveal each run folder and to open e2e's own output (`output.log`).
 - **Failures and flaky tests**: e2e's error message for each one, an expected/actual block for assertions, and the attempts of flaky tests (for example _failed → passed_). Each has **Reveal in Test Explorer**, **Go to source** and **Open trace**.
 - **All results**: every test with its verdict, duration, attempts and cost.
 - **Open trace** opens the trace view: a step timeline (replayed or live agent steps included), the failure screenshot and links to the source line. _Open as Markdown_ shows the raw `trace.md`.
@@ -213,13 +213,14 @@ Each run started from VS Code is recorded and can be opened again later. See [Ru
 
 ### Coding agents (MCP)
 
-Coding agents can run tests and read their results through the extension's own MCP server, `e2e-runner`. It uses the same selection, cost rules and run history as the Test Explorer, so runs an agent makes show up in the **e2e Run History** view.
+Coding agents can run tests and read their results through the extension's own MCP server, `e2e-runner`. It uses the same selection, cost rules and run history as the Test Explorer, so runs an agent makes show up in the **e2e Run History** view. While an agent's run is going, the Test Explorer shows it live as **e2e: Coding agent run**: queued and running tests, then each result as it arrives. Stop it from the agent (`cancel_run`); the Stop button does not reach it yet.
 
 - **Off by default.** Turn it on with `e2eRunner.agentServer` or the **Coding agents** section of the **e2e** panel, which also shows its status. Until then nothing is installed or offered to agents.
-- **Tools:** `list_projects`, `list_tests`, `plan_run`, `run_tests`, `rerun_failed`, `cancel_run`, `get_run`, `list_runs`, `get_failure` (error, the end of the trace, paths to screenshots and logs), `get_trace` (the trace's steps, paged), `get_insights`, `get_regressions` (tests that got slower), `compare_runs`, `diagnose_project` (why a project cannot run, with `e2e doctor` checks) and `get_stats` (test counts).
+- **Tools:** `get_server_status` (limits in force, run locks, runs in progress), `list_projects`, `list_tests`, `plan_run`, `preflight_run` (lock, Node, disk and doctor checks before a run), `run_tests` (by variant ids, files, a whole project, or tags (all of them) / title text), `rerun_failed`, `run_changed` (the test files changed in git), `wait_for_run` (waits for a long run; `run_tests` returns after 45 s by default), `cancel_run`, `get_run`, `get_run_output` (e2e's console output of a run, paged or searched), `list_runs`, `triage_run` (a run's failures grouped by cause), `get_failure` (error, file and line of the failing step or, when e2e gives none, of the test's declaration, each attempt of a retried or flaky test, the end of the trace, paths to screenshots and logs), `compare_targets` (one test across its targets and agents in a run), `get_trace` (the trace's steps, paged), `get_trace_diff` (the first step that differs from an earlier run), `get_screenshot` (a screenshot as an image, up to 1 MB), `get_insights`, `get_test_history` (one test's results and pass rate per profile), `get_test_details` (why a test does not run, its setups and sessions), `get_regressions` (tests that got slower), `compare_runs`, `diagnose_project` (why a project cannot run, with `e2e doctor` checks) and `get_stats` (test counts).
+- **Prompts and resources:** clients that show MCP prompts (for example as slash commands) get `triage-last-run`, `fix-failing-test`, `check-flaky` and `cost-review`. Each project's latest run report and any trace can be attached as a resource (`e2e-run://…`).
 - **VS Code agents** (for example Copilot agent mode) find the server on their own in a trusted workspace.
 - **Claude Code and other clients:** run **e2e: Copy MCP Server Config for Coding Agents**, then run the copied `claude mcp add --scope local …` line in a terminal. The JSON form for other clients is in the **e2e** output.
-- **Confirmations:** an agent can't click a dialog, so it has to say yes in the call. It must pass `allowExtra` before a selection that runs extra tests, and `confirmLive` before a live run above `e2eRunner.liveConfirmThreshold`. `e2eRunner.costBudgetPerRun` is a hard limit for agents: they can lower it for one call but not raise it.
+- **Confirmations:** an agent can't click a dialog, so it has to say yes in the call. It must pass `allowExtra` before a selection that runs extra tests (`plan_run` and the refusal say why no exact command exists and offer up to 3 selections that run exactly), and `confirmLive` before a live run above `e2eRunner.liveConfirmThreshold`. `e2eRunner.costBudgetPerRun` is a hard limit for agents: they can lower it for one call but not raise it.
 - **One run at a time per project:** if VS Code is running a project's tests, the agent is told to wait (`RUN_LOCKED`). If an agent is running them, VS Code waits.
 - **Not covered:** writing tests and driving a live app. e2e has its own `e2e mcp` server and skill for that.
 - An agent skill that describes the workflow ships in `docs/agents/e2e-runner/SKILL.md`. Copy it into your agent's skills folder if your agent uses skills.
@@ -264,7 +265,7 @@ Each run started from VS Code is recorded per project (the last 50, in VS Code's
 
 ### Run output
 
-Runs write their output to `.e2e/vscode-runs/<runId>/` inside the project (e2e requires the output to be inside the project). Add `.e2e/` to your `.gitignore`; the extension offers to copy that line once. e2e keeps a trace for failed tests by default (`trace: 'retain-on-failure'` in the e2e config).
+Runs write their output to `.e2e/vscode-runs/<runId>/` inside the project (e2e requires the output to be inside the project). The folder also keeps e2e's console output as `output.log` (the last ~1 MB; not for Debug runs, whose output goes to the debug console). Your home and project paths are replaced, and so are the values of environment variables whose names contain `KEY`, `TOKEN`, `SECRET`, `PASSWORD`, `PASSWD` or `CREDENTIAL`. Secrets that only your tests load (for example from a `.env` file) are not known to the extension and are not replaced. Add `.e2e/` to your `.gitignore`; the extension offers to copy that line once. e2e keeps a trace for failed tests by default (`trace: 'retain-on-failure'` in the e2e config).
 
 ## ⚠ Known limitations
 

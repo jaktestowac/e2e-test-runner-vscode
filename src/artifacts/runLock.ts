@@ -58,6 +58,19 @@ export class RunLocks {
     this.now = deps.now ?? (() => new Date());
   }
 
+  /**
+   * The project's lock as tryAcquire would judge it, without taking or removing it (VSF-028):
+   * undefined when free; `stale` when its process is gone, or when it carries this pid but this
+   * process does not hold it (an earlier life of the pid).
+   */
+  inspect(projectRoot: string): (LockHolder & { stale: boolean }) | undefined {
+    const path = lockPath(projectRoot);
+    const current = readHolder(path);
+    if (!current) return undefined;
+    const ours = current.pid === this.pid;
+    return { ...current, stale: ours ? !this.held.has(path) : !this.alive(current.pid) };
+  }
+
   tryAcquire(projectRoot: string, runId: string): LockAttempt {
     const path = lockPath(projectRoot);
     const count = this.held.get(path);

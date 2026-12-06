@@ -7,14 +7,19 @@ import { AgentTools } from '../agent/runTools.ts';
 import { readAgentSettings } from '../agent/settingsFile.ts';
 import { AdapterV026 } from '../runner/adapters/v0_26/adapter.ts';
 import { parseArgs, type CliOptions } from './args.ts';
-import { serveStdio } from './protocol.ts';
+import { serveStdio, type McpCore } from './protocol.ts';
 import { createMcpCore } from './server.ts';
 
 /** Set by the build (package.json version). */
 declare const MCP_VERSION: string | undefined;
 
 function main(): void {
-  const log = (msg: string): void => void process.stderr.write(`e2e-runner-mcp: ${msg}\n`);
+  // stderr always; also to the client as notifications/message once it sets a log level (VSF-026).
+  let core: McpCore | undefined;
+  const log = (msg: string): void => {
+    process.stderr.write(`e2e-runner-mcp: ${msg}\n`);
+    core?.log('info', msg);
+  };
   let opts: CliOptions;
   try {
     opts = parseArgs(process.argv.slice(2), process.cwd());
@@ -27,6 +32,7 @@ function main(): void {
     root: opts.root,
     adapters: [new AdapterV026()],
     settings: readAgentSettings(opts.root, opts.overrides),
+    overrides: opts.overrides,
     bridgePath: join(here, 'interrupt-bridge.mjs'),
     log,
   });
@@ -39,7 +45,7 @@ function main(): void {
     await tools.cancelAll();
     process.exit(0);
   };
-  serveStdio((send) => createMcpCore(tools, version, send), process.stdin, process.stdout, () => void shutdown('client disconnected'));
+  core = serveStdio((send) => createMcpCore(tools, version, send), process.stdin, process.stdout, () => void shutdown('client disconnected'));
   process.on('SIGINT', () => void shutdown('SIGINT'));
   process.on('SIGTERM', () => void shutdown('SIGTERM'));
   log(`${version} serving ${opts.root}`);

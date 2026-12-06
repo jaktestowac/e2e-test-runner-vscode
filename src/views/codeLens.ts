@@ -5,7 +5,8 @@ import * as vscode from 'vscode';
 import { COMMANDS } from '../identity.ts';
 import type { ItemIndex } from '../testing/intent.ts';
 import { walkItems } from '../testing/testItems.ts';
-import { lastResultText, type LatestResult } from './lensText.ts';
+import type { LatestResult } from '../history/ledger.ts';
+import { lastResultText } from './lensText.ts';
 
 export interface CodeLensDeps {
   controller: vscode.TestController;

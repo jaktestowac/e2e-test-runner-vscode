@@ -63,6 +63,11 @@ describe('durations', () => {
     assert.deepEqual(r.map((s) => [s.variantId, s.medianMs, s.latestMs]), [['a', 1050, 2600]]);
     assert.deepEqual(durationRegressions(runs.slice(1)), [], 'two earlier samples are not enough');
   });
+
+  test('a median of 0 ms (instant errors) is no regression: the ratio would be Infinity (null in JSON)', () => {
+    const runs = [0, 0, 0, 2000].map((d) => run({ a: res('errored', { durationMs: d }) }));
+    assert.deepEqual(durationRegressions(runs), []);
+  });
 });
 
 describe('compareRuns', () => {

@@ -61,6 +61,23 @@ export interface RunSummary {
 
 export const FAILING: ReadonlySet<Verdict> = new Set(['failed', 'timed-out']);
 export const PASSING: ReadonlySet<Verdict> = new Set(['passed', 'flaky']);
+/** Verdicts that need triage: the ones `summarize` counts as failed or errored (unknown counts as errored). */
+export const TRIAGED: ReadonlySet<Verdict> = new Set(['failed', 'timed-out', 'errored', 'unknown']);
+
+export interface LatestResult {
+  run: LedgerRun;
+  result: LedgerResult;
+}
+
+/**
+ * Latest stored result per variant, runs given oldest first. A cancelled run's `interrupted` result does not
+ * replace a real one. The one rule for "last result": CodeLens, list_tests and get_test_details use it.
+ */
+export function latestResults(runs: readonly LedgerRun[]): Map<VariantId, LatestResult> {
+  const out = new Map<VariantId, LatestResult>();
+  for (const run of runs) for (const [id, result] of Object.entries(run.results)) if (result.verdict !== 'interrupted' || !out.has(id)) out.set(id, { run, result });
+  return out;
+}
 
 export function summarize(run: LedgerRun): RunSummary {
   const s: RunSummary = { total: 0, passed: 0, failed: 0, flaky: 0, skipped: 0, errored: 0, durationMs: 0 };

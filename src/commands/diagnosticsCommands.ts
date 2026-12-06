@@ -11,7 +11,7 @@ import type { ItemIndex } from '../testing/intent.ts';
 import type { RunProfileProvider } from '../testing/profiles.ts';
 import { selectionArgs } from '../model/selection.ts';
 import { planRun } from '../testing/selectionPlanner.ts';
-import { equivalentCommand } from './cliText.ts';
+import { equivalentCommand } from '../runner/cliText.ts';
 import { buildDiagnostics, type ProjectDiagnosticsInput } from './diagnosticsReport.ts';
 
 export interface DiagnosticsDeps {

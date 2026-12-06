@@ -1,42 +1,13 @@
 // Planner tests against the real fixture listing, with a preflight that simulates e2e 0.26 selection
-// semantics as measured in SPIKE-02 (positionals, any-of --grep on joined title path, --target,
-// setups pulled in for sessions, serial groups run whole, NO_TESTS when no test remains).
+// semantics as measured in SPIKE-02 (see simulatedE2e.ts).
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import { describe, test } from 'node:test';
 import type { TestVariant } from '../../../src/model/types.ts';
-import { parseListOutput } from '../../../src/runner/adapters/v0_26/listContract.ts';
 import { escapeRegex, exactTitleGrep, selectionArgs, type Selection } from '../../../src/model/selection.ts';
 import { planRun, type Plan } from '../../../src/testing/selectionPlanner.ts';
+import { simulate, v, variants } from './simulatedE2e.ts';
 
-const variants = parseListOutput(readFileSync(new URL('../../fixtures/contracts/0.26.1/list.json', import.meta.url), 'utf8'), 'p');
-const v = (title: string, target = 'wide'): TestVariant => {
-  const found = variants.find((x) => x.titlePath.join(' > ') === title && x.target === target);
-  if (!found) throw new Error(`no variant ${target}:${title}`);
-  return found;
-};
 const label = (x: TestVariant): string => `${x.target}:${x.titlePath.join(' > ')}`;
-
-export function simulate(selection: Selection): TestVariant[] {
-  const pos = selection.files.map((f) => {
-    const m = /^(.+):([1-9]\d*)$/.exec(f);
-    return m ? { file: m[1]!, line: Number(m[2]) } : { file: f, line: undefined };
-  });
-  const greps = selection.greps.map((g) => new RegExp(g));
-  let picked = variants.filter(
-    (x) =>
-      x.kind === 'test' &&
-      (pos.length === 0 || pos.some((p) => p.file === x.file && (p.line === undefined || x.source?.line === p.line - 1))) &&
-      (greps.length === 0 || greps.some((g) => g.test(x.titlePath.join(' ')))) &&
-      (!selection.targets || selection.targets.includes(x.target)),
-  );
-  // serial groups run whole (after filters), per target
-  const serial = variants.filter((x) => x.serialId && picked.some((p) => p.serialId === x.serialId && p.target === x.target));
-  picked = [...new Set([...picked, ...serial])];
-  if (picked.length === 0) throw new Error('NO_TESTS');
-  const setups = variants.filter((x) => x.kind === 'setup' && x.sessions.some((s) => picked.some((p) => p.session === s && p.target === x.target)));
-  return [...picked, ...setups];
-}
 
 const calls: Selection[] = [];
 const preflight = async (s: Selection): Promise<TestVariant[]> => {
@@ -151,7 +122,27 @@ describe('planRun', () => {
     const failing = async (): Promise<TestVariant[]> => {
       throw new Error('COLLECTION_ERROR');
     };
-    const p = await planRun({ variants, intent: { include: [v('passes').id], exclude: [] }, preflight: failing });
+    const notes: [string, string][] = [];
+    const p = await planRun({ variants, intent: { include: [v('passes').id], exclude: [] }, preflight: failing, note: (s, r) => notes.push([s, r]) });
     assert.equal(p.kind, 'blocked');
+    assert.ok(notes.some(([s, r]) => s === 'exact-tests' && /preflight listing failed: COLLECTION_ERROR/.test(r)), JSON.stringify(notes));
+  });
+
+  test('why (VSF-042): each declining strategy says why, in order; the plan is unchanged', async () => {
+    const leaky = async (s: Selection): Promise<TestVariant[]> => [...simulate(s), v('tagged smoke', 'narrow')];
+    const intent = { include: [v('passes').id], exclude: [] };
+    const notes: [string, string][] = [];
+    const withNotes = await planRun({ variants, intent, preflight: leaky, note: (s, r) => notes.push([s, r]) });
+    assert.deepEqual(withNotes, await planRun({ variants, intent, preflight: leaky }));
+    assert.deepEqual(
+      notes.map(([s]) => s),
+      ['whole-project', 'whole-files', 'exact-tests', 'batch-by-target', 'batch-by-test'],
+    );
+    const why = new Map(notes);
+    assert.match(why.get('whole-project')!, /not every test/);
+    assert.match(why.get('whole-files')!, /also hold \d+ unselected test\(s\)/);
+    assert.match(why.get('exact-tests')!, /would also run 1 unselected test\(s\): tagged smoke \[narrow\]/);
+    assert.match(why.get('batch-by-target')!, /one target/);
+    assert.match(why.get('batch-by-test')!, /only one test/);
   });
 });

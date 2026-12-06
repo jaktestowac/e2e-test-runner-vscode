@@ -2,6 +2,7 @@
 // budget checks → run lock → invocations → report mapping → ledger entry and run.json. The extension's
 // run handler and the agent service both drive it; everything user-facing goes through SessionPorts.
 import { join } from 'node:path';
+import { OutputLog, defaultRedaction } from '../artifacts/outputLog.ts';
 import type { LockHolder, RunLocks } from '../artifacts/runLock.ts';
 import { newRunId, runDir as runDirOf, runOutputDir } from '../artifacts/runPaths.ts';
 import { ledgerLabel, ledgerResult, ledgerUsage, type LedgerResult, type LedgerRun } from '../history/ledger.ts';
@@ -18,7 +19,7 @@ import type { RunProfileProvider } from './profiles.ts';
 import { LineSplitter, ResultDirWatcher, matchListLine, prefixIndex } from './progress.ts';
 import { mapRun, type MappedResult } from './resultMapper.ts';
 import type { EvidenceRecord, OwnedRun } from './runHistory.ts';
-import { planRun, type Invocation, type Plan } from './selectionPlanner.ts';
+import { planRun, type Invocation, type Plan, type PlanContext } from './selectionPlanner.ts';
 
 export type Outcome = { exitCode: number | null; aborted: boolean; report?: NormalizedRun; reportError?: string };
 
@@ -46,6 +47,8 @@ export interface SessionInput {
   /** 'wait' queues behind another process's run (extension); 'fail' refuses (agent). */
   lockPolicy: 'wait' | 'fail';
   source: 'vscode' | 'agent';
+  /** Told why each planner strategy declined (agent `why`, VSF-042); VS Code passes none. */
+  planNote?: (strategy: string, reason: string) => void;
 }
 
 export interface SessionPorts {
@@ -104,13 +107,21 @@ interface Execution {
   folders: string[];
 }
 
-/** Plans the selection (preflight listing only; runs no test body). */
-export function planSession(input: Pick<SessionInput, 'variants' | 'include' | 'exclude' | 'adapter' | 'context' | 'signal' | 'discoveryTimeoutMs'>): Promise<Plan> {
-  return planRun({
+type PlanInput = Pick<SessionInput, 'variants' | 'include' | 'exclude' | 'adapter' | 'context' | 'signal' | 'discoveryTimeoutMs' | 'planNote'>;
+
+/** The planner's context for a session: intent and the adapter's preflight listing. */
+export function sessionPlanContext(input: PlanInput): PlanContext {
+  return {
     variants: input.variants,
     intent: { include: [...input.include], exclude: [...input.exclude] },
     preflight: (selection) => input.adapter.preflight(input.context, selection, input.signal, input.discoveryTimeoutMs),
-  });
+    ...(input.planNote ? { note: input.planNote } : {}),
+  };
+}
+
+/** Plans the selection (preflight listing only; runs no test body). */
+export function planSession(input: PlanInput): Promise<Plan> {
+  return planRun(sessionPlanContext(input));
 }
 
 export const plannedVariants = (plan: Plan): VariantId[] => ('invocations' in plan ? [...new Set(plan.invocations.flatMap((i) => i.variants))] : []);
@@ -269,32 +280,38 @@ class Session {
     ports.onInvocation?.({ projectRoot: context.rootPath, runId, dir: runDir, at: new Date().toISOString() });
     ports.log.info(`run ${runId}: e2e run ${selectionArgs(invocation.selection).join(' ')} ${input.flags.join(' ')}`.trim());
     watcher.start();
+    const output = new OutputLog();
     let outcome: Outcome;
     try {
-      outcome = ports.runInvocation ? await ports.runInvocation(request) : await this.processInvocation(exec, request);
+      outcome = ports.runInvocation ? await ports.runInvocation(request) : await this.processInvocation(exec, request, output);
     } finally {
       watcher.stop();
+      // VSF-024: e2e's own output stays with the run (redacted, capped); a debug run has none here.
+      output.write(runDir, defaultRedaction([context.rootPath]));
     }
     this.report(exec, invocation, runId, runDir, outcome);
   }
 
   /** A failure to start e2e (missing Node, permissions) becomes an explained error, not a stuck run. */
-  private async processInvocation(exec: Execution, request: RunRequest): Promise<Outcome> {
+  private async processInvocation(exec: Execution, request: RunRequest, output: OutputLog): Promise<Outcome> {
     const lines = new LineSplitter();
     try {
       return await this.input.adapter.run(this.input.context, request, {
         signal: this.input.signal,
         onStderr: (chunk) => {
+          output.append(chunk);
           this.ports.append(chunk);
           for (const line of lines.push(chunk)) {
             const m = matchListLine(line, exec.variants);
             if (m) this.ports.started(m.variant.id); // a finished line also proves it started
           }
         },
-        onStdout: () => {},
+        onStdout: (chunk) => output.append(chunk),
       });
     } catch (e) {
-      return { exitCode: null, aborted: false, reportError: `e2e could not start: ${errorMessage(e)}` };
+      const reportError = `e2e could not start: ${errorMessage(e)}`;
+      output.append(`${reportError}\n`);
+      return { exitCode: null, aborted: false, reportError };
     }
   }
 

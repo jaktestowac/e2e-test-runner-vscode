@@ -2,6 +2,7 @@
 // sent anywhere. Paths under the home folder or a workspace folder are replaced; no environment
 // variables, settings values, test names or file contents are included. No vscode imports.
 import { DISPLAY_NAME } from '../identity.ts';
+import { redactPath } from '../model/redaction.ts';
 
 export interface ProjectDiagnosticsInput {
   label: string;
@@ -25,16 +26,7 @@ export interface DiagnosticsInput {
   projects: ProjectDiagnosticsInput[];
 }
 
-export function redactPath(text: string, home: string, workspaceFolders: readonly string[]): string {
-  let out = text;
-  const replace = (from: string, to: string): void => {
-    if (!from) return;
-    for (const variant of new Set([from, from.replaceAll('\\', '/'), from.replaceAll('/', '\\')])) out = out.split(variant).join(to);
-  };
-  for (const [i, f] of [...workspaceFolders].sort((a, b) => b.length - a.length).entries()) replace(f, `<workspace${i}>`);
-  replace(home, '~');
-  return out;
-}
+export { redactPath };
 
 /** Redacts every string value before serializing (JSON escaping would hide Windows backslash paths). */
 function redactDeep(value: unknown, home: string, folders: readonly string[]): unknown {

@@ -1,5 +1,38 @@
 # Changelog
 
+## 0.5.3 — agent runs live in VS Code, tools to triage and debug
+
+### In VS Code
+
+- **Agent runs live in the Test Explorer:** a run a coding agent starts through the `e2e-runner` MCP server shows as **e2e: Coding agent run**, with queued and running tests and each result as it arrives. Stop it from the agent (`cancel_run`); the Stop button does not reach it yet.
+- **e2e output kept with the run:** each run folder keeps e2e's console output as `output.log` (the last ~1 MB; home and project paths and secret-looking environment values redacted; not for Debug runs). Open Run Report links to it.
+- **Copy Diagnostics** also redacts paths whose drive letter differs in case, and JSON-escaped paths.
+
+### Agent server: running tests
+
+- **Long runs:** `run_tests` and `rerun_failed` return `status: running` after 45 s (was 600 s), below the usual 60 s client timeout. New `wait_for_run` waits for the run to finish; `get_run` on a running run lists the results so far, and progress notifications carry a total.
+- **Run by tag or title:** `run_tests` and `plan_run` accept `{ projectId, tags, grep }` and run what `list_tests` shows for the same filters (tests carrying every listed tag).
+- New **`run_changed`**: runs the test files changed in git (uncommitted and untracked by default, or against a branch), lists changed non-test files apart, and can only plan (`dryRun`). It runs read-only `git` commands.
+- New **`preflight_run`**: checks the project, Node, the run lock, free disk space and (on request) `e2e doctor` before a run, with one `ok` flag.
+- **When a selection cannot run exactly:** `plan_run` and the refusal say why for each way the planner tried, and offer up to 3 nearby selections that run exactly, with the tests each adds or drops.
+- New **`get_server_status`**: the limits in force and where they come from, each project's run lock, and the runs in progress.
+
+### Agent server: investigating failures
+
+- New **`triage_run`**: a run's failures grouped by cause, largest group first, 20 groups per page, each with a representative's error, its failing trace step and a selection to rerun the group.
+- **`get_failure`** now gives the file and line of the failing step (or of the test's declaration when e2e reports no step source, as e2e 0.26 does on Windows) and, with `sourceLines`, the code around it; and for a retried or flaky test, each attempt with its status, error, screenshots and logs.
+- New **`get_trace_diff`**: compares a failing test's trace with an earlier one (the newest passing trace, else an earlier failure with another error) and returns the first step that differs.
+- New **`get_screenshot`**: a failure screenshot as an image (up to 1 MB), for agents that cannot read local files.
+- New **`get_run_output`**: e2e's console output of a run, the last lines, a page, or the lines containing a text.
+- New **`get_test_history`**, **`get_test_details`** and **`compare_targets`**: one test's results over time (pass rate, flaky count, durations per profile), everything about one test (skip reason, serial group, sessions, setups, last result), and one test across its targets and agents in a run ("fails on firefox; passes on chromium").
+
+### Agent server: protocol and speed
+
+- MCP protocol version 2025-11-25 (older versions still work). Every tool declares its result shape (`outputSchema`), clients can receive the server's log lines, and four prompts (`triage-last-run`, `fix-failing-test`, `check-flaky`, `cost-review`) plus run reports and traces as attachable resources are offered.
+- **Changed:** error results carry their code and message in the text block only (no `structuredContent`).
+- The last `e2e list` result is reused until a `.ts`, `.js` or `.json` file in the workspace changes, concurrent calls share one listing, and a run's report is parsed once while it is unchanged.
+- `list_tests` shows the same last verdict as the CodeLens: a cancelled run's `interrupted` result no longer replaces an earlier real one.
+
 ## 0.5.2
 
 - The settings view in the Testing sidebar is now called **e2e Settings** (was **e2e**). It and the **e2e Run History** view have their own icons.

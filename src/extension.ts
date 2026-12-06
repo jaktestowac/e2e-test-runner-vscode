@@ -20,7 +20,7 @@ import { createRunCommands } from './commands/runCommands.ts';
 import { createStatsCommand } from './commands/statsCommand.ts';
 import { estimateCost, overBudget } from './history/insights.ts';
 import { itemsById } from './testing/testItems.ts';
-import { runsOf } from './history/ledger.ts';
+import { latestResults, runsOf, type LatestResult } from './history/ledger.ts';
 import { LedgerStore } from './history/ledgerStore.ts';
 import { importableRuns, readRunFiles } from './history/runFiles.ts';
 import { registerAgentServer } from './commands/mcpCommands.ts';
@@ -35,6 +35,7 @@ import { DiscoveryCoordinator } from './testing/discoveryCoordinator.ts';
 import { HistoryStore } from './testing/historyStore.ts';
 import { buildIndex, type IndexEntry } from './testing/intent.ts';
 import { PROFILES } from './testing/profiles.ts';
+import { createAgentRunMirror } from './testing/agentRunMirror.ts';
 import { createRunHandler, type RunHandlerDeps } from './testing/runHandler.ts';
 import type { EvidenceRecord, OwnedRun, RunRecord } from './testing/runHistory.ts';
 import { RunQueue } from './testing/runQueue.ts';
@@ -43,7 +44,6 @@ import { buildProjectTree, errorProjectNode, pendingProjectNode, tagVariants, ty
 import { createHistoryCommands, runDescription } from './commands/historyCommands.ts';
 import { flakyTests } from './history/insights.ts';
 import { E2eCodeLensProvider } from './views/codeLens.ts';
-import { latestResults, type LatestResult } from './views/lensText.ts';
 import { DocPanels } from './views/docPanel.ts';
 import { HISTORY_VIEW_ID, HistoryTreeProvider } from './views/historyTree.ts';
 
@@ -179,6 +179,8 @@ export function activate(context: vscode.ExtensionContext): ExtensionApiForTests
     importTimer = setTimeout(() => background(importAgentRuns(), 'importing agent runs'), 500);
   };
   context.subscriptions.push(runFileWatcher, runFileWatcher.onDidCreate(scheduleImport), runFileWatcher.onDidChange(scheduleImport), { dispose: () => clearTimeout(importTimer) });
+  /** States the agent-run mirror applied (VSF-050; registered after the first discovery, below). */
+  const agentRunStates = new Map<string, string[]>();
   let lastRunFlags: { flags: string[]; notes: string[] } | undefined;
   let runCommands: ReturnType<typeof createRunCommands> | undefined;
   const handlerDeps: RunHandlerDeps = {
@@ -437,6 +439,8 @@ export function activate(context: vscode.ExtensionContext): ExtensionApiForTests
   output.info(`${DISPLAY_NAME} activated (trusted: ${vscode.workspace.isTrusted})`);
   // Never rejects: commands await it, and a failed first scan must not break every command after it.
   ready = rescanAndRefresh().catch((e: unknown) => output.error(`initial scan failed: ${errorMessage(e)}`));
+  // VSF-050: agent runs shown live in the Test Explorer (from their progress files), after the first discovery.
+  context.subscriptions.push(createAgentRunMirror({ controller, output, ready, onState: (id, s) => void agentRunStates.set(id, [...(agentRunStates.get(id) ?? []), s]) }));
 
   if (context.extensionMode !== vscode.ExtensionMode.Test) return undefined;
   return createTestApi({
@@ -455,6 +459,7 @@ export function activate(context: vscode.ExtensionContext): ExtensionApiForTests
     panelState: panel.state,
     ledger,
     docs,
+    agentRunStates,
   });
 }
 

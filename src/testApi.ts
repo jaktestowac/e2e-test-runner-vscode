@@ -35,6 +35,8 @@ export interface ExtensionApiForTests {
   ledgerRuns(): LedgerRun[];
   /** Open document views (report:<id>, compare:<a>:<b>, insights:<project>, trace:<path>). */
   docKeys(): string[];
+  /** States the agent-run mirror applied, per test id, in order (VSF-050). */
+  agentRunStates(): Map<string, string[]>;
   docFor(key: string): BuiltDoc | undefined;
   /** Clicks an action of an open document view. */
   triggerDocAction(key: string, actionId: string): Promise<void>;
@@ -56,6 +58,8 @@ export interface TestApiDeps {
   panelState(): Promise<PanelState>;
   ledger: LedgerStore;
   docs: DocPanels;
+  /** States the agent-run mirror applied, per test id, in order (VSF-050). */
+  agentRunStates: Map<string, string[]>;
 }
 
 export function createTestApi(deps: TestApiDeps): ExtensionApiForTests {
@@ -80,6 +84,7 @@ export function createTestApi(deps: TestApiDeps): ExtensionApiForTests {
     lastResults: () => deps.lastResults,
     ledgerRuns: () => deps.ledger.runs(),
     docKeys: () => deps.docs.keys(),
+    agentRunStates: () => deps.agentRunStates,
     docFor: (key) => deps.docs.docFor(key),
     triggerDocAction: (key, id) => deps.docs.trigger(key, id),
     evidence: (id) => {

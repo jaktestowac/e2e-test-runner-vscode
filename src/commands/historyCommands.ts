@@ -5,6 +5,7 @@ import { readFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import * as vscode from 'vscode';
 import { ownedPath, locateEvidence } from '../artifacts/evidence.ts';
+import { OUTPUT_LOG } from '../artifacts/outputLog.ts';
 import { runDir, runOutputDir } from '../artifacts/runPaths.ts';
 import { summarize, previousRun, runsOf, type LedgerRun } from '../history/ledger.ts';
 import type { LedgerStore } from '../history/ledgerStore.ts';
@@ -59,7 +60,7 @@ export function createHistoryCommands(deps: HistoryCommandDeps) {
 
   /** Results and traces from the run's report.json files (folders that still exist; trusted only). */
   async function details(run: LedgerRun) {
-    const out = { results: new Map<VariantId, NormalizedResult>(), traces: new Map<VariantId, { path: string; resultsDir: string; projectRoot: string }>(), runDirs: [] as string[], note: undefined as string | undefined };
+    const out = { results: new Map<VariantId, NormalizedResult>(), traces: new Map<VariantId, { path: string; resultsDir: string; projectRoot: string }>(), runDirs: [] as string[], outputLogs: [] as string[], note: undefined as string | undefined };
     const project = deps.registry.get(run.projectId);
     if (!project) {
       out.note = 'This project is no longer in the workspace; showing the stored summary only.';
@@ -79,6 +80,8 @@ export function createHistoryCommands(deps: HistoryCommandDeps) {
         continue;
       }
       out.runDirs.push(dir);
+      const log = join(dir, OUTPUT_LOG);
+      if (existsSync(log)) out.outputLogs.push(log);
       if (!resolution?.ok) continue;
       const read = await resolution.project.adapter.readReport(resolution.project.context, runOutputDir(folder), false, null);
       for (const r of read.report?.results ?? []) {
@@ -104,7 +107,7 @@ export function createHistoryCommands(deps: HistoryCommandDeps) {
       const current = ledger.get(run.id) ?? run;
       const d = await details(current);
       const prev = previousRun(ledger.runs(), current);
-      const built = buildReportDoc({ run: current, ...(prev ? { previous: prev } : {}), details: d.results, ...(d.note ? { detailsNote: d.note } : {}), traces: d.traces, runDirs: d.runDirs, exists: exists() });
+      const built = buildReportDoc({ run: current, ...(prev ? { previous: prev } : {}), details: d.results, ...(d.note ? { detailsNote: d.note } : {}), traces: d.traces, runDirs: d.runDirs, outputLogs: d.outputLogs, exists: exists() });
       return { built, imageRoots: [] };
     });
   }

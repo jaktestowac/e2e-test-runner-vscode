@@ -18,6 +18,8 @@ export interface PlanContext {
   intent: RunIntent;
   preflight: Preflight;
   maxCommandLength?: number;
+  /** Told why each strategy declined (VSF-042 `why`); never changes the plan. */
+  note?: (strategy: string, reason: string) => void;
 }
 
 export interface Invocation {
@@ -56,6 +58,21 @@ interface Check {
   extra: TestVariant[];
   missing: TestVariant[];
   excludedDependencies: TestVariant[];
+  /** Why the selection could not even be checked. */
+  problem?: string;
+}
+
+const label = (v: TestVariant): string => `${v.titlePath.join(' › ')} [${v.agent === 'default' ? v.target : `${v.target} · ${v.agent}`}]`;
+const some = (vs: readonly TestVariant[]): string => `${vs.slice(0, 3).map(label).join(', ')}${vs.length > 3 ? ` and ${vs.length - 3} more` : ''}`;
+
+/** Why a checked selection is not exact, in one line. */
+function whyNot(c: Check, others = 'unselected test(s)'): string {
+  if (c.problem) return c.problem;
+  const parts: string[] = [];
+  if (c.extra.length > 0) parts.push(`it would also run ${c.extra.length} ${others}: ${some(c.extra)}`);
+  if (c.missing.length > 0) parts.push(`it would miss ${c.missing.length} selected test(s): ${some(c.missing)}`);
+  if (c.excludedDependencies.length > 0) parts.push(`it needs excluded setup or serial tests: ${some(c.excludedDependencies)}`);
+  return parts.join('; ') || 'not exact';
 }
 
 function isDependency(v: TestVariant, selected: readonly TestVariant[]): boolean {
@@ -64,15 +81,16 @@ function isDependency(v: TestVariant, selected: readonly TestVariant[]): boolean
 }
 
 async function verify(ctx: Resolved, selection: Selection, intended: readonly TestVariant[]): Promise<Check> {
-  const unusable = { ok: false, ran: [], dependencies: [], extra: [], missing: [...intended], excludedDependencies: [] };
-  if (selectionLength(selection) > (ctx.maxCommandLength ?? 24_000)) return unusable;
+  const unusable = (problem: string): Check => ({ ok: false, ran: [], dependencies: [], extra: [], missing: [...intended], excludedDependencies: [], problem });
+  const max = ctx.maxCommandLength ?? 24_000;
+  if (selectionLength(selection) > max) return unusable(`the command would be longer than ${max} characters`);
   // A file or target starting with "-" would be read by the CLI as an option; never pass one.
-  if (!isSafeSelection(selection)) return unusable;
+  if (!isSafeSelection(selection)) return unusable('a file or target name starts with "-"');
   let listed: readonly TestVariant[];
   try {
     listed = await ctx.preflight(selection);
-  } catch {
-    return { ok: false, ran: [], dependencies: [], extra: [], missing: [...intended], excludedDependencies: [] };
+  } catch (e) {
+    return unusable(`the preflight listing failed: ${e instanceof Error ? e.message : typeof e === 'string' ? e : 'unknown error'}`);
   }
   const ran = listed.filter((v) => v.disposition !== 'filtered').map((v) => ctx.byId.get(v.id) ?? v);
   const ranIds = new Set(ran.map((v) => v.id));
@@ -103,7 +121,10 @@ function fineSelection(ctx: Resolved, vs: readonly TestVariant[]): Selection {
 
 async function single(ctx: Resolved, strategy: string, selection: Selection): Promise<Plan | undefined> {
   const check = await verify(ctx, selection, ctx.intended);
-  if (!check.ok) return undefined;
+  if (!check.ok) {
+    ctx.note?.(strategy, whyNot(check));
+    return undefined;
+  }
   return { kind: 'exact', strategy, invocations: [{ selection, variants: ids(check.ran) }], dependencies: ids(check.dependencies) };
 }
 
@@ -113,7 +134,10 @@ export const wholeProject: SelectionStrategy = {
   id: 'whole-project',
   async plan(ctx) {
     const all = ctx.variants.filter((v) => v.disposition !== 'filtered' && v.kind === 'test');
-    if (!all.every((v) => ctx.intendedIds.has(v.id))) return undefined;
+    if (!all.every((v) => ctx.intendedIds.has(v.id))) {
+      ctx.note?.(this.id, 'the selection is not every test of the project');
+      return undefined;
+    }
     return single(ctx, this.id, { files: [], greps: [] });
   },
 };
@@ -124,7 +148,11 @@ export const wholeFiles: SelectionStrategy = {
     const files = uniq(ctx.intended.map((v) => v.file));
     const targets = targetsFor(ctx, ctx.intended);
     const covered = ctx.variants.filter((v) => v.kind === 'test' && files.includes(v.file) && (!targets || targets.includes(v.target)));
-    if (!covered.every((v) => ctx.intendedIds.has(v.id))) return undefined;
+    const unselected = covered.filter((v) => !ctx.intendedIds.has(v.id));
+    if (unselected.length > 0) {
+      ctx.note?.(this.id, `the selected files also hold ${unselected.length} unselected test(s): ${some(unselected)}`);
+      return undefined;
+    }
     const s: Selection = { files, greps: [] };
     if (targets) s.targets = targets;
     return single(ctx, this.id, s);
@@ -137,17 +165,28 @@ export const exactTests: SelectionStrategy = {
 };
 
 /** Splits into groups and verifies each; groups must not share a setup or serial group. */
-async function batches(ctx: Resolved, strategy: string, groups: TestVariant[][]): Promise<Plan | undefined> {
-  if (groups.length < 2) return undefined;
+async function batches(ctx: Resolved, strategy: string, groups: TestVariant[][], oneGroupReason: string): Promise<Plan | undefined> {
+  if (groups.length < 2) {
+    ctx.note?.(strategy, oneGroupReason);
+    return undefined;
+  }
   const invocations: Invocation[] = [];
   const deps: TestVariant[] = [];
   const shared = new Set<VariantId>();
   for (const group of groups) {
     const selection = fineSelection(ctx, group);
     const check = await verify(ctx, selection, group);
-    if (!check.ok) return undefined;
+    if (!check.ok) {
+      // Measured against this batch: the "other" tests may be selected for another batch.
+      ctx.note?.(strategy, `the batch ${some(group)}: ${whyNot(check, 'test(s) outside this batch')}`);
+      return undefined;
+    }
     for (const d of check.dependencies) {
-      if (shared.has(d.id)) return undefined; // setup or serial group would run twice
+      if (shared.has(d.id)) {
+        // setup or serial group would run twice
+        ctx.note?.(strategy, `${label(d)} would run in two batches`);
+        return undefined;
+      }
       shared.add(d.id);
     }
     deps.push(...check.dependencies);
@@ -161,15 +200,18 @@ export const batchByTarget: SelectionStrategy = {
   plan(ctx) {
     const groups = new Map<string, TestVariant[]>();
     for (const v of ctx.intended) groups.set(v.target, [...(groups.get(v.target) ?? []), v]);
-    return batches(ctx, this.id, [...groups.values()]);
+    return batches(ctx, this.id, [...groups.values()], 'all selected tests are on one target');
   },
 };
 
 export const batchByTest: SelectionStrategy = {
   id: 'batch-by-test',
   plan(ctx) {
-    if (ctx.intended.length > 50) return Promise.resolve(undefined); // too many processes; widen instead
-    return batches(ctx, this.id, ctx.intended.map((v) => [v]));
+    if (ctx.intended.length > 50) {
+      ctx.note?.(this.id, `${ctx.intended.length} tests would need ${ctx.intended.length} invocations (the limit is 50)`);
+      return Promise.resolve(undefined); // too many processes; widen instead
+    }
+    return batches(ctx, this.id, ctx.intended.map((v) => [v]), 'only one test is selected');
   },
 };
 

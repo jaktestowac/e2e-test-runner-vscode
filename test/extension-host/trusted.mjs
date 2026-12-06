@@ -403,4 +403,31 @@ export const tests = {
     const doc = await vscode.workspace.openTextDocument(item.uri);
     assert.match(doc.lineAt(item.range.start.line).text, /test\('passes'/);
   },
+
+  async 'agent run progress shows live in the Test Explorer (VSF-050)'() {
+    const e = await api();
+    const item = e.findItem((i) => i.label === 'passes' && i.children.size === 2);
+    const [wide, narrow] = [...item.children].map(([, c]) => c.id);
+    const dir = join(root(), '.e2e', 'vscode-runs', '.agent');
+    mkdirSync(dir, { recursive: true });
+    const file = join(dir, `host-test-${Date.now()}.jsonl`);
+    const write = (...events) => writeFileSync(file, events.map((x) => `${JSON.stringify(x)}\n`).join(''), { flag: 'a' });
+    const states = (id) => e.agentRunStates().get(id) ?? [];
+    e.agentRunStates().clear();
+    e.lastResults().clear(); // earlier tests ran these items in VS Code
+    try {
+      // pid of this VS Code process: alive, so the stale check keeps the run open.
+      write({ t: 'plan', ids: [wide, narrow, 'p::not-a-test'], label: 'Run', pid: process.pid });
+      await until(() => states(wide).includes('enqueued') && states(narrow).includes('enqueued'), 'queued', 20_000);
+      write({ t: 'started', id: wide });
+      await until(() => states(wide).includes('started'), 'running', 20_000);
+      write({ t: 'result', id: wide, r: { state: 'failed', message: 'boom', expected: 'a', actual: 'b', durationMs: 5 } }, { t: 'end', cancelled: false });
+      await until(() => states(wide).includes('failed') && states(narrow).includes('errored'), 'result and end', 20_000);
+      assert.deepEqual(states(wide), ['enqueued', 'started', 'failed']);
+      assert.deepEqual(states(narrow), ['enqueued', 'errored'], 'a test with no result in a run that was not cancelled is errored, never a silent skip');
+      assert.equal(e.lastResults().get(wide), undefined, 'the mirror does not feed VS Code run results');
+    } finally {
+      rmSync(file, { force: true });
+    }
+  },
 };

@@ -7,6 +7,8 @@ export interface ArtifactRef {
   mediaType?: string;
   /** Absolute path, verified to be inside the run's results directory. */
   path: string;
+  /** 1-based attempt that produced it, when the report links it to an attempt (VSF-037). */
+  attempt?: number;
 }
 
 export interface AttemptSummary {
@@ -65,6 +67,17 @@ export interface NormalizedResult {
   actual?: string;
   skipReason?: string;
   artifacts: ArtifactRef[];
+  /** Where the test is declared (report `source`; project-relative, 1-based). */
+  declaredAt?: SourceRef;
+  /** Where the failing step is (VSF-040): the deciding attempt's failed step with a known source. */
+  failedAt?: SourceRef;
+}
+
+/** A place in a project file as the report gives it: e2e's path (project-relative POSIX), 1-based line. */
+export interface SourceRef {
+  file: string;
+  line: number;
+  column?: number;
 }
 
 export interface RunError {

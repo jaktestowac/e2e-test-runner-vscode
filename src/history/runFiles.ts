@@ -48,6 +48,24 @@ export function readRunFiles(projectRoot: string, projectId: ProjectId): LedgerR
 }
 
 /**
+ * The newest valid run file of a project, parsing only as many files as needed: run ids start with
+ * their start time, so the folders are tried newest name first (VSF-027, resources/list).
+ */
+export function latestRunFile(projectRoot: string, projectId: ProjectId): LedgerRun | undefined {
+  const root = runsRoot(projectRoot);
+  if (!existsSync(root)) return undefined;
+  const names = readdirSync(root)
+    .filter((n) => RUN_ID.test(n))
+    .sort()
+    .reverse();
+  for (const name of names) {
+    const run = readRunFile(projectRoot, name, projectId);
+    if (run) return run;
+  }
+  return undefined;
+}
+
+/**
  * Runs the extension should add to its ledger: agent runs it does not have, newer than the
  * project's last "clear history" (so cleared history does not come back from the files).
  */

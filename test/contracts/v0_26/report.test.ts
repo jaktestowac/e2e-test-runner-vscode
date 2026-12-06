@@ -291,13 +291,66 @@ describe('defensive parsing', () => {
 
     test('missing kind becomes file; missing media type stays absent', () => {
       const { refs } = withArtifacts([{ path: 'x.bin' }]);
-      assert.deepEqual(refs, [{ kind: 'file', path: join(results, 'x.bin') }]);
+      assert.deepEqual(refs, [{ kind: 'file', path: join(results, 'x.bin'), attempt: 1 }]);
     });
 
     test('Unicode and spaces in artifact paths survive', () => {
       const { refs } = withArtifacts([{ kind: 'screenshot', path: 'ünïcode dir/zrzut ekranu.png', mediaType: 'image/png' }]);
-      assert.deepEqual(refs, [{ kind: 'screenshot', path: join(results, 'ünïcode dir', 'zrzut ekranu.png'), mediaType: 'image/png' }]);
+      assert.deepEqual(refs, [{ kind: 'screenshot', path: join(results, 'ünïcode dir', 'zrzut ekranu.png'), mediaType: 'image/png', attempt: 1 }]);
     });
+  });
+
+  test('declaration and failing-step places: Linux maps the step, Windows 0.26.1 says "unknown" (VSF-040)', () => {
+    const pick = (name: string, title: string) => {
+      const raw = fixture(name);
+      const titles = titleOf(raw);
+      return parseReport(raw, out).results.filter((r) => titles.get(r.frameworkId)?.endsWith(`:${title}`));
+    };
+    for (const r of pick('run-report-linux.json', 'fails on assertion')) {
+      assert.deepEqual([r.declaredAt?.file, r.declaredAt?.line, typeof r.declaredAt?.column], ['tests/outcomes.e2e.ts', 10, 'number']);
+      assert.deepEqual([r.failedAt?.file, r.failedAt?.line], ['tests/outcomes.e2e.ts', 12]);
+    }
+    const flaky = pick('run-report-linux.json', 'is flaky').filter((r) => r.verdict === 'flaky');
+    assert.ok(flaky.length > 0);
+    for (const r of flaky) assert.equal(r.failedAt?.line, 30, "the failing attempt's error.source");
+    const windows = pick('run-report.json', 'fails on assertion');
+    assert.ok(windows.length > 0);
+    for (const r of windows) {
+      assert.equal(r.declaredAt?.line, 10);
+      assert.equal(r.failedAt, undefined, 'unknown step sources are not a place');
+    }
+    for (const r of pick('run-report-linux.json', 'passes')) assert.equal(r.failedAt, undefined);
+  });
+
+  test('failing place: the innermost failed step with an error wins over a failed step without one; bad numbers are dropped (VSF-040)', () => {
+    const step = (line: number, status: string, extra: object = {}) => ({ status, source: { file: 'tests/a.e2e.ts', line, column: 1 }, ...extra });
+    const run = parseReport(
+      mutate((d) => {
+        const r = d.run.results.find((x: any) => x.status === 'failed');
+        r.source = { file: 'tests/a.e2e.ts', line: 2.5 };
+        r.attempts[r.attempts.length - 1].steps = [
+          step(5, 'failed'), // failed, no error (e.g. a group)
+          step(7, 'failed', { error: { message: 'outer' }, steps: [step(8, 'failed', { error: { message: 'inner' } })] }),
+          step(9, 'failed'),
+        ];
+      }),
+      out,
+    );
+    const r = run.results.find((x) => x.verdict === 'failed')!;
+    assert.equal(r.failedAt?.line, 8);
+    assert.equal(r.declaredAt, undefined, 'a fractional line is not a place');
+  });
+
+  test('artifacts carry the 1-based attempt that produced them (flaky fixture: attempt 1 failed, attempt 2 passed) (VSF-037)', () => {
+    // The captured attempt 2 has no artifacts; give it one so a constant `attempt: 1` would fail.
+    const run = parseReport(
+      mutate((d) => (d.run.results.find((r: any) => r.status === 'flaky').attempts[1].artifacts = [{ kind: 'log', path: 'outcomes-is-flaky-3d877cf0537ed0bf/attempt-2/console.log' }])),
+      out,
+    );
+    const flaky = run.results.find((r) => r.verdict === 'flaky')!;
+    assert.deepEqual(flaky.attempts.map((a) => a.status), ['failed', 'passed']);
+    assert.deepEqual([...new Set(flaky.artifacts.map((a) => a.attempt))].sort(), [1, 2]);
+    for (const a of flaky.artifacts) assert.equal(a.attempt, a.path.includes(`${sep}attempt-1${sep}`) ? 1 : 2, a.path);
   });
 
   test('artifact path traversal is rejected', () => {

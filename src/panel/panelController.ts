@@ -3,6 +3,7 @@
 import * as vscode from 'vscode';
 import { COMMANDS, settingKey } from '../identity.ts';
 import { setting } from '../settings.ts';
+import { setupConsumers } from '../model/setups.ts';
 import type { ProjectId, TestVariant } from '../model/types.ts';
 import type { ResolvedNode } from '../projects/nodeResolvers.ts';
 import type { ProjectRegistry, RegisteredProject } from '../projects/projectRegistry.ts';
@@ -24,11 +25,6 @@ export interface PanelControllerDeps {
   pinConfigs(): Promise<void>;
   /** A panel-visible value changed outside the stores (usage reset). */
   changed(): void;
-}
-
-/** Setup consumers: tests on the setup's target that use one of its sessions. */
-export function setupConsumers(setup: TestVariant, variants: readonly TestVariant[]): TestVariant[] {
-  return variants.filter((t) => t.kind === 'test' && t.target === setup.target && t.session !== undefined && setup.sessions.includes(t.session));
 }
 
 export function createPanelController(deps: PanelControllerDeps) {

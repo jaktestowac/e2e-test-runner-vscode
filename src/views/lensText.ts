@@ -1,19 +1,7 @@
 // CodeLens "last result" text (FR-20). Pure; fed from the run ledger.
-import { FAILING, type LedgerResult, type LedgerRun } from '../history/ledger.ts';
+import { FAILING, type LatestResult } from '../history/ledger.ts';
 import { formatUsd } from '../stats/usageFormat.ts';
 import { formatMs, verdictGlyph } from './doc.ts';
-
-export interface LatestResult {
-  run: LedgerRun;
-  result: LedgerResult;
-}
-
-/** Latest stored result per variant (cancelled runs' interrupted results do not replace a real one). */
-export function latestResults(runs: readonly LedgerRun[]): Map<string, LatestResult> {
-  const out = new Map<string, LatestResult>();
-  for (const run of runs) for (const [id, result] of Object.entries(run.results)) if (result.verdict !== 'interrupted' || !out.has(id)) out.set(id, { run, result });
-  return out;
-}
 
 const RANK: Record<string, number> = { failed: 6, 'timed-out': 6, errored: 5, unknown: 4, flaky: 3, interrupted: 2, passed: 1, skipped: 0 };
 

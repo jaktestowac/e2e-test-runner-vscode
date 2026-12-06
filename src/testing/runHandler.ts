@@ -62,6 +62,12 @@ export interface RunHandlerDeps {
 
 const crlf = (s: string): string => s.replace(/\r?\n/g, '\r\n');
 
+/** The Test Explorer message of a failed or errored result (a diff when expected and actual are known). One rule for VS Code runs and mirrored agent runs (VSF-050). */
+export function resultMessage(r: Pick<MappedResult, 'state' | 'message' | 'expected' | 'actual'>): vscode.TestMessage {
+  if (r.state !== 'failed') return new vscode.TestMessage(r.message ?? 'The test could not run');
+  return r.expected !== undefined && r.actual !== undefined ? vscode.TestMessage.diff(r.message ?? 'Test failed', r.expected, r.actual) : new vscode.TestMessage(r.message ?? 'Test failed');
+}
+
 export function createRunHandler(deps: RunHandlerDeps, profile: RunProfileProvider) {
   return async (request: vscode.TestRunRequest, token: vscode.CancellationToken): Promise<void> => {
     const allVariants = new Map<VariantId, TestVariant>();
@@ -177,12 +183,10 @@ class HandlerRun {
         return this.passed(item, r.durationMs);
       case 'skipped':
         return this.skipped(item);
-      case 'failed': {
-        const message = r.expected !== undefined && r.actual !== undefined ? vscode.TestMessage.diff(r.message ?? 'Test failed', r.expected, r.actual) : new vscode.TestMessage(r.message ?? 'Test failed');
-        return this.failed(item, message, r.durationMs);
-      }
+      case 'failed':
+        return this.failed(item, resultMessage(r), r.durationMs);
       default:
-        return this.errored(item, new vscode.TestMessage(r.message ?? 'The test could not run'), r.durationMs);
+        return this.errored(item, resultMessage(r), r.durationMs);
     }
   }
 

@@ -147,6 +147,43 @@ describe('agent service (read-only tools)', () => {
     assert.ok(['screenshots', 'logs', 'other'].every((k) => keys.includes(k)), keys.join());
   });
 
+  test('get_failure on a flaky result: every attempt with its error and evidence, the passing (last) one decides (VSF-037)', async (t) => {
+    const v = find('is flaky');
+    const run = '20261204T120000-cccccc';
+    storeRun(run, '2026-12-04T12:00:00.000Z');
+    t.after(() => rmSync(runDir(root, run), { recursive: true, force: true })); // later tests count the stored runs
+    // The report links these files to attempt 1; evidence lists only files that exist in the run folder.
+    const attemptDir = join(runDir(root, run), 'results', 'outcomes-is-flaky-3d877cf0537ed0bf', 'attempt-1');
+    mkdirSync(join(attemptDir, 'screenshots'), { recursive: true });
+    writeFileSync(join(attemptDir, 'screenshots', '001-failure.png'), 'png');
+    writeFileSync(join(attemptDir, 'screen-at-failure.txt'), 'screen');
+    const d = await service.getFailure({ runId: run, variantId: v.id });
+    assert.equal(d.verdict, 'flaky');
+    assert.equal(d.attempts, 2);
+    const [first, second] = d.attemptList!;
+    assert.deepEqual([first!.attempt, first!.status, first!.message], [1, 'failed', 'fixture: first attempt fails']);
+    assert.deepEqual([second!.attempt, second!.status, second!.message, second!.evidence], [2, 'passed', undefined, []]);
+    assert.ok(first!.evidence.some((p) => p.endsWith('001-failure.png')), first!.evidence.join());
+    assert.ok(first!.evidence.every((p) => d.evidence.screenshots.includes(p) || d.evidence.logs.includes(p) || d.evidence.other.includes(p)), 'attempt evidence is a subset of the checked evidence');
+    assert.equal(d.decidingAttempt, 2);
+  });
+
+  test('get_failure on a one-attempt failure: a one-item list, the last attempt decides, other fields unchanged (VSF-037)', async () => {
+    const v = find('fails on assertion');
+    const d = await service.getFailure({ runId: RUN1, variantId: v.id });
+    assert.equal(d.attempts, 1);
+    assert.equal(d.attemptList!.length, 1);
+    assert.deepEqual([d.attemptList![0]!.status, d.decidingAttempt], ['failed', 1]);
+    assert.equal(d.attemptList![0]!.message, d.error?.message);
+    // AC3: only new optional fields are added (VSF-037 attempts, VSF-040 location); the rest keeps its names and types.
+    const before = ['attempts', 'error', 'evidence', 'file', 'history', 'label', 'line', 'rerun', 'runId', 'traceTail', 'usage', 'variantId', 'verdict'];
+    const extra = Object.keys(d).filter((k) => !before.includes(k));
+    assert.deepEqual(extra.sort(), ['attemptList', 'decidingAttempt', 'declaration', 'location', 'notes']);
+    // Windows capture: no step source, so the location is the declaration and a note says why (VSF-040).
+    assert.deepEqual([d.location?.from, d.location?.line, d.declaration?.line], ['declaration', 10, 10]);
+    assert.equal(typeof d.attempts, 'number');
+  });
+
   test('list_tests shows the last verdict and that no model was used', async () => {
     const t = (await service.listTests({ grep: 'fails on assertion', target: 'wide' })).items[0]!;
     assert.equal(t.lastVerdict, 'passed');

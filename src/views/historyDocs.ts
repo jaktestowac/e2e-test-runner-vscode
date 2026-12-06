@@ -26,6 +26,8 @@ export interface ReportInput {
   traces: ReadonlyMap<VariantId, { path: string; resultsDir: string; projectRoot: string }>;
   /** Run folders that still exist (absolute). */
   runDirs: readonly string[];
+  /** e2e's output.log files of those folders that exist (absolute; VSF-024). */
+  outputLogs?: readonly string[];
   /** Variants that still exist in the test tree (reveal / go to source). */
   exists(variantId: VariantId): boolean;
 }
@@ -54,6 +56,11 @@ export function buildReportDoc(input: ReportInput): BuiltDoc {
   const actions: Span[] = [];
   if (input.previous) actions.push(b.link('Compare with previous run', { kind: 'compare', baseId: input.previous.id, headId: run.id }));
   for (const dir of input.runDirs) actions.push(b.link(`Reveal ${dir.split(/[\\/]/).pop()}`, { kind: 'revealFolder', path: dir }));
+  const logs = input.outputLogs ?? [];
+  for (const log of logs) {
+    const folder = log.split(/[\\/]/).at(-2);
+    actions.push(b.link(logs.length > 1 ? `Open output.log (${folder})` : 'Open output.log', { kind: 'openFile', path: log }, 'e2e output of this run'));
+  }
   if (actions.length) b.add({ type: 'actions', spans: actions });
 
   const entries = Object.entries(run.results).sort(([, a], [, c]) => a.label.localeCompare(c.label));

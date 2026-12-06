@@ -2,7 +2,7 @@
 // config text for agents. The extension never edits .mcp.json; it copies text the user pastes or runs.
 import { copyFileSync, mkdirSync, readFileSync, renameSync } from 'node:fs';
 import { join } from 'node:path';
-import { commandLine } from './cliText.ts';
+import { commandLine } from '../runner/cliText.ts';
 
 export const MCP_SERVER_KEY = 'e2e-runner';
 export const SERVER_FILES = ['mcp.mjs', 'interrupt-bridge.mjs'] as const;

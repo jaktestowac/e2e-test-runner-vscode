@@ -1,6 +1,15 @@
 import assert from 'node:assert/strict';
+import { readdirSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { array, int, object, str, validate, type JsonSchema } from '../../../src/mcp/jsonSchema.ts';
+
+test('src/mcp stays dependency-free: only relative and node: imports (ADR 0002 transport, VSF-026 AC4)', () => {
+  const dir = new URL('../../../src/mcp/', import.meta.url);
+  for (const name of readdirSync(dir).filter((f) => f.endsWith('.ts'))) {
+    const text = readFileSync(new URL(name, dir), 'utf8');
+    for (const m of text.matchAll(/^import[^'"]*['"]([^'"]+)['"]/gm)) assert.ok(m[1]!.startsWith('.') || m[1]!.startsWith('node:'), `${name} imports ${m[1]}`);
+  }
+});
 
 const schema = object({ name: str(), count: int(1, 10), tags: array(str(), 1), mode: { type: 'string', enum: ['a', 'b'] } }, ['name']);
 

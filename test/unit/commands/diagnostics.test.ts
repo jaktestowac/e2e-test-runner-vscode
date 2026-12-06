@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, test } from 'node:test';
-import { commandLine, equivalentCommand, quoteArg } from '../../../src/commands/cliText.ts';
+import { commandLine, equivalentCommand, quoteArg } from '../../../src/runner/cliText.ts';
 import { buildDiagnostics, redactPath } from '../../../src/commands/diagnosticsReport.ts';
 import { parseDoctor } from '../../../src/runner/adapters/v0_26/doctorContract.ts';
 import { ContractError } from '../../../src/runner/adapters/v0_26/listContract.ts';

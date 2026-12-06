@@ -48,15 +48,47 @@ export function parseSettingsText(text: string): Record<string, unknown> {
     if (!isRecord(v)) return {};
     return isRecord(v['settings']) && v['folders'] !== undefined ? v['settings'] : v;
   } catch {
+    // Broken JSON: no settings, like VS Code (which also ignores an unparsable settings file).
     return {};
   }
 }
 
-export function readAgentSettings(root: string, overrides: SettingOverrides = {}): AgentSettings {
-  let raw: Record<string, unknown> = {};
+export type SettingSource = 'flag' | 'settings' | 'default';
+
+/** `<root>/.vscode/settings.json` parsed (JSONC), or undefined when it cannot be read; one reader for values and sources. */
+function readSettingsFile(root: string): { file: string; raw: Record<string, unknown> | undefined } {
+  const file = join(root, '.vscode', 'settings.json');
   try {
-    raw = parseSettingsText(readFileSync(join(root, '.vscode', 'settings.json'), 'utf8'));
-  } catch {}
+    return { file, raw: parseSettingsText(readFileSync(file, 'utf8')) };
+  } catch {
+    // No settings file (or unreadable): every value is its default.
+    return { file, raw: undefined };
+  }
+}
+
+/** Where each agent setting came from (VSF-028): a command-line flag, `<root>/.vscode/settings.json`, or the default. */
+export function settingSources(root: string, overrides: SettingOverrides = {}): { file?: string; sources: Record<AgentSettingName, SettingSource> } {
+  const { file, raw } = readSettingsFile(root);
+  const flags: Partial<Record<AgentSettingName, unknown>> = overrides;
+  // A value the sanitizer rejects falls back to the default, so it counts as the default.
+  const kept = (name: AgentSettingName, v: unknown): boolean => v !== undefined && JSON.stringify(sanitizeSetting(name, v)) === JSON.stringify(v);
+  const source = (name: AgentSettingName): SettingSource => {
+    // readAgentSettings uses a flag instead of the file even when the sanitizer rejects it.
+    if (flags[name] !== undefined) return kept(name, flags[name]) ? 'flag' : 'default';
+    return kept(name, raw?.[settingKey(name)]) ? 'settings' : 'default';
+  };
+  const sources: Record<AgentSettingName, SettingSource> = {
+    configPaths: source('configPaths'),
+    nodePath: source('nodePath'),
+    discoveryTimeoutMs: source('discoveryTimeoutMs'),
+    liveConfirmThreshold: source('liveConfirmThreshold'),
+    costBudgetPerRun: source('costBudgetPerRun'),
+  };
+  return { ...(raw ? { file } : {}), sources };
+}
+
+export function readAgentSettings(root: string, overrides: SettingOverrides = {}): AgentSettings {
+  const raw = readSettingsFile(root).raw ?? {};
   const get = <N extends AgentSettingName>(name: N): SettingValue<N> => sanitizeSetting(name, raw[settingKey(name)]);
   return {
     configPaths: get('configPaths'),

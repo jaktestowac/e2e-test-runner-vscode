@@ -108,10 +108,13 @@ export function slowestTests(runs: readonly LedgerRun[], limit = 10, window = FL
     .slice(0, limit);
 }
 
-/** Latest duration at least `ratio` × the median of at least 3 earlier results, and at least `minDeltaMs` slower. */
+/**
+ * Latest duration at least `ratio` × the median of at least 3 earlier results, and at least `minDeltaMs`
+ * slower. A median of 0 ms (instant errors) gives no ratio, so such tests are not regressions.
+ */
 export function durationRegressions(runs: readonly LedgerRun[], ratio = 1.5, minDeltaMs = 1000, window = FLAKY_WINDOW): DurationStat[] {
   return durationStats(runs, window, 3)
-    .filter((s) => s.medianMs !== undefined && s.latestMs >= s.medianMs * ratio && s.latestMs - s.medianMs >= minDeltaMs)
+    .filter((s) => s.medianMs !== undefined && s.medianMs > 0 && s.latestMs >= s.medianMs * ratio && s.latestMs - s.medianMs >= minDeltaMs)
     .sort((a, b) => b.latestMs - b.medianMs! - (a.latestMs - a.medianMs!));
 }
 
