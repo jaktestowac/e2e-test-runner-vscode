@@ -3,6 +3,7 @@
 // - Starting a newer listing aborts the older one; an older result never replaces a newer one.
 // - A failed listing keeps the last good variants, marked stale, with the error attached.
 // - While the workspace is untrusted nothing is executed.
+// - At most `maxParallel` listings run at once; the others wait, so many projects do not time each other out.
 import { errorMessage } from '../model/errorMessage.ts';
 import type { ProjectId, TestVariant } from '../model/types.ts';
 
@@ -28,6 +29,10 @@ export interface CoordinatorDeps {
   isTrusted(): boolean;
   debounceMs(): number;
   onChange(projectId: ProjectId, state: ProjectState): void;
+  /** Called when a listing of the project is requested (it may wait for a free slot first). */
+  onListing?(projectId: ProjectId): void;
+  /** How many listings may run at once; the rest wait their turn. Default: no limit. */
+  maxParallel?(): number;
   log?(message: string): void;
   timers?: Timers;
 }
@@ -40,6 +45,9 @@ export class DiscoveryCoordinator {
   private readonly states = new Map<ProjectId, ProjectState>();
   private readonly inFlight = new Map<ProjectId, AbortController>();
   private readonly pending = new Set<ProjectId>();
+  /** Listings that hold a slot, and the ones waiting for one (first come, first served). */
+  private active = 0;
+  private readonly waiters: (() => void)[] = [];
   private timer: unknown;
   private disposed = false;
 
@@ -50,6 +58,16 @@ export class DiscoveryCoordinator {
 
   state(projectId: ProjectId): ProjectState | undefined {
     return this.states.get(projectId);
+  }
+
+  /**
+   * Start a project from a stored listing (shown until the first listing of this session ends).
+   * Ignored once the project has a state; a failed listing afterwards marks these variants stale.
+   */
+  seed(projectId: ProjectId, variants: readonly TestVariant[]): boolean {
+    if (this.disposed || this.states.has(projectId)) return false;
+    this.states.set(projectId, { variants, stale: false, generation: 0, listed: true });
+    return true;
   }
 
   /** Schedule a debounced refresh of the given projects. */
@@ -78,10 +96,19 @@ export class DiscoveryCoordinator {
     const previous = this.states.get(projectId);
     const generation = (previous?.generation ?? 0) + 1;
     this.states.set(projectId, { ...(previous ?? { variants: [], stale: false, listed: false }), generation });
+    this.notify(projectId, () => this.deps.onListing?.(projectId));
 
     let next: ProjectState;
     try {
-      const variants = await this.deps.discover(projectId, controller.signal);
+      // The timeout of a listing starts in discover(), so a queued listing does not use it up.
+      // With a free slot discover() starts in the same tick, as it did before there was a queue.
+      if (!this.tryAcquire() && !(await this.waitForSlot(controller.signal))) return; // superseded while queued
+      let variants: readonly TestVariant[];
+      try {
+        variants = await this.deps.discover(projectId, controller.signal);
+      } finally {
+        this.release();
+      }
       next = { variants, stale: false, generation, listed: true };
     } catch (e) {
       if (controller.signal.aborted) return; // superseded or disposed; the newer listing reports
@@ -93,12 +120,50 @@ export class DiscoveryCoordinator {
     // Never let an older listing overwrite a newer one.
     if (this.disposed || this.states.get(projectId)?.generation !== generation) return;
     this.states.set(projectId, next);
+    this.notify(projectId, () => this.deps.onChange(projectId, next));
+  }
+
+  /** True while a listing of the project is queued or running. */
+  isListing(projectId: ProjectId): boolean {
+    return this.inFlight.has(projectId);
+  }
+
+  /** A rendering failure must not become an unhandled rejection of a debounced refresh. */
+  private notify(projectId: ProjectId, fn: () => void): void {
     try {
-      this.deps.onChange(projectId, next);
+      fn();
     } catch (e) {
-      // A rendering failure must not become an unhandled rejection of a debounced refresh.
       this.deps.log?.(`updating the view for ${projectId} failed: ${errorMessage(e)}`);
     }
+  }
+
+  private tryAcquire(): boolean {
+    if (this.active >= Math.max(1, this.deps.maxParallel?.() ?? Infinity)) return false;
+    this.active++;
+    return true;
+  }
+
+  /** Waits for a listing slot; false when the request was aborted while it waited. */
+  private waitForSlot(signal: AbortSignal): Promise<boolean> {
+    return new Promise((resolve) => {
+      const grant = (): void => {
+        signal.removeEventListener('abort', onAbort);
+        resolve(true); // the slot of the finished listing passes to this one
+      };
+      const onAbort = (): void => {
+        const i = this.waiters.indexOf(grant);
+        if (i >= 0) this.waiters.splice(i, 1);
+        resolve(false);
+      };
+      this.waiters.push(grant);
+      signal.addEventListener('abort', onAbort, { once: true });
+    });
+  }
+
+  private release(): void {
+    const next = this.waiters.shift();
+    if (next) next();
+    else this.active--;
   }
 
   /** Forget a project that disappeared (config deleted). */

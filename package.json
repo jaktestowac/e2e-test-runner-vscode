@@ -2,7 +2,7 @@
   "name": "e2e-test-runner",
   "displayName": "e2e Test Runner for VS Code",
   "description": "Run and debug e2e tests from the VS Code Testing view.",
-  "version": "0.5.3",
+  "version": "0.5.4",
   "publisher": "jaktestowac-pl",
   "license": "Apache-2.0",
   "author": "Freudenberger",
@@ -54,6 +54,12 @@
         "command": "e2eRunner.refreshTests",
         "title": "Refresh Tests",
         "category": "e2e"
+      },
+      {
+        "command": "e2eRunner.refreshItem",
+        "title": "Refresh Tests in This Project",
+        "category": "e2e",
+        "icon": "$(refresh)"
       },
       {
         "command": "e2eRunner.openOutput",
@@ -294,6 +300,10 @@
       ],
       "commandPalette": [
         {
+          "command": "e2eRunner.refreshItem",
+          "when": "false"
+        },
+        {
           "command": "e2eRunner.compareWithPrevious",
           "when": "false"
         },
@@ -320,6 +330,16 @@
           "command": "e2eRunner.copyCommand",
           "when": "controllerId == e2eRunner",
           "group": "e2e@2"
+        },
+        {
+          "command": "e2eRunner.refreshItem",
+          "when": "controllerId == e2eRunner",
+          "group": "e2e@3"
+        },
+        {
+          "command": "e2eRunner.refreshItem",
+          "when": "controllerId == e2eRunner && testId =~ /^p:[^\\x7C]+$/",
+          "group": "inline"
         }
       ]
     },

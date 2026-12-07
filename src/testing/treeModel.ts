@@ -120,8 +120,9 @@ export function tagVariants(spec: NodeSpec, ids: ReadonlySet<string>, tag: strin
   return any;
 }
 
-export function errorProjectNode(project: ProjectInfo, message: string): NodeSpec {
-  return { id: project.id, label: project.label, kind: 'project', path: project.configPath, tags: [], variantIds: [], error: message, children: [] };
+/** `description` is shown on the collapsed row; the message itself only shows when the row is expanded. */
+export function errorProjectNode(project: ProjectInfo, message: string, description?: string): NodeSpec {
+  return { id: project.id, label: project.label, kind: 'project', path: project.configPath, ...(description ? { description } : {}), tags: [], variantIds: [], error: message, children: [] };
 }
 
 /** Placeholder while the first listing of a project is running. */

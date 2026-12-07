@@ -3,6 +3,10 @@ import type { ProjectId, VariantId } from './types.ts';
 
 const enc = (s: string): string => encodeURIComponent(s);
 
+/**
+ * The inline refresh icon in package.json (`testing/item/context`, `testId =~ …`) tells project rows from
+ * the rest by this shape: `p:` and no `|` (x7C). Change both together; test/unit/identity.test.ts checks it.
+ */
 export function projectId(rootPath: string, configPath: string): ProjectId {
   return `p:${enc(rootPath)}:${enc(configPath)}`;
 }

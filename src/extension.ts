@@ -34,6 +34,7 @@ import { ContinuousRuns } from './testing/continuousRun.ts';
 import { DiscoveryCoordinator } from './testing/discoveryCoordinator.ts';
 import { HistoryStore } from './testing/historyStore.ts';
 import { buildIndex, type IndexEntry } from './testing/intent.ts';
+import { ListingCache } from './testing/listingCache.ts';
 import { PROFILES } from './testing/profiles.ts';
 import { createAgentRunMirror } from './testing/agentRunMirror.ts';
 import { createRunHandler, type RunHandlerDeps } from './testing/runHandler.ts';
@@ -49,6 +50,8 @@ import { HISTORY_VIEW_ID, HistoryTreeProvider } from './views/historyTree.ts';
 
 /** Native test tag on flaky tests; filter the Testing view with @e2eRunner:flaky. */
 const FLAKY_TAG = 'flaky';
+/** `e2e list` processes that run at once. Each loads the project's config and test files, so more of them only slow each other down. */
+const LISTING_PARALLEL = 2;
 import { WorkspaceStore } from './testing/workspaceStore.ts';
 
 export type { ExtensionApiForTests } from './testApi.ts';
@@ -85,21 +88,40 @@ export function activate(context: vscode.ExtensionContext): ExtensionApiForTests
       if (!resolution) throw new Error('project no longer exists');
       if (!resolution.ok) throw new Error(describeDiagnostic(resolution.diagnostics[0]!));
       for (const d of resolution.project.diagnostics) output.warn(`${resolution.project.context.configPath}: ${d.message}`);
+      const { adapter, context: projectContext } = resolution.project;
       try {
-        const result = await resolution.project.adapter.discover(resolution.project.context, signal, setting('discoveryTimeoutMs'));
+        // A first listing after a cold start can pass the limit and the next one be fast: retry a timeout once.
+        const result = await adapter.discover(projectContext, signal, setting('discoveryTimeoutMs')).catch((e: unknown) => {
+          if (!(e instanceof E2eCliError && e.code === 'TIMEOUT') || signal.aborted) throw e;
+          output.warn(`listing timed out for ${projectContext.configPath}; trying once more`);
+          return adapter.discover(projectContext, signal, setting('discoveryTimeoutMs'));
+        });
         log(`listed ${result.variants.length} tests in ${result.durationMs} ms for ${resolution.project.context.configPath}`);
         return result.variants;
       } catch (e) {
-        const message = e instanceof E2eCliError ? `${e.code}: ${e.message}` : errorMessage(e);
+        const hint = e instanceof E2eCliError && e.code === 'TIMEOUT' ? `. Right-click the project and choose "Refresh Tests in This Project", or raise ${settingKey('discoveryTimeoutMs')}` : '';
+        const message = (e instanceof E2eCliError ? `${e.code}: ${e.message}` : errorMessage(e)) + hint;
         output.error(`listing failed for ${resolution.project.context.configPath}: ${message}`);
         throw new Error(message);
       }
     },
+    // Seven projects listed at once pushed some past the listing timeout; the rest wait and keep "listing…".
+    maxParallel: () => LISTING_PARALLEL,
+    onListing: () => render(),
     onChange: (id, state) => {
       render();
-      if (state.listed && !state.stale && !state.error) relisted.fire(id);
+      if (state.listed && !state.stale && !state.error) {
+        background(listingCache.set(id, state.variants), 'storing the listing');
+        relisted.fire(id);
+      }
     },
   });
+  /** Last successful listing per project: shown at once after a reload, while the fresh listing runs. */
+  const listingCache = new ListingCache(context.workspaceState, String(context.extension.packageJSON.version ?? 'unknown'));
+  const forgetProject = (id: ProjectId): void => {
+    coordinator.forget(id);
+    background(listingCache.delete(id), 'dropping a stored listing');
+  };
   const variantsOf = (id: ProjectId): readonly TestVariant[] => coordinator.state(id)?.variants ?? [];
 
   // FR-09 / FR-15: disabled configs, enabled targets and the one-shot option live in one store.
@@ -112,9 +134,13 @@ export function activate(context: vscode.ExtensionContext): ExtensionApiForTests
     if (!project) return undefined;
     if (!vscode.workspace.isTrusted) return errorProjectNode(project.info, UNTRUSTED_MESSAGE);
     const state = coordinator.state(id);
-    if (!state?.listed) return state?.error ? errorProjectNode(project.info, state.error) : pendingProjectNode(project.info);
+    const listing = coordinator.isListing(id);
+    // A failed first listing says so on the row itself; its message is only visible when the row is expanded.
+    if (!state?.listed) return state?.error && !listing ? errorProjectNode(project.info, state.error, 'listing failed') : pendingProjectNode(project.info);
     const spec = buildProjectTree(project.info, state.variants);
-    if (state.stale && state.error) {
+    if (listing) {
+      spec.description = 'refreshing…'; // the tests shown are from the last listing (maybe a stored one)
+    } else if (state.stale && state.error) {
       spec.error = `Showing the last successful listing. The latest one failed: ${state.error}`;
       spec.description = 'stale';
     }
@@ -147,8 +173,13 @@ export function activate(context: vscode.ExtensionContext): ExtensionApiForTests
 
   async function rescanAndRefresh(): Promise<void> {
     const { removed } = await registry.scan();
-    for (const id of removed) coordinator.forget(id);
+    for (const id of removed) forgetProject(id);
     for (const { configDir, diagnostic } of registry.scanDiagnostics) output.warn(`${configDir}: ${diagnostic.message}`);
+    // Restricted Mode shows nothing from the project, stored or not (projectSpec), and lists nothing.
+    for (const p of enabledProjects()) {
+      const stored = coordinator.state(p.info.id) ? undefined : listingCache.get(p.info.id);
+      if (stored && coordinator.seed(p.info.id, stored)) log(`showing the stored listing (${stored.length} tests) for ${p.info.configPath} while it is listed again`);
+    }
     render();
     scheduleImport();
     await Promise.all(enabledProjects().map((p) => coordinator.refreshNow(p.info.id)));
@@ -343,7 +374,7 @@ export function activate(context: vscode.ExtensionContext): ExtensionApiForTests
     if ((CONFIG_NAMES as readonly string[]).includes(basename(uri.fsPath))) {
       background(
         registry.scan().then(({ added, removed }) => {
-          for (const id of removed) coordinator.forget(id);
+          for (const id of removed) forgetProject(id);
           render();
           const owner = registry.owning(uri.fsPath);
           coordinator.schedule([...added, ...(owner ? [owner.info.id] : [])]);
@@ -425,6 +456,13 @@ export function activate(context: vscode.ExtensionContext): ExtensionApiForTests
       } finally {
         cts.dispose();
       }
+    }),
+    // Listing runs per config, so "refresh this item" re-lists the project that owns it.
+    vscode.commands.registerCommand(COMMANDS.refreshItem, async (item?: vscode.TestItem) => {
+      await ready;
+      const projectId = item ? index.get(item.id)?.projectId : undefined;
+      if (!projectId) return controller.refreshHandler?.(new vscode.CancellationTokenSource().token);
+      await coordinator.refreshNow(projectId);
     }),
     // ADR 0002: the agent MCP server (stable copy, VS Code agents, config for other agents).
     ...registerAgentServer({ context, output, registry }),

@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <img alt="version 0.5.3" src="https://img.shields.io/badge/version-0.5.3-818cf8?style=for-the-badge">
+  <img alt="version 0.5.4" src="https://img.shields.io/badge/version-0.5.4-818cf8?style=for-the-badge">
   <img alt="VS Code 1.134+" src="https://img.shields.io/badge/VS%20Code-1.134%2B-007ACC?style=for-the-badge">
   <img alt="e2e 0.26.x" src="https://img.shields.io/badge/e2e-0.26.x-c084fc?style=for-the-badge">
   <img alt="Node 22.22.3+ or 24.8+" src="https://img.shields.io/badge/Node-22.22.3%2B%20%7C%2024.8%2B-3c873a?style=for-the-badge&logo=nodedotjs&logoColor=white">
@@ -26,7 +26,7 @@
 
 > [!NOTE]
 > Independent project, not affiliated with e2e-inc. Working name; it can change.
-> **Status:** 0.5.3, on the Visual Studio Marketplace. Verified on Windows with VS Code 1.134; macOS untested. Details: [compatibility](https://github.com/jaktestowac/e2e-test-runner-vscode/blob/main/docs/release/compatibility.md).
+> **Status:** 0.5.4, on the Visual Studio Marketplace. Verified on Windows with VS Code 1.134; macOS untested. Details: [compatibility](https://github.com/jaktestowac/e2e-test-runner-vscode/blob/main/docs/release/compatibility.md).
 
 ## ◆ What is e2e?
 
@@ -249,7 +249,7 @@ All commands are in the Command Palette under **e2e:**.
 | Initialize e2e Project                          | Runs e2e's setup wizard (`e2e init`, pinned to the supported e2e line) in a terminal in a folder you pick, with that folder's package manager                                                                                       |
 | Initialize e2e Project (Quick, Default Answers) | Shows what `e2e init --yes` will write, asks, runs it, then offers to install dependencies                                                                                                                                          |
 | Open e2e Repository / Open e2e Documentation    | Opens github.com/e2e-inc/e2e or e2e.com/docs in the browser                                                                                                                                                                         |
-| Refresh Tests / Show Runner Output              | Re-list tests / open the e2e output channel                                                                                                                                                                                         |
+| Refresh Tests / Show Runner Output              | Re-list tests (the refresh icon on a project row, or right-click → _Refresh Tests in This Project_, re-lists only that project) / open the e2e output channel                                                                                                                                                                                         |
 
 ### Settings
 

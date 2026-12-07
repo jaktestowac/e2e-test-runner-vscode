@@ -73,6 +73,8 @@ describe('buildProjectTree', () => {
     const n = errorProjectNode(project, 'E2E_NOT_INSTALLED');
     assert.equal(n.error, 'E2E_NOT_INSTALLED');
     assert.deepEqual(n.children, []);
+    assert.equal(n.description, undefined);
+    assert.equal(errorProjectNode(project, 'TIMEOUT', 'listing failed').description, 'listing failed');
   });
 });
 

@@ -11,6 +11,7 @@ export const settingKey = (name: string): string => `${NAMESPACE}.${name}`;
 
 export const COMMANDS = {
   refreshTests: commandId('refreshTests'),
+  refreshItem: commandId('refreshItem'),
   openOutput: commandId('openOutput'),
   selectTargets: commandId('selectTargets'),
   rerunLast: commandId('rerunLast'),

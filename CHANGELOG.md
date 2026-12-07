@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.5.4 — workspaces with many projects
+
+- **No more listing timeouts on open:** workspaces with many e2e projects no longer hit "TIMEOUT: test listing took longer than …". Projects are listed two at a time while the rest wait with "listing…", and a listing that times out is tried once more.
+- **Tests appear at once after a reload:** the Test Explorer shows each project's last listing straight away, marked "refreshing…" until the fresh listing replaces it.
+- **Failed listings are visible:** a project whose listing failed says "listing failed" on its row; expand it to see the reason.
+- **Refresh one project:** a refresh icon on each project row, and **Refresh Tests in This Project** in the right-click menu of any test, file or project, re-list only that project.
+
 ## 0.5.3 — agent runs live in VS Code, tools to triage and debug
 
 ### In VS Code
