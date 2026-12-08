@@ -53,7 +53,29 @@ export interface RunUsage {
   incomplete: boolean;
 }
 
+/** When one attempt ran (VSF-055): for the run timeline. */
+export interface AttemptTiming {
+  /** Epoch milliseconds of the attempt's `startedAt`. */
+  startMs: number;
+  durationMs: number;
+  status: string;
+}
+
+/** Time a result spent in one kind of step, over all its attempts (VSF-055). */
+export interface StepTime {
+  /** Report `kind` ("app", "locator", "assertion", "session", "agent", …). */
+  kind: string;
+  /** Report `api` ("app.open", "expect.toHaveText", …); the kind when the step names none. */
+  api: string;
+  count: number;
+  ms: number;
+}
+
 export interface NormalizedResult {
+  /** One entry per attempt that reports a start and a duration, in report order. */
+  timings?: AttemptTiming[];
+  /** Top-level steps grouped by kind and api, longest first; absent when the result has no step. */
+  stepTimes?: StepTime[];
   usage?: TestUsage;
   /** e2e result id (sha256); equals the listing id. */
   frameworkId: string;
@@ -66,6 +88,15 @@ export interface NormalizedResult {
   expected?: string;
   actual?: string;
   skipReason?: string;
+  /** Why e2e skipped it (report `skip.cause`, e.g. "explicit"). */
+  skipCause?: string;
+  /** Category and phase of the deciding error (report `error.category`, `error.phase`, e.g. "test", "body"). */
+  errorCategory?: string;
+  errorPhase?: string;
+  /** Target and agent the result ran on, and its tags, as the report names them. */
+  target?: string;
+  agent?: string;
+  tags?: string[];
   artifacts: ArtifactRef[];
   /** Where the test is declared (report `source`; project-relative, 1-based). */
   declaredAt?: SourceRef;
@@ -85,7 +116,27 @@ export interface RunError {
   message: string;
 }
 
+/** Where and on what a run happened, as the report says (VSF-054). Every field is optional: shown, never relied on. */
+export interface RunInfo {
+  runnerVersion?: string;
+  startedAt?: string;
+  /** Wall time of the invocation. */
+  durationMs?: number;
+  os?: string;
+  arch?: string;
+  runtime?: string;
+  ci?: boolean;
+  commit?: string;
+  branch?: string;
+  /** Uncommitted changes when the run started. */
+  dirty?: boolean;
+  targets: { id: string; platform?: string; engine?: string }[];
+  /** Distinct browsers the attempts ran in ("chromium 159.0.8154.6"). */
+  browsers: string[];
+}
+
 export interface NormalizedRun {
+  info?: RunInfo;
   status: string;
   exitCode: number | null;
   results: NormalizedResult[];

@@ -18,6 +18,7 @@ import { versionLineOf } from './commands/initProject.ts';
 import { createSetupCommands } from './commands/projectSetup.ts';
 import { createRunCommands } from './commands/runCommands.ts';
 import { createStatsCommand } from './commands/statsCommand.ts';
+import { buildStatsDoc } from './views/statsDoc.ts';
 import { estimateCost, overBudget } from './history/insights.ts';
 import { itemsById } from './testing/testItems.ts';
 import { latestResults, runsOf, type LatestResult } from './history/ledger.ts';
@@ -446,6 +447,7 @@ export function activate(context: vscode.ExtensionContext): ExtensionApiForTests
             const s = coordinator.state(id);
             return { variants: s?.variants ?? [], stale: s?.stale ?? false, ...(s?.error ? { error: s.error } : {}) };
           },
+          showDoc: (input) => docs.show('stats', 'e2e test statistics', async () => ({ built: buildStatsDoc(input), imageRoots: [] })),
         })(),
       ),
     ),

@@ -64,6 +64,27 @@ export const PASSING: ReadonlySet<Verdict> = new Set(['passed', 'flaky']);
 /** Verdicts that need triage: the ones `summarize` counts as failed or errored (unknown counts as errored). */
 export const TRIAGED: ReadonlySet<Verdict> = new Set(['failed', 'timed-out', 'errored', 'unknown']);
 
+/** Verdicts that count against the pass rate: failed, timed-out and errored (unknown is not decided). */
+export const BROKEN = (v: Verdict): boolean => FAILING.has(v) || v === 'errored';
+
+/** A result that passed or failed for real: the ones a pass rate, a fail count or a "results" total counts. */
+export const DECIDED = (v: Verdict): boolean => PASSING.has(v) || BROKEN(v);
+
+/**
+ * passed + flaky over passed + flaky + failed + timed-out + errored; undefined with none of those.
+ * The one rule for "pass rate": get_test_history (per test) and the insights trend (per run) use it.
+ */
+export function passRate(verdicts: readonly Verdict[]): number | undefined {
+  let passed = 0;
+  let decided = 0;
+  for (const v of verdicts) {
+    if (!DECIDED(v)) continue;
+    decided++;
+    if (PASSING.has(v)) passed++;
+  }
+  return decided > 0 ? passed / decided : undefined;
+}
+
 export interface LatestResult {
   run: LedgerRun;
   result: LedgerResult;
@@ -79,16 +100,25 @@ export function latestResults(runs: readonly LedgerRun[]): Map<VariantId, Latest
   return out;
 }
 
+/** The five counts of a run summary (not the run session's `Outcome`). */
+export type OutcomeKey = 'passed' | 'flaky' | 'failed' | 'skipped' | 'errored';
+
+/**
+ * The count a verdict goes into: timed-out counts as failed, interrupted as skipped, unknown as errored.
+ * The one rule for outcome counts: `summarize` and every breakdown of a run use it.
+ */
+export function outcomeOf(v: Verdict): OutcomeKey {
+  if (v === 'passed' || v === 'flaky') return v;
+  if (FAILING.has(v)) return 'failed';
+  return v === 'skipped' || v === 'interrupted' ? 'skipped' : 'errored';
+}
+
 export function summarize(run: LedgerRun): RunSummary {
   const s: RunSummary = { total: 0, passed: 0, failed: 0, flaky: 0, skipped: 0, errored: 0, durationMs: 0 };
   for (const r of Object.values(run.results)) {
     s.total++;
     s.durationMs += r.durationMs ?? 0;
-    if (r.verdict === 'passed') s.passed++;
-    else if (r.verdict === 'flaky') s.flaky++;
-    else if (FAILING.has(r.verdict)) s.failed++;
-    else if (r.verdict === 'skipped' || r.verdict === 'interrupted') s.skipped++;
-    else s.errored++;
+    s[outcomeOf(r.verdict)]++;
   }
   return s;
 }

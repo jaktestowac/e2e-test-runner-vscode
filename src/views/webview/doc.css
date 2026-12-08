@@ -37,6 +37,8 @@ th, td { text-align: left; padding: 4px 8px; border-bottom: 1px solid var(--line
 th { font-weight: 600; color: var(--muted); white-space: nowrap; }
 td { overflow-wrap: anywhere; }
 th.num, td.num { text-align: right; white-space: nowrap; }
+/* Glyph strips and sparklines read as one line. */
+.nowrap { white-space: nowrap; }
 tbody tr:hover { background: var(--vscode-list-hoverBackground); }
 
 ol, ul { margin: 6px 0; padding-left: 24px; }
@@ -46,5 +48,65 @@ li ul { margin: 2px 0; color: var(--muted); }
 figure { margin: 8px 0; }
 img { max-width: 100%; border: 1px solid var(--line); }
 figcaption { font-size: 0.9em; }
+
+/* Charts (VSF-051). Series colours are theme variables; a series is also named in the legend, the hover
+   text and the Data table, so colour is never the only carrier. */
+.s-pass { --series: var(--vscode-testing-iconPassed, #388a34); }
+.s-fail { --series: var(--vscode-testing-iconFailed, #d13438); }
+.s-warn { --series: var(--vscode-editorWarning-foreground, #bf8803); }
+.s-muted { --series: var(--vscode-testing-iconSkipped, #848484); }
+.s-accent { --series: var(--vscode-charts-blue, #3794ff); }
+/* Categories (step kinds), not states. In this order neighbours stay apart for colour-blind readers
+   (checked on the fallback values; themes may differ, so each is also named in the legend and hover). */
+.s-cat1 { --series: var(--vscode-charts-blue, #3794ff); }
+.s-cat2 { --series: var(--vscode-charts-orange, #d18616); }
+.s-cat3 { --series: var(--vscode-charts-purple, #b180d7); }
+.s-cat4 { --series: var(--vscode-charts-yellow, #cca700); }
+.s-cat5 { --series: var(--vscode-terminal-ansiMagenta, #bc3fbc); }
+.s-cat6 { --series: var(--vscode-terminal-ansiCyan, #11a8cd); }
+
+figure.chart { margin: 10px 0 16px; max-width: 760px; }
+figure.chart figcaption { font-size: 1em; font-weight: 600; margin-bottom: 4px; }
+.chart-svg { display: block; width: 100%; height: auto; }
+.chart-svg.share { max-width: 720px; }
+.chart-svg .grid { stroke: var(--line); stroke-width: 1; }
+.chart-svg .axis-line { stroke: var(--muted); stroke-width: 1; }
+.chart-svg .axis { fill: var(--muted); font-size: 11px; font-family: var(--vscode-font-family); }
+.chart-svg .mark { fill: var(--series); pointer-events: none; }
+.chart-svg.share .mark, .chart-svg.timeline .mark { pointer-events: auto; }
+.chart-svg.timeline .mark:hover { stroke: var(--vscode-foreground); stroke-width: 1; }
+.chart-svg .mark.clickable { cursor: pointer; }
+.chart-svg .mark.faint { fill-opacity: 0.5; stroke: var(--series); stroke-width: 1; }
+.chart-svg .line { fill: none; stroke: var(--series); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; pointer-events: none; }
+.chart-svg .dot { fill: var(--series); stroke: var(--vscode-editor-background); stroke-width: 1.5; pointer-events: none; }
+.chart-svg .unknown { fill: var(--vscode-foreground); font-size: 12px; font-weight: 600; pointer-events: none; }
+.chart-svg .band { fill: transparent; pointer-events: all; }
+.chart-svg .band:hover { fill: var(--vscode-list-hoverBackground, rgba(128, 128, 128, 0.15)); }
+.chart-svg .band.clickable { cursor: pointer; }
+
+.hbars { display: grid; grid-template-columns: minmax(110px, 36%) minmax(60px, 1fr) max-content; gap: 4px 10px; align-items: center; }
+.hrow { display: contents; }
+.hrow > * { padding: 1px 0; }
+.hrow:hover > * { background: var(--vscode-list-hoverBackground, rgba(128, 128, 128, 0.15)); }
+.hlabel { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hlines { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.hline { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.htrack { display: flex; gap: 2px; flex: 1 1 auto; height: 10px; min-width: 0; }
+.hseg { display: block; height: 100%; min-width: 2px; border-radius: 2px; background: var(--series); }
+.hseg.faint { background: color-mix(in srgb, var(--series) 50%, transparent); outline: 1px solid var(--series); outline-offset: -1px; }
+.hsub { flex: none; width: 9em; color: var(--muted); font-size: 0.9em; white-space: nowrap; }
+.hval { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.chart-note { margin: 4px 0 0; font-size: 0.9em; }
+
+.chart-legend { display: flex; flex-wrap: wrap; gap: 2px 16px; list-style: none; margin: 6px 0 0; padding: 0; }
+.chart-legend li { display: flex; align-items: center; gap: 6px; margin: 0; }
+.swatch { width: 10px; height: 10px; border-radius: 2px; background: var(--series); flex: none; }
+.swatch.faint { background: color-mix(in srgb, var(--series) 50%, transparent); outline: 1px solid var(--series); outline-offset: -1px; }
+.chart-data { margin-top: 4px; }
+.chart-data summary { cursor: pointer; color: var(--muted); }
+.chart-data summary:focus-visible { outline: 1px solid var(--vscode-focusBorder); }
+
+.chart-tip { position: fixed; z-index: 10; max-width: 340px; padding: 4px 8px; pointer-events: none; border-radius: 3px; color: var(--vscode-editorHoverWidget-foreground, var(--vscode-foreground)); background: var(--vscode-editorHoverWidget-background, var(--vscode-editor-background)); border: 1px solid var(--vscode-editorHoverWidget-border, var(--line)); box-shadow: 0 2px 8px var(--vscode-widget-shadow, rgba(0, 0, 0, 0.3)); }
+.chart-tip[hidden] { display: none; }
 
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

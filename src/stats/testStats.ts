@@ -1,6 +1,7 @@
 // Test statistics from a listing (PRD FR-13, D14). No vscode imports.
 // A "test" is a unique file + title path; a "variant" is a test × target × agent (what e2e lists).
 // Feature breakdowns count tests (not variants): tags, top-level describe, files, folders.
+import { folderOf } from '../model/paths.ts';
 import type { TestVariant } from '../model/types.ts';
 
 export interface Breakdown {
@@ -39,7 +40,6 @@ function breakdown(variants: readonly TestVariant[], keysOf: (v: TestVariant) =>
   return sorted(out);
 }
 
-const folderOf = (file: string): string => (file.includes('/') ? file.slice(0, file.lastIndexOf('/')) : '.');
 
 export function computeStats(project: string, all: readonly TestVariant[]): ProjectStats {
   const tests = all.filter((v) => v.kind === 'test');

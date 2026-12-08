@@ -5,7 +5,7 @@
 // - Unknown statuses become 'unknown', never 'passed'.
 import { isAbsolute, resolve } from 'node:path';
 import { isStrictlyInside } from '../../../model/paths.ts';
-import type { ArtifactRef, AttemptSummary, NormalizedResult, NormalizedRun, RunError, SourceRef, Verdict } from '../../../model/results.ts';
+import type { ArtifactRef, AttemptSummary, AttemptTiming, NormalizedResult, StepTime, NormalizedRun, RunError, RunInfo, SourceRef, Verdict } from '../../../model/results.ts';
 import { ContractError } from './listContract.ts';
 import { runUsage, testUsage } from './usageContract.ts';
 
@@ -97,6 +97,83 @@ function attemptSummary(a: Json): AttemptSummary {
   return out;
 }
 
+/** Report text is project data shown in views: one line, capped. */
+const label = (v: unknown, max = 200): string | undefined => {
+  const s = str(v)?.replace(/\s+/g, ' ').trim();
+  // By code point, so a cut never leaves half of a surrogate pair.
+  return s ? [...s].slice(0, max).join('') : undefined;
+};
+
+/** A week: no attempt runs longer; a larger number is a broken report, not a duration to draw. */
+const MAX_ATTEMPT_MS = 7 * 24 * 60 * 60 * 1000;
+
+/** Start, duration and status of an attempt (or serial member attempt); undefined without a valid start and duration. */
+function attemptTiming(a: Json): AttemptTiming | undefined {
+  // A full ISO time only: Date.parse also accepts "1" or "2026", which would stretch a timeline by years.
+  const started = str(a['startedAt']) ?? '';
+  const startMs = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(started) ? Date.parse(started) : Number.NaN;
+  const durationMs = num(a['durationMs']);
+  if (!Number.isFinite(startMs) || durationMs === undefined || durationMs < 0 || durationMs > MAX_ATTEMPT_MS) return undefined;
+  return { startMs, durationMs, status: label(a['status'], 40) ?? 'unknown' };
+}
+
+const MAX_STEP_GROUPS = 40;
+
+/**
+ * Time per kind and api over the attempts' steps (VSF-055). Only top-level steps: a nested step's time is
+ * taken to be inside its parent's (the captures have no nested steps), so nothing is counted twice.
+ */
+function stepTimes(stepLists: readonly unknown[][]): StepTime[] {
+  const groups = new Map<string, StepTime>();
+  for (const steps of stepLists) {
+    for (const s of steps) {
+      if (!isObject(s)) continue;
+      const ms = num(s['durationMs']);
+      if (ms === undefined || ms < 0 || ms > MAX_ATTEMPT_MS) continue;
+      const kind = label(s['kind'], 40) ?? 'other';
+      const api = label(s['api'], 60) ?? kind;
+      const key = `${kind}\u0000${api}`;
+      const g = groups.get(key) ?? { kind, api, count: 0, ms: 0 };
+      g.count++;
+      g.ms += ms;
+      groups.set(key, g);
+    }
+  }
+  return [...groups.values()].sort((a, b) => b.ms - a.ms || a.api.localeCompare(b.api)).slice(0, MAX_STEP_GROUPS);
+}
+
+/** Where and on what the run happened (VSF-054). Tolerant: anything missing or of the wrong type is left out. */
+function runInfo(run: Json, browsers: ReadonlySet<string>): RunInfo {
+  const info: RunInfo = { targets: [], browsers: [...browsers].sort() };
+  const set = <K extends keyof RunInfo>(key: K, value: RunInfo[K] | undefined): void => {
+    if (value !== undefined) info[key] = value;
+  };
+  const env = isObject(run['environment']) ? run['environment'] : {};
+  const vcs = isObject(run['vcs']) ? run['vcs'] : {};
+  set('runnerVersion', label(isObject(run['runner']) ? run['runner']['version'] : undefined, 40));
+  set('startedAt', label(run['startedAt'], 40));
+  set('durationMs', num(run['durationMs']));
+  set('os', label(env['os']));
+  set('arch', label(env['arch'], 40));
+  set('runtime', label(env['runtime']));
+  if (typeof env['ci'] === 'boolean') info.ci = env['ci'];
+  set('commit', label(vcs['commit'], 64));
+  set('branch', label(vcs['branch']));
+  if (typeof vcs['dirty'] === 'boolean') info.dirty = vcs['dirty'];
+  for (const t of arr(run['targets']).slice(0, 50)) {
+    if (!isObject(t)) continue;
+    const id = label(t['id']);
+    if (!id) continue;
+    const target: RunInfo['targets'][number] = { id };
+    const platform = label(t['platform'], 40);
+    if (platform) target.platform = platform;
+    const engine = isObject(t['engine']) ? [label(t['engine']['name'], 40), label(t['engine']['version'], 40)].filter(Boolean).join(' ') : '';
+    if (engine) target.engine = engine;
+    info.targets.push(target);
+  }
+  return info;
+}
+
 export function parseReport(text: string, outputDir: string): NormalizedRun {
   let doc: unknown;
   try {
@@ -110,7 +187,14 @@ export function parseReport(text: string, outputDir: string): NormalizedRun {
   const resultsDir = resolve(outputDir, 'results');
   const rejectedArtifacts: string[] = [];
 
+  const browsers = new Set<string>();
+  const seeBrowser = (attempt: Json): void => {
+    const b = label(isObject(attempt['environment']) ? attempt['environment']['browser'] : undefined, 80);
+    if (b) browsers.add(b);
+  };
   // Serial members: testId + target → member summary (and steps) from the group attempts.
+  const memberErrors = new Map<string, Json>();
+  const memberTimings = new Map<string, AttemptTiming[]>();
   const memberAttempts = new Map<string, AttemptSummary[]>();
   const memberSteps = new Map<string, unknown[][]>();
   for (const g of arr(run['serialGroups'])) {
@@ -118,9 +202,15 @@ export function parseReport(text: string, outputDir: string): NormalizedRun {
     const target = str(g['targetId']) ?? '';
     for (const a of arr(g['attempts'])) {
       if (!isObject(a)) continue;
+      seeBrowser(a);
       for (const m of arr(a['members'])) {
         if (!isObject(m)) continue;
         const key = `${str(m['testId'])}\u0000${target}`;
+        // The last member attempt with an error message decides: the same attempt the result's message
+        // and code come from (decidingSummary below), so category and phase never mix two errors.
+        if (isObject(m['error']) && str(m['error']['message'])) memberErrors.set(key, m['error']);
+        const timing = attemptTiming(m);
+        if (timing) memberTimings.set(key, [...(memberTimings.get(key) ?? []), timing]);
         const list = memberAttempts.get(key) ?? [];
         list.push(attemptSummary(m));
         memberAttempts.set(key, list);
@@ -165,6 +255,31 @@ export function parseReport(text: string, outputDir: string): NormalizedRun {
     }
     const skip = isObject(raw['skip']) ? raw['skip'] : undefined;
     if (str(skip?.['reason'])) result.skipReason = str(skip?.['reason'])!;
+    const skipCause = label(skip?.['cause'], 60);
+    if (skipCause) result.skipCause = skipCause;
+    // Category and phase belong to the error that gave the message: only kept with an error code or message.
+    const decidingError = deciding && isObject(deciding['error']) ? deciding['error'] : rawAttempts.length === 0 ? memberErrors.get(memberKey) : undefined;
+    if (result.errorCode || result.message) {
+      const category = label(decidingError?.['category'], 60);
+      const phase = label(decidingError?.['phase'], 60);
+      if (category) result.errorCategory = category;
+      if (phase) result.errorPhase = phase;
+    }
+    const target = label(raw['targetId']);
+    const agent = label(raw['agent']);
+    if (target) result.target = target;
+    if (agent) result.agent = agent;
+    if (Array.isArray(raw['tags']))
+      result.tags = raw['tags']
+        .map((t) => label(t, 80))
+        .filter((t): t is string => t !== undefined)
+        .slice(0, 50);
+    for (const a of rawAttempts) seeBrowser(a);
+    // Own attempts win over the serial group's member attempts, as for status and steps.
+    const timings = rawAttempts.length > 0 ? rawAttempts.map(attemptTiming).filter((t): t is AttemptTiming => t !== undefined) : (memberTimings.get(memberKey) ?? []);
+    if (timings.length) result.timings = timings;
+    const steps = stepTimes(stepLists);
+    if (steps.length) result.stepTimes = steps;
 
     for (const [n, a] of rawAttempts.entries()) {
       for (const art of arr(a['artifacts'])) {
@@ -191,5 +306,5 @@ export function parseReport(text: string, outputDir: string): NormalizedRun {
     .map((e) => ({ code: str(e['code']) ?? 'UNKNOWN', message: str(e['message']) ?? '' }));
 
   const usage = runUsage(run, results.flatMap((r) => (r.usage ? [r.usage] : [])));
-  return { status: str(run['status']) ?? 'unknown', exitCode: num(run['exitCode']) ?? null, results, runErrors, rejectedArtifacts, usage };
+  return { info: runInfo(run, browsers), status: str(run['status']) ?? 'unknown', exitCode: num(run['exitCode']) ?? null, results, runErrors, rejectedArtifacts, usage };
 }

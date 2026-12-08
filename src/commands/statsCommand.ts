@@ -4,13 +4,17 @@ import { join } from 'node:path';
 import * as vscode from 'vscode';
 import type { ProjectId, TestVariant } from '../model/types.ts';
 import type { ProjectRegistry } from '../projects/projectRegistry.ts';
+import { errorMessage } from '../model/errorMessage.ts';
 import { computeStats, toMarkdown, toText, type ProjectStats } from '../stats/testStats.ts';
+import type { StatsDocInput } from '../views/statsDoc.ts';
 
 export interface StatsDeps {
   output: vscode.LogOutputChannel;
   registry: ProjectRegistry;
   /** Runs a fresh listing (dry run) and returns the project's state afterwards. */
   relist(projectId: ProjectId): Promise<{ variants: readonly TestVariant[]; error?: string; stale: boolean }>;
+  /** Shows the statistics as a document view (VSF-052); absent = files and output channel only. */
+  showDoc?(input: StatsDocInput): Promise<void>;
 }
 
 const stamp = (d: Date): string => d.toISOString().replace(/[-:]/g, '').replace(/\..+/, '');
@@ -28,12 +32,16 @@ export function createStatsCommand(deps: StatsDeps) {
     }
     const now = new Date();
     const written: string[] = [];
+    // files[i] belongs to all[i]: both are pushed together, once per listed project.
+    const files: { markdown: string; json: string }[] = [];
+    const failed: string[] = [];
     const all: ProjectStats[] = [];
     await vscode.window.withProgress({ location: vscode.ProgressLocation.Notification, title: 'e2e: listing tests for statistics (dry run)…' }, async () => {
       for (const p of projects) {
         const state = await deps.relist(p.info.id);
         if (state.error && state.variants.length === 0) {
           deps.output.error(`statistics: ${p.info.label} could not be listed: ${state.error}`);
+          failed.push(p.info.label);
           continue;
         }
         if (state.stale) deps.output.warn(`statistics: ${p.info.label} uses the last successful listing; the latest one failed: ${state.error}`);
@@ -45,11 +53,18 @@ export function createStatsCommand(deps: StatsDeps) {
         writeFileSync(`${base}.json`, JSON.stringify({ generatedAt: now.toISOString(), source: 'e2e list (dry run)', ...stats }, null, 2) + '\n');
         writeFileSync(`${base}.md`, toMarkdown([stats], now.toISOString()) + '\n');
         written.push(`${base}.json`, `${base}.md`);
+        files.push({ markdown: `${base}.md`, json: `${base}.json` });
       }
     });
     if (all.length === 0) return written;
     deps.output.info(toText(all));
     for (const f of written) deps.output.info(`statistics written: ${f}`);
+    // The view is an extra: the files and the output channel are the record, so a failure here is only logged.
+    try {
+      await deps.showDoc?.({ stats: all, generatedAt: now.toISOString(), files, failed });
+    } catch (e) {
+      deps.output.warn(`statistics view could not be shown: ${errorMessage(e)}`);
+    }
     const open = 'Open Markdown';
     void vscode.window.showInformationMessage(`e2e: ${all.reduce((n, s) => n + s.tests, 0)} tests in ${all.length} project(s). Statistics written to .e2e/stats/.`, open).then(async (choice) => {
       const md = written.find((f) => f.endsWith('.md'));

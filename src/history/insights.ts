@@ -3,7 +3,8 @@
 // Cost rules (FR-14): a missing cost with model calls is unknown, never 0.
 import type { VariantId } from '../model/types.ts';
 import type { Verdict } from '../model/results.ts';
-import { FAILING, PASSING, type LedgerResult, type LedgerRun } from './ledger.ts';
+import { folderOf } from '../model/paths.ts';
+import { BROKEN, DECIDED, FAILING, PASSING, passRate, summarize, type LedgerResult, type LedgerRun, type RunSummary } from './ledger.ts';
 
 /** Last results of a variant, oldest first, at most `window`. Cancelled runs' "interrupted" results are left out. */
 function timeline(runs: readonly LedgerRun[], window: number): Map<VariantId, { run: LedgerRun; result: LedgerResult }[]> {
@@ -76,6 +77,9 @@ export interface DurationStat {
   latestMs: number;
   /** Median of the earlier results with a duration (absent with fewer than `minHistory`). */
   medianMs?: number;
+  /** Median and nearest-rank 95th percentile of every result with a duration in the window, the latest included. */
+  p50Ms: number;
+  p95Ms: number;
   samples: number;
 }
 
@@ -85,6 +89,12 @@ export function median(values: readonly number[]): number {
   return s.length % 2 ? s[m]! : (s[m - 1]! + s[m]!) / 2;
 }
 
+/** Nearest-rank percentile of a non-empty list. */
+export function percentile(values: readonly number[], p: number): number {
+  const sorted = [...values].sort((a, b) => a - b);
+  return sorted[Math.min(sorted.length - 1, Math.max(0, Math.ceil((p / 100) * sorted.length) - 1))]!;
+}
+
 function durationStats(runs: readonly LedgerRun[], window: number, minHistory: number): DurationStat[] {
   const out: DurationStat[] = [];
   for (const [variantId, list] of timeline(runs, window)) {
@@ -92,7 +102,8 @@ function durationStats(runs: readonly LedgerRun[], window: number, minHistory: n
     if (timed.length === 0) continue;
     const latest = timed.at(-1)!.result.durationMs!;
     const earlier = timed.slice(0, -1).map(({ result }) => result.durationMs!);
-    const s: DurationStat = { variantId, label: latestLabel(list), latestMs: latest, samples: timed.length };
+    const all = timed.map(({ result }) => result.durationMs!);
+    const s: DurationStat = { variantId, label: latestLabel(list), latestMs: latest, p50Ms: median(all), p95Ms: percentile(all, 95), samples: timed.length };
     const file = latestFile(list);
     if (file !== undefined) s.file = file;
     if (earlier.length >= minHistory) s.medianMs = median(earlier);
@@ -231,6 +242,130 @@ export function sparkline(values: readonly (number | undefined)[]): string {
   const max = Math.max(0, ...known);
   const bars = '▁▂▃▄▅▆▇█';
   return values.map((v) => (v === undefined ? '?' : max === 0 ? bars[0] : bars[Math.min(7, Math.round((v / max) * 7))])).join('');
+}
+
+// ---- duration histogram, most-failing tests, files and folders (VSF-053) ----
+
+/** Upper bounds (ms, exclusive) of the duration buckets; the last bucket has none. */
+const BUCKETS: readonly { below: number; label: string }[] = [
+  { below: 1000, label: '< 1 s' },
+  { below: 2000, label: '1–2 s' },
+  { below: 5000, label: '2–5 s' },
+  { below: 10_000, label: '5–10 s' },
+  { below: 30_000, label: '10–30 s' },
+  { below: 60_000, label: '30–60 s' },
+  { below: Infinity, label: '≥ 1 min' },
+];
+
+/** How many tests fall into each duration bucket, by their latest duration (the slowest-tests rule). */
+export function durationHistogram(runs: readonly LedgerRun[], window = FLAKY_WINDOW): { label: string; tests: number }[] {
+  const out = BUCKETS.map((b) => ({ label: b.label, tests: 0 }));
+  for (const s of durationStats(runs, window, 1)) {
+    // A duration that is not a number matches no bucket and is left out instead of failing the view.
+    const bucket = out[BUCKETS.findIndex((b) => s.latestMs < b.below)];
+    if (bucket) bucket.tests++;
+  }
+  return out;
+}
+
+export interface FailingTest {
+  variantId: VariantId;
+  label: string;
+  file?: string;
+  /** Results that passed, were flaky, failed, timed out or errored (the pass-rate rule). */
+  decided: number;
+  /** Of those: failed, timed out or errored. */
+  failed: number;
+  /** Decided verdicts oldest first, at most the last 10. */
+  history: Verdict[];
+  /** Time of the newest failing result. */
+  lastFailedAt: string;
+}
+
+/** Tests with at least one failing result in the stored runs, most failures first. */
+export function mostFailing(runs: readonly LedgerRun[], limit = 10): FailingTest[] {
+  const out: FailingTest[] = [];
+  for (const [variantId, list] of timeline(runs, Infinity)) {
+    const decided = list.filter(({ result }) => DECIDED(result.verdict));
+    const failing = decided.filter(({ result }) => BROKEN(result.verdict));
+    if (failing.length === 0) continue;
+    const t: FailingTest = {
+      variantId,
+      label: latestLabel(list),
+      decided: decided.length,
+      failed: failing.length,
+      history: decided.slice(-FLAKY_WINDOW).map(({ result }) => result.verdict),
+      lastFailedAt: failing.at(-1)!.run.at,
+    };
+    const file = latestFile(list);
+    if (file !== undefined) t.file = file;
+    out.push(t);
+  }
+  return out.sort((a, b) => b.failed - a.failed || b.failed / b.decided - a.failed / a.decided || a.label.localeCompare(b.label)).slice(0, limit);
+}
+
+export interface GroupStat {
+  /** File path or folder. */
+  key: string;
+  /** Tests (variants) with a stored result in the group. */
+  tests: number;
+  /** Decided, failing and flaky results over the stored runs. */
+  decided: number;
+  failed: number;
+  flaky: number;
+  /** Sum of the tests' latest durations: what one full pass of the group costs now. */
+  latestMs: number;
+}
+
+/**
+ * Failures, flaky results and test time per file (or per folder), most failures first, then slowest.
+ * A result is counted under the file its test had in that run; tests without a file are left out.
+ */
+export function groupStats(runs: readonly LedgerRun[], by: 'file' | 'folder'): GroupStat[] {
+  const keyOf = (file: string): string => (by === 'file' ? file : folderOf(file));
+  const groups = new Map<string, GroupStat & { ids: Set<VariantId> }>();
+  const group = (file: string) => {
+    const key = keyOf(file);
+    const g = groups.get(key) ?? { key, tests: 0, decided: 0, failed: 0, flaky: 0, latestMs: 0, ids: new Set<VariantId>() };
+    groups.set(key, g);
+    return g;
+  };
+  for (const run of runs) {
+    for (const [id, r] of Object.entries(run.results)) {
+      if (r.file === undefined) continue;
+      const g = group(r.file);
+      g.ids.add(id);
+      if (!DECIDED(r.verdict)) continue;
+      g.decided++;
+      if (BROKEN(r.verdict)) g.failed++;
+      else if (r.verdict === 'flaky') g.flaky++;
+    }
+  }
+  for (const s of durationStats(runs, FLAKY_WINDOW, 1)) if (s.file !== undefined) group(s.file).latestMs += s.latestMs;
+  return [...groups.values()]
+    .map(({ ids, ...g }) => ({ ...g, tests: ids.size }))
+    .sort((a, b) => b.failed - a.failed || b.flaky - a.flaky || b.latestMs - a.latestMs || a.key.localeCompare(b.key));
+}
+
+// ---- per-run trend (VSF-051) ----
+
+export interface RunTrendPoint {
+  run: LedgerRun;
+  summary: RunSummary;
+  /** 0..1 by the ledger's pass-rate rule; undefined when no result of the run is decided. */
+  passRate?: number;
+  /** USD; 'unknown' = model calls without a cost (never 0); 'none' = the run stored no usage. */
+  cost: number | 'unknown' | 'none';
+}
+
+/** One point per stored run, in the order given (oldest first). */
+export function runTrend(runs: readonly LedgerRun[]): RunTrendPoint[] {
+  return runs.map((run) => {
+    const rate = passRate(Object.values(run.results).map((r) => r.verdict));
+    const u = run.usage;
+    const cost = !u ? 'none' : u.costUsd !== undefined ? u.costUsd : u.modelCalls > 0 ? 'unknown' : 0;
+    return { run, summary: summarize(run), ...(rate !== undefined ? { passRate: rate } : {}), cost };
+  });
 }
 
 // ---- budget estimate (FR-18) ----

@@ -1,5 +1,35 @@
 # Changelog
 
+## 0.5.5 — charts, timing and breakdowns in reports and insights
+
+Everything here is computed from data the extension already had: the run history and e2e's own `report.json`. Nothing extra runs and nothing new is stored.
+
+### Run report
+
+- **Outcome bar:** one bar under the tiles with the share of passed, flaky, failed, errored and skipped tests.
+- **Timing:** a timeline with one bar per attempt (when it started, how long it took, how many ran at once, where the run waited), with tiles for the time before the first test, attempts running at once and idle time. Hover a bar for the test; click it to reveal the test. Retried tests show each attempt. Rows only keep overlapping attempts apart; they are not workers.
+- **Where the time went:** step time by API (`app.open`, `expect.…`, agent steps) for the whole run, plus the time spent outside steps, and the 12 slowest tests split by step kind. Only top-level steps are counted.
+- **Run details:** wall time, start, e2e version, system, browser, git branch and commit, and targets.
+- **Breakdown:** failures by error code and phase, and outcomes by target, agent and tag (shown when a run has more than one of them).
+- **Skipped tests** with the cause and reason e2e reported.
+- Timing, run details, breakdown and skipped tests come from the run's `report.json`, so they show only while the run folder exists. After **Clean Old Runs** the report still opens with its stored summary.
+
+### Test insights
+
+- **Trends** (from 2 recorded runs): charts with one bar or point per run for outcomes, pass rate, test time, model cost and tokens. Hover a bar for its numbers, click a bar in the outcomes chart to open that run's report, and open **Data** under a chart for the same numbers as a table. A run with model calls but no reported cost is marked `?`, never drawn as 0.
+- **Most-failing tests:** tests that failed, timed out or errored in the recorded runs, most failures first, with their last 10 results.
+- **Durations:** median (p50) and 95th percentile (p95) for the slowest tests, and a histogram of all tests by latest duration.
+- **Files and folders:** failing and flaky results and test time per test file and per folder.
+- **Model cost:** the most expensive tests with their calls and tokens.
+- Fixed: in **Model cost per test over time**, a test whose cost was unknown in every run showed a known total of `$0.0000`; it now says "unknown".
+
+### Statistics and comparison
+
+- **Changed:** **e2e: Show Test Statistics** now also opens a view with tiles and bar rankings (targets, agents, tags, top-level describes, folders, files) and links to the Markdown and JSON files. It still writes those files and prints to the output channel as before.
+- **Compare Runs** shows one bar of what changed (new failures, still failing, fixed, no pass/fail change, added, removed) and before/after bars for the largest duration changes.
+
+Charts use your theme's colors and are never color-only: each has a legend, hover text, and the same numbers as text.
+
 ## 0.5.4 — workspaces with many projects
 
 - **No more listing timeouts on open:** workspaces with many e2e projects no longer hit "TIMEOUT: test listing took longer than …". Projects are listed two at a time while the rest wait with "listing…", and a listing that times out is tried once more.

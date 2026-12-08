@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <img alt="version 0.5.4" src="https://img.shields.io/badge/version-0.5.4-818cf8?style=for-the-badge">
+  <img alt="version 0.5.5" src="https://img.shields.io/badge/version-0.5.5-818cf8?style=for-the-badge">
   <img alt="VS Code 1.134+" src="https://img.shields.io/badge/VS%20Code-1.134%2B-007ACC?style=for-the-badge">
   <img alt="e2e 0.26.x" src="https://img.shields.io/badge/e2e-0.26.x-c084fc?style=for-the-badge">
   <img alt="Node 22.22.3+ or 24.8+" src="https://img.shields.io/badge/Node-22.22.3%2B%20%7C%2024.8%2B-3c873a?style=for-the-badge&logo=nodedotjs&logoColor=white">
@@ -26,7 +26,7 @@
 
 > [!NOTE]
 > Independent project, not affiliated with e2e-inc. Working name; it can change.
-> **Status:** 0.5.4, on the Visual Studio Marketplace. Verified on Windows with VS Code 1.134; macOS untested. Details: [compatibility](https://github.com/jaktestowac/e2e-test-runner-vscode/blob/main/docs/release/compatibility.md).
+> **Status:** 0.5.5, on the Visual Studio Marketplace. Verified on Windows with VS Code 1.134; macOS untested. Details: [compatibility](https://github.com/jaktestowac/e2e-test-runner-vscode/blob/main/docs/release/compatibility.md).
 
 ## ◆ What is e2e?
 
@@ -150,7 +150,7 @@ No e2e project yet? Run **e2e: Initialize e2e Project** (also in the Testing vie
 | 💸  | **Model usage**              | Model calls, tokens, cached tokens, estimated cost (or _unknown_) and replayed vs. live agent steps, per test and per run                       |
 | 🎚  | **Settings panel**           | An **e2e Settings** view in the Testing sidebar for configs, targets, run options, setups and usage                                            |
 | 🗂  | **Run history and reports**  | An **e2e Run History** view, a report per run, and a comparison of two runs (new failures, fixed, slower, cost)                                 |
-| 📈  | **Test insights**            | Flaky tests (also tagged `flaky` in the Testing view), tests slower than usual, slowest tests, model cost per test over time                    |
+| 📈  | **Test insights**            | Flaky tests (also tagged `flaky` in the Testing view), tests slower than usual, slowest tests, model cost per test over time, trend charts per run |
 | 🧭  | **Trace view**               | A failed test's `trace.md` as a step timeline with its screenshot and source links                                                              |
 | 🔎  | **CodeLens**                 | Run · Debug · last result above each test                                                                                                       |
 | 💰  | **Budget guard**             | Optional per-run cost limit, estimated from earlier runs                                                                                        |
@@ -198,7 +198,9 @@ Each run started from VS Code is recorded and can be opened again later. See [Ru
 
 **Run report**
 
-- Tiles for tests, passed, failed, flaky, skipped, errored, test time and model cost.
+- Tiles for tests, passed, failed, flaky, skipped, errored, test time and model cost, and one bar with the share of each outcome.
+- While the run folder exists, **Timing** from e2e's report: a timeline with one bar per attempt (when it started, how long it took, how many ran at once, where the run waited), and where the time went by step (`app.open`, `expect.…`, agent steps, time outside steps) for the run and for its slowest tests.
+- While the run folder exists, also from e2e's report: wall time, **Run details** (start, e2e version, system, browser, git branch and commit, targets), a **Breakdown** (failures by error code and phase; outcomes by target, agent and tag) and **Skipped tests** with e2e's cause and reason.
 - Links to compare with the previous run, to reveal each run folder and to open e2e's own output (`output.log`).
 - **Failures and flaky tests**: e2e's error message for each one, an expected/actual block for assertions, and the attempts of flaky tests (for example _failed → passed_). Each has **Reveal in Test Explorer**, **Go to source** and **Open trace**.
 - **All results**: every test with its verdict, duration, attempts and cost.
@@ -208,6 +210,7 @@ Each run started from VS Code is recorded and can be opened again later. See [Ru
 
 - Pick two runs of the same project with **Compare Runs**, or use **Compare with Previous Run** on a run.
 - Tiles count **new failures**, **fixed**, **still failing**, **added**, **removed**, **slower** and **faster**, plus model cost changes.
+- One bar divides the tests of both runs into new failures, still failing, fixed, same outcome, added and removed. **Largest duration changes** shows before and after as two bars per test.
 - Each group has a table with the verdict or duration before and after. A test name reveals that test in the Test Explorer.
 - _Added_ and _removed_ mean the test was in only one of the two runs, for example after you change the selection or a filter.
 
@@ -238,12 +241,12 @@ All commands are in the Command Palette under **e2e:**.
 | Open Test Trace                                 | Opens a result's `trace.md` in the trace view (step timeline, screenshot, source links; _Open as Markdown_ inside), or its screenshots and logs (also on a test's right-click menu)                                                 |
 | Open Run Report                                 | A report of a recorded run: counts, failures with messages and traces, all results with duration, attempts and cost. Also from the **e2e Run History** view and the CodeLens result                                                 |
 | Compare Runs                                    | Two runs of a project side by side: new failures, fixed, still failing, added, removed, slower, faster, cost changes. _Compare with Previous Run_ is on each run in the history view                                                |
-| Show Test Insights                              | From recorded runs only: flaky tests, tests slower than usual, slowest tests, model cost per test over time                                                                                                                         |
+| Show Test Insights                              | From recorded runs only: trend charts per run (outcomes, pass rate, test time, model cost), flaky tests, tests slower than usual, slowest tests, model cost per test over time                                                     |
 | Clear Run History                               | Forgets recorded runs (run folders on disk stay; use Clean Old Runs for those)                                                                                                                                                      |
 | Copy Equivalent CLI Command                     | Copies the exact `npx e2e run …` for a test, file or project (right-click menu)                                                                                                                                                     |
 | Continuous run                                  | The **Run** profile supports VS Code's continuous run (the eye icon / _Run Tests Continuously_): the selected tests rerun after each relevant save, once the changed project has been re-listed                                     |
 | Check Project Environment                       | Extension checks plus `e2e doctor` per project, with next steps                                                                                                                                                                     |
-| Show Test Statistics                            | Dry-run listing per project (nothing executed): tests, variants, targets, skips, setups, and tests per tag, top-level describe, folder and file. Printed to the output and written to `.e2e/stats/test-stats-<time>.json` and `.md` |
+| Show Test Statistics                            | Dry-run listing per project (nothing executed): tests, variants, targets, skips, setups, and tests per tag, top-level describe, folder and file. Printed to the output and written to `.e2e/stats/test-stats-<time>.json` and `.md`, and shown as a view with bar rankings |
 | Copy Diagnostics                                | Redacted environment report for bug reports; nothing is sent anywhere                                                                                                                                                               |
 | Clean Old Runs                                  | Deletes old run folders created by this extension, after showing them; never automatic                                                                                                                                              |
 | Initialize e2e Project                          | Runs e2e's setup wizard (`e2e init`, pinned to the supported e2e line) in a terminal in a folder you pick, with that folder's package manager                                                                                       |
@@ -259,6 +262,11 @@ All settings use the `e2eRunner.` prefix: `configPaths`, `nodePath`, `autoDiscov
 
 Each run started from VS Code is recorded per project (the last 50, in VS Code's workspace storage, not in your project): verdicts as e2e reported them (flaky and timed-out included), attempts, durations and model usage. The **e2e Run History** view, run reports, comparisons, insights, the `flaky` test tag and CodeLens results all read from it; nothing extra runs. Runs from the terminal or CI are not recorded.
 
+- **Trends** (in **Show Test Insights**, from 2 recorded runs): charts with one bar or point per run for outcomes, pass rate, test time and model cost. Hover a bar for its numbers, click a bar in the outcomes chart to open that run's report, and open **Data** under a chart for the same numbers as a table. Pass rate counts passed and flaky tests among those that passed, failed, timed out or errored. A run with model calls but no reported cost is marked `?`, never drawn as 0.
+- **Most-failing tests:** tests that failed, timed out or errored in the recorded runs, most failures first, with their last 10 results. Skipped and interrupted results are not counted.
+- **Durations:** the slowest tests with their median (p50) and 95th percentile (p95) over the last 10 results, and a histogram of all tests by latest duration.
+- **Files and folders:** failing and flaky results and test time per test file and per folder.
+- **Model cost:** the most expensive tests with their calls and tokens, cost per test over time, and tokens per run.
 - **Flaky:** e2e reported the test flaky (passed on retry) at least once, or it switched between pass and fail at least twice, in its last 10 results.
 - **Slower than usual:** the latest duration is at least 1.5× and 1 s above the median of at least 3 earlier results.
 - **Budget guard** (`e2eRunner.costBudgetPerRun`, USD, 0 = off): before a run, the highest cost each selected test had in earlier runs is added up; above the budget the extension asks first. Tests whose cost e2e did not report are named as unknown and not counted. This is an estimate, not a limit e2e enforces.

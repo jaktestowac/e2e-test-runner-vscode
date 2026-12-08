@@ -1,17 +1,15 @@
 // Run report (F2 / FR-16), run comparison (FR-16) and insights (FR-17) as Docs. Pure: data from the run
 // ledger plus, for the report, the run's own report.json results when its folder still exists.
 // Cost rules (FR-14): unknown is "unknown", never 0.
-import type { NormalizedResult } from '../model/results.ts';
+import type { NormalizedResult, RunInfo } from '../model/results.ts';
 import type { VariantId } from '../model/types.ts';
-import { compareRuns, costSeries, durationRegressions, flakyTests, slowestTests, sparkline, type ComparedTest } from '../history/insights.ts';
+import { compareRuns, costSeries, durationHistogram, durationRegressions, flakyTests, groupStats, mostFailing, slowestTests, sparkline, type ComparedTest } from '../history/insights.ts';
 import { FAILING, summarize, type LedgerResult, type LedgerRun } from '../history/ledger.ts';
 import { formatUsd } from '../stats/usageFormat.ts';
+import { TREND_MIN_RUNS, compareShare, durationChangeChart, expensiveChart, failingChart, groupChart, histogramChart, outcomeShare, trendCharts, when } from './charts.ts';
+import { failureCauses, groupOutcomes, runDetailsTable, skippedTable, wallTimeMs } from './reportSections.ts';
+import { slowestStepsChart, stepTypeChart, timelineBlocks } from './timingSections.ts';
 import { DocBuilder, cell, formatMs, span, verdictGlyph, verdictSpan, type BuiltDoc, type Span } from './doc.ts';
-
-const when = (iso: string): string => {
-  const d = new Date(iso);
-  return Number.isNaN(d.getTime()) ? iso : d.toLocaleString();
-};
 
 const costOf = (r: LedgerResult): string => (r.costUsd !== undefined ? formatUsd(r.costUsd) : (r.modelCalls ?? 0) > 0 ? 'unknown' : '—');
 
@@ -20,6 +18,8 @@ export interface ReportInput {
   previous?: LedgerRun;
   /** Results from the run's report.json files, when the folders still exist. */
   details?: ReadonlyMap<VariantId, NormalizedResult>;
+  /** Where and on what the run happened: one entry per run folder whose report was read (VSF-054). */
+  info?: readonly RunInfo[];
   /** Why details are missing or partial. */
   detailsNote?: string;
   /** trace.md per variant (already located and checked by the caller). */
@@ -36,6 +36,8 @@ export function buildReportDoc(input: ReportInput): BuiltDoc {
   const { run } = input;
   const b = new DocBuilder();
   const s = summarize(run);
+  const infos = input.info ?? [];
+  const wall = wallTimeMs(infos, run.folders.length);
   b.add({
     type: 'stats',
     items: [
@@ -46,9 +48,12 @@ export function buildReportDoc(input: ReportInput): BuiltDoc {
       { label: 'Skipped', value: String(s.skipped) },
       { label: 'Errored', value: String(s.errored), ...(s.errored ? { tone: 'fail' as const } : {}) },
       { label: 'Test time', value: formatMs(s.durationMs) },
+      ...(wall !== undefined ? [{ label: 'Wall time', value: formatMs(wall) }] : []),
       { label: 'Model cost', value: run.usage ? (run.usage.modelCalls === 0 && run.usage.costUsd === undefined ? 'no model calls' : formatUsd(run.usage.costUsd)) : '—' },
     ],
   });
+  const share = outcomeShare(s);
+  if (share) b.add(share);
   const meta: Span[] = [span(`${run.profileLabel} · ${run.projectLabel} · ${when(run.at)} · ${run.folders.length} invocation(s)`)];
   if (run.cancelled) meta.push(span(' · cancelled: unfinished tests are shown as interrupted', { tone: 'warn' }));
   b.add({ type: 'para', spans: meta });
@@ -62,6 +67,9 @@ export function buildReportDoc(input: ReportInput): BuiltDoc {
     actions.push(b.link(logs.length > 1 ? `Open output.log (${folder})` : 'Open output.log', { kind: 'openFile', path: log }, 'e2e output of this run'));
   }
   if (actions.length) b.add({ type: 'actions', spans: actions });
+
+  const runDetails = runDetailsTable(infos);
+  if (runDetails) b.add(runDetails);
 
   const entries = Object.entries(run.results).sort(([, a], [, c]) => a.label.localeCompare(c.label));
   const problems = entries.filter(([, r]) => FAILING.has(r.verdict) || r.verdict === 'errored' || r.verdict === 'flaky' || r.verdict === 'unknown');
@@ -83,6 +91,24 @@ export function buildReportDoc(input: ReportInput): BuiltDoc {
       if (trace) acts.push(b.link('Open trace', { kind: 'trace', path: trace.path, resultsDir: trace.resultsDir, projectRoot: trace.projectRoot, title: r.label }));
       if (acts.length) b.add({ type: 'actions', spans: acts });
     }
+  }
+
+  // From the run's own report: only while its folder exists (the note above says when it does not).
+  if (input.details?.size) {
+    const details = input.details;
+    const link = (id: VariantId, label: string): Span => (input.exists(id) ? b.link(label, { kind: 'reveal', variantId: id }, 'Reveal in Test Explorer') : span(label));
+    const timing = [...timelineBlocks(b, entries, details, infos, input.exists, run.folders.length), stepTypeChart(entries, details), slowestStepsChart(b, entries, details, input.exists)].filter((c) => c !== undefined);
+    if (timing.length) b.add({ type: 'heading', text: 'Timing', level: 2 }, ...timing);
+    const breakdown = [failureCauses(entries, details), groupOutcomes(entries, details, 'target'), groupOutcomes(entries, details, 'agent'), groupOutcomes(entries, details, 'tag')].filter((c) => c !== undefined);
+    if (breakdown.length) {
+      b.add({ type: 'heading', text: 'Breakdown', level: 2 });
+      // The tiles count every stored result; the target, agent and tag rows only what the report lists.
+      const unlisted = entries.filter(([id]) => !details.has(id)).length;
+      if (unlisted) b.add({ type: 'para', spans: [span(`${unlisted} result(s) of this run are not in the report that is still on disk; they are left out of the target, agent and tag rows.`, { tone: 'muted' })] });
+      b.add(...breakdown);
+    }
+    const skipped = skippedTable(entries, details, link);
+    if (skipped) b.add({ type: 'heading', text: 'Skipped tests', level: 2 }, skipped);
   }
 
   b.add({ type: 'heading', text: 'All results', level: 2 });
@@ -129,6 +155,10 @@ export function buildCompareDoc(base: LedgerRun, head: LedgerRun, exists: (id: V
     type: 'actions',
     spans: [b.link(`Base: ${base.profileLabel} · ${when(base.at)}`, { kind: 'report', runId: base.id }, 'Open the base run report'), b.link(`Compared: ${head.profileLabel} · ${when(head.at)}`, { kind: 'report', runId: head.id }, 'Open the compared run report')],
   });
+  const changes = compareShare(c, new Set([...Object.keys(base.results), ...Object.keys(head.results)]).size);
+  if (changes) b.add(changes);
+  const durations = durationChangeChart(b, c, exists);
+  if (durations) b.add(durations);
   if (base.projectId !== head.projectId) b.add({ type: 'para', spans: [span('These runs belong to different projects; few tests will match.', { tone: 'warn' })] });
   const name = (t: ComparedTest): Span => (exists(t.variantId) ? b.link(t.label, { kind: 'reveal', variantId: t.variantId }, 'Reveal in Test Explorer') : span(t.label));
   const v = (r: LedgerResult | undefined): Span => (r ? verdictSpan(r.verdict) : span('—', { tone: 'muted' }));
@@ -186,6 +216,29 @@ export function buildInsightsDoc(projectLabel: string, runs: readonly LedgerRun[
   });
   b.add({ type: 'para', spans: [span(`From the last ${runs.length} run(s) of ${projectLabel} started in VS Code (${when(runs[0]!.at)} – ${when(runs.at(-1)!.at)}).`, { tone: 'muted' })] });
 
+  b.add({ type: 'heading', text: 'Trends', level: 2 });
+  if (runs.length < TREND_MIN_RUNS) b.add({ type: 'para', spans: [span(`Trends appear once ${TREND_MIN_RUNS} runs of this project are stored.`, { tone: 'muted' })] });
+  else b.add(...trendCharts(b, runs));
+
+  b.add({ type: 'heading', text: 'Most-failing tests', level: 2 });
+  const failing = mostFailing(runs);
+  const failingBars = failingChart(b, failing, exists);
+  if (!failingBars) b.add({ type: 'para', spans: [span('None: no test failed, timed out or errored in the stored runs.')] });
+  else
+    b.add(failingBars, {
+      type: 'table',
+      caption: 'Most-failing tests (last 10 results, oldest first)',
+      columns: ['Test', 'History', 'Failing / results', 'Fail rate', 'Last failed'],
+      numeric: [2, 3],
+      rows: failing.map((t) => [
+        cell(name(t.variantId, t.label)),
+        cell(span(t.history.map(verdictGlyph).join(' '), { code: true, nowrap: true, title: t.history.join(', ') })),
+        cell(span(`${t.failed} / ${t.decided}`)),
+        cell(span(`${Math.round((t.failed / t.decided) * 100)}%`)),
+        cell(span(when(t.lastFailedAt))),
+      ]),
+    });
+
   b.add({ type: 'heading', text: 'Flaky tests', level: 2 });
   if (flaky.length === 0) b.add({ type: 'para', spans: [span('None: no test was reported flaky or flipped between pass and fail more than once in its last 10 runs.')] });
   else
@@ -194,7 +247,7 @@ export function buildInsightsDoc(projectLabel: string, runs: readonly LedgerRun[
       caption: 'Flaky tests (last 10 results, oldest first)',
       columns: ['Test', 'History', 'Flaky', 'Pass↔fail flips', 'Failed / runs'],
       numeric: [2, 3, 4],
-      rows: flaky.map((t) => [cell(name(t.variantId, t.label)), cell(span(t.history.map(verdictGlyph).join(' '), { code: true, title: t.history.join(', ') })), cell(span(String(t.flaky))), cell(span(String(t.flips))), cell(span(`${t.failed} / ${t.runs}`))]),
+      rows: flaky.map((t) => [cell(name(t.variantId, t.label)), cell(span(t.history.map(verdictGlyph).join(' '), { code: true, nowrap: true, title: t.history.join(', ') })), cell(span(String(t.flaky))), cell(span(String(t.flips))), cell(span(`${t.failed} / ${t.runs}`))]),
     });
 
   b.add({ type: 'heading', text: 'Slower than usual', level: 2 });
@@ -211,28 +264,63 @@ export function buildInsightsDoc(projectLabel: string, runs: readonly LedgerRun[
   b.add({ type: 'heading', text: 'Slowest tests', level: 2 });
   b.add({
     type: 'table',
-    caption: 'Slowest tests by latest duration',
-    columns: ['Test', 'Latest', 'Median before', 'Samples'],
-    numeric: [1, 2, 3],
-    rows: slowest.map((t) => [cell(name(t.variantId, t.label)), cell(span(formatMs(t.latestMs))), cell(span(formatMs(t.medianMs))), cell(span(String(t.samples)))]),
+    caption: 'Slowest tests by latest duration; median (p50) and 95th percentile (p95) over the last 10 results',
+    columns: ['Test', 'Latest', 'Median before', 'p50', 'p95', 'Samples'],
+    numeric: [1, 2, 3, 4, 5],
+    rows: slowest.map((t) => [cell(name(t.variantId, t.label)), cell(span(formatMs(t.latestMs))), cell(span(formatMs(t.medianMs))), cell(span(formatMs(t.p50Ms))), cell(span(formatMs(t.p95Ms))), cell(span(String(t.samples)))]),
   });
+  const histogram = histogramChart(durationHistogram(runs));
+  if (histogram) b.add(histogram);
+
+  b.add({ type: 'heading', text: 'Files and folders', level: 2 });
+  const files = groupStats(runs, 'file');
+  const folders = groupStats(runs, 'folder');
+  if (files.length === 0) b.add({ type: 'para', spans: [span('No stored result names its test file.')] });
+  else {
+    const groupTable = (noun: 'File' | 'Folder', list: typeof files, top: number): void => {
+      b.add({
+        type: 'table',
+        caption: `${noun}s by failing results, then flaky results, then test time (latest duration of each test)`,
+        columns: [noun, 'Tests', 'Failing', 'Flaky', 'Results', 'Test time'],
+        numeric: [1, 2, 3, 4, 5],
+        rows: list
+          .slice(0, top)
+          .map((g) => [cell(span(g.key, { code: true })), cell(span(String(g.tests))), cell(span(String(g.failed), g.failed ? { tone: 'fail' } : {})), cell(span(String(g.flaky), g.flaky ? { tone: 'warn' } : {})), cell(span(String(g.decided))), cell(span(formatMs(g.latestMs)))]),
+      });
+      if (list.length > top) b.add({ type: 'para', spans: [span(`… and ${list.length - top} more ${noun.toLowerCase()}s`, { tone: 'muted' })] });
+    };
+    const fileBars = groupChart('file', files);
+    if (fileBars) b.add(fileBars);
+    groupTable('File', files, 15);
+    if (folders.length > 1) {
+      const folderBars = groupChart('folder', folders);
+      if (folderBars) b.add(folderBars);
+      groupTable('Folder', folders, 15);
+    }
+  }
 
   b.add({ type: 'heading', text: 'Model cost per test over time', level: 2 });
   if (costs.length === 0) b.add({ type: 'para', spans: [span('No test used a model in the stored runs.')] });
-  else
+  else {
+    const expensive = expensiveChart(b, costs, exists);
+    if (expensive) b.add(expensive);
     b.add({
       type: 'table',
       caption: 'Model cost per test, oldest run first; ? = cost unknown',
-      columns: ['Test', 'Trend', 'Runs', 'Known total', 'Last', 'Unknown'],
-      numeric: [2, 3, 4, 5],
+      columns: ['Test', 'Trend', 'Runs', 'Known total', 'Last', 'Unknown', 'Calls', 'Tokens'],
+      numeric: [2, 3, 4, 5, 6, 7],
       rows: costs.map((t) => [
         cell(name(t.variantId, t.label)),
-        cell(span(sparkline(t.points.map((p) => p.costUsd)), { code: true, title: t.points.map((p) => formatUsd(p.costUsd)).join(', ') })),
+        cell(span(sparkline(t.points.map((p) => p.costUsd)), { code: true, nowrap: true, title: t.points.map((p) => formatUsd(p.costUsd)).join(', ') })),
         cell(span(String(t.points.length))),
-        cell(span(formatUsd(t.knownUsd))),
+        // No run with a known cost: "unknown", not a total of $0 (FR-14: unknown is never 0).
+        cell(span(t.unknownPoints === t.points.length ? formatUsd(undefined) : formatUsd(t.knownUsd))),
         cell(span(formatUsd(t.points.at(-1)!.costUsd))),
         cell(span(String(t.unknownPoints))),
+        cell(span(String(t.points.reduce((n, p) => n + p.modelCalls, 0)))),
+        cell(span(t.points.reduce((n, p) => n + p.tokens, 0).toLocaleString('en-US'))),
       ]),
     });
+  }
   return b.build(`e2e insights — ${projectLabel}`);
 }

@@ -2,8 +2,8 @@
 // so a live failure never counts against replay runs. Pure; no vscode imports.
 import type { Verdict } from '../model/results.ts';
 import type { VariantId } from '../model/types.ts';
-import { median } from './insights.ts';
-import { FAILING, PASSING, type LedgerRun } from './ledger.ts';
+import { median, percentile } from './insights.ts';
+import { BROKEN, PASSING, passRate, type LedgerRun } from './ledger.ts';
 
 export interface HistoryEntry {
   runId: string;
@@ -29,24 +29,18 @@ export interface HistoryAggregate {
   firstFailureAfter?: { runId: string; at: string };
 }
 
-const BROKEN = (v: Verdict): boolean => FAILING.has(v) || v === 'errored';
 const NO_DURATION: ReadonlySet<Verdict> = new Set(['skipped', 'interrupted', 'unknown']);
 
-/** Nearest-rank percentile of a non-empty list. */
-export function percentile(values: readonly number[], p: number): number {
-  const sorted = [...values].sort((a, b) => a - b);
-  return sorted[Math.min(sorted.length - 1, Math.max(0, Math.ceil((p / 100) * sorted.length) - 1))]!;
-}
+export { percentile };
 
 /** Aggregates over entries given newest first. */
 export function aggregate(entries: readonly HistoryEntry[]): HistoryAggregate {
-  const decided = entries.filter((e) => PASSING.has(e.verdict) || BROKEN(e.verdict));
-  const passed = decided.filter((e) => PASSING.has(e.verdict)).length;
+  const rate = passRate(entries.map((e) => e.verdict));
   // Same rule as the duration insights: skipped, interrupted and unknown results have no real duration.
   const durations = entries.filter((e) => e.durationMs !== undefined && !NO_DURATION.has(e.verdict)).map((e) => e.durationMs!);
   const lastPassedIdx = entries.findIndex((e) => PASSING.has(e.verdict));
   const out: HistoryAggregate = { results: entries.length, flaky: entries.filter((e) => e.verdict === 'flaky').length };
-  if (decided.length > 0) out.passRate = passed / decided.length;
+  if (rate !== undefined) out.passRate = rate;
   if (durations.length > 0) {
     out.medianMs = median(durations);
     out.p95Ms = percentile(durations, 95);

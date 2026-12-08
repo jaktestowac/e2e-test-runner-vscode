@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
-import { compareRuns, costSeries, durationRegressions, estimateCost, flakyTests, median, overBudget, slowestTests, sparkline } from '../../../src/history/insights.ts';
+import { compareRuns, costSeries, durationHistogram, durationRegressions, estimateCost, flakyTests, groupStats, median, mostFailing, overBudget, slowestTests, sparkline } from '../../../src/history/insights.ts';
 import type { LedgerResult, LedgerRun } from '../../../src/history/ledger.ts';
 import type { Verdict } from '../../../src/model/results.ts';
 
@@ -67,6 +67,94 @@ describe('durations', () => {
   test('a median of 0 ms (instant errors) is no regression: the ratio would be Infinity (null in JSON)', () => {
     const runs = [0, 0, 0, 2000].map((d) => run({ a: res('errored', { durationMs: d }) }));
     assert.deepEqual(durationRegressions(runs), []);
+  });
+});
+
+describe('most-failing tests, duration histogram, files and folders (VSF-053)', () => {
+  const runs = [
+    run({ a: res('failed', { file: 'x/a.e2e.ts', durationMs: 100 }), b: res('passed', { file: 'x/b.e2e.ts', durationMs: 1000 }), c: res('unknown', { file: 'y.e2e.ts' }), nofile: res('failed') }),
+    run({ a: res('timed-out', { file: 'x/a.e2e.ts', durationMs: 300 }), b: res('flaky', { file: 'x/b.e2e.ts', durationMs: 2000 }), c: res('skipped', { file: 'y.e2e.ts' }) }, { cancelled: true }),
+    run({ a: res('interrupted', { file: 'x/a.e2e.ts' }), b: res('errored', { file: 'x/b.e2e.ts', durationMs: 59_999 }), c: res('passed', { file: 'y.e2e.ts', durationMs: 60_000 }) }),
+  ];
+
+  test('mostFailing: failed, timed-out and errored count; interrupted, unknown and skipped are not results', () => {
+    assert.deepEqual(
+      mostFailing(runs).map((t) => [t.variantId, t.failed, t.decided, t.history, t.lastFailedAt === runs[t.variantId === 'b' ? 2 : t.variantId === 'a' ? 1 : 0]!.at]),
+      [
+        ['a', 2, 2, ['failed', 'timed-out'], true],
+        ['nofile', 1, 1, ['failed'], true],
+        ['b', 1, 3, ['passed', 'flaky', 'errored'], true],
+      ],
+      'most failures first; with one failure each, 1 of 1 ranks above 1 of 3',
+    );
+    assert.deepEqual(
+      mostFailing(runs, 1).map((t) => t.variantId),
+      ['a'],
+    );
+    assert.deepEqual(mostFailing([run({ a: res('passed') })]), []);
+  });
+
+  test('mostFailing: with equal failures the higher fail rate comes first', () => {
+    const tie = [run({ rare: res('failed'), often: res('failed') }), run({ rare: res('passed'), often: res('failed') }), run({ rare: res('failed') })];
+    assert.deepEqual(
+      mostFailing(tie).map((t) => [t.variantId, t.failed, t.decided]),
+      [
+        ['often', 2, 2],
+        ['rare', 2, 3],
+      ],
+    );
+  });
+
+  test('durationHistogram: each test once, by its latest duration; bucket bounds are exclusive at the top', () => {
+    assert.deepEqual(
+      durationHistogram(runs).map((b) => [b.label, b.tests]),
+      [
+        ['< 1 s', 1], // a: 300 ms (its interrupted result has no duration)
+        ['1–2 s', 0],
+        ['2–5 s', 0],
+        ['5–10 s', 0],
+        ['10–30 s', 0],
+        ['30–60 s', 1], // b: 59 999 ms
+        ['≥ 1 min', 1], // c: 60 000 ms
+      ],
+    );
+  });
+
+  test('p50 and p95 cover every timed result in the window, the latest included', () => {
+    const many = Array.from({ length: 5 }, (_, i) => run({ a: res('passed', { durationMs: (i + 1) * 100 }) }));
+    const [s] = slowestTests(many);
+    assert.deepEqual([s!.latestMs, s!.medianMs, s!.p50Ms, s!.p95Ms, s!.samples], [500, 250, 300, 500, 5]);
+    // 12 results: only the last 10 (300 … 1200 ms) are in the window.
+    const windowed = Array.from({ length: 12 }, (_, i) => run({ a: res('passed', { durationMs: (i + 1) * 100 }) }));
+    const [w] = slowestTests(windowed);
+    assert.deepEqual([w!.p50Ms, w!.p95Ms, w!.samples], [750, 1200, 10]);
+  });
+
+  test('a test that moved to another file is counted where each result was; a duration that is no number is left out', () => {
+    const moved = [run({ a: res('failed', { file: 'old.e2e.ts', durationMs: 100 }) }), run({ a: res('passed', { file: 'new.e2e.ts', durationMs: 200 }) })];
+    assert.deepEqual(
+      groupStats(moved, 'file').map((g) => [g.key, g.tests, g.failed, g.decided, g.latestMs]),
+      [
+        ['old.e2e.ts', 1, 1, 1, 0],
+        ['new.e2e.ts', 1, 0, 1, 200],
+      ],
+    );
+    assert.equal(
+      durationHistogram([run({ a: res('passed', { durationMs: Number.NaN }) })]).reduce((n, b) => n + b.tests, 0),
+      0,
+    );
+  });
+
+  test('groupStats: per file and per folder, most failures first; results without a file are left out', () => {
+    assert.deepEqual(groupStats(runs, 'file'), [
+      { key: 'x/a.e2e.ts', tests: 1, decided: 2, failed: 2, flaky: 0, latestMs: 300 },
+      { key: 'x/b.e2e.ts', tests: 1, decided: 3, failed: 1, flaky: 1, latestMs: 59_999 },
+      { key: 'y.e2e.ts', tests: 1, decided: 1, failed: 0, flaky: 0, latestMs: 60_000 },
+    ]);
+    assert.deepEqual(groupStats(runs, 'folder'), [
+      { key: 'x', tests: 2, decided: 5, failed: 3, flaky: 1, latestMs: 60_299 },
+      { key: '.', tests: 1, decided: 1, failed: 0, flaky: 0, latestMs: 60_000 },
+    ]);
   });
 });
 
