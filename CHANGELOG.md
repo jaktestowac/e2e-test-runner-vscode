@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.7 — HTML report button in the run history
+
+- **Open a run's HTML report from the history:** in **e2e Run History**, a run whose folder holds e2e's HTML report (`htmlReporter()` from `@e2e-dev/html-reporter` in your config) has a globe button, also on its right-click menu: **Open This Run's HTML Report in Browser**. It opens that run's own page; for a run with several invocations, the last one that wrote a report. Runs without a report, or whose folder **Clean Old Runs** removed, show no button. Trusted workspaces only; in a remote window it shows the file's path instead.
+
 ## 0.5.6 — e2e's HTML report and Update e2e
 
 - **The HTML report follows runs from VS Code:** with e2e's HTML reporter (`htmlReporter()` from `@e2e-dev/html-reporter`) in your config, a run started from the Test Explorer, CodeLens or a rerun now also updates `.e2e/report.html` (or `index.html`), as a command-line run does. The page is copied from the run's folder, and its screenshot and video links point into that folder, so they break once **Clean Old Runs** removes it. A run that wrote no report leaves the old page alone. Turn it off with `e2eRunner.updateRootReport`.

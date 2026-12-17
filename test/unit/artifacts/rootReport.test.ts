@@ -3,7 +3,7 @@ import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, 
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, describe, test } from 'node:test';
-import { rebaseReportPage, rootReportAfterRun, updateRootReport } from '../../../src/artifacts/rootReport.ts';
+import { lastRunPage, rebaseReportPage, rootReportAfterRun, updateRootReport } from '../../../src/artifacts/rootReport.ts';
 
 // The page shape written by @e2e-dev/html-reporter 0.0.4 (dist/payload.js embedPayload): the built
 // page holds `<script id="e2e-report" type="application/json">` with JSON.stringify(payload), `<`
@@ -161,6 +161,38 @@ describe('updateRootReport', () => {
     symlinkSync(target, join(root, '.e2e'), 'junction');
     assert.deepEqual(await updateRootReport(root, ['R']), { skipped: 'no .e2e folder', quiet: true });
     assert.equal(existsSync(join(target, 'report.html')), false);
+  });
+});
+
+describe('lastRunPage (run history button)', () => {
+  test('the last folder in run order with a page; none → undefined', () => {
+    const root = project();
+    const first = runWithReport(root, 'A', 3_000);
+    mkdirSync(join(root, '.e2e', 'vscode-runs', 'B'));
+    assert.equal(lastRunPage(root, ['A', 'B'])?.path, first, 'B has no page, so A');
+    const second = runWithReport(root, 'C', 1_000, 'index.html');
+    assert.equal(lastRunPage(root, ['A', 'B', 'C'])?.path, second);
+    assert.equal(lastRunPage(root, ['B']), undefined);
+    assert.equal(lastRunPage(root, []), undefined);
+  });
+
+  test('folders removed by Clean Old Runs, or no .e2e at all → undefined', () => {
+    const root = project();
+    runWithReport(root, 'A', 1_000);
+    rmSync(join(root, '.e2e', 'vscode-runs', 'A'), { recursive: true });
+    assert.equal(lastRunPage(root, ['A']), undefined);
+    assert.equal(lastRunPage(join(base, 'nowhere'), ['A']), undefined);
+  });
+
+  test('a folder id leaving vscode-runs or a junction out of the project is not used', () => {
+    const root = project();
+    mkdirSync(join(root, 'evil'), { recursive: true });
+    writeFileSync(join(root, 'evil', 'report.html'), page(LINKED));
+    const outside = join(base, `out${n++}`);
+    mkdirSync(outside);
+    writeFileSync(join(outside, 'report.html'), page(LINKED));
+    symlinkSync(outside, join(root, '.e2e', 'vscode-runs', 'J'), 'junction');
+    assert.equal(lastRunPage(root, ['../../evil', 'J']), undefined);
   });
 });
 

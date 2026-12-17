@@ -60,6 +60,21 @@ function runReport(runsDir: string, folderId: string): HtmlReport | undefined {
   return ownedPath(runsDir, dir) && realDir(dir) ? findHtmlPage(dir) : undefined;
 }
 
+/**
+ * The HTML report of a recorded run: the page in the last of its run folders (`folderIds` in run
+ * order, as the run ledger records them) that has one. Used for the root `.e2e` copy and the run
+ * history's Open HTML Report button.
+ */
+export function lastRunPage(projectRoot: string, folderIds: readonly string[]): HtmlReport | undefined {
+  const runsDir = runsRoot(projectRoot);
+  if (!realDir(e2eRoot(projectRoot)) || !ownedPath(e2eRoot(projectRoot), runsDir) || !realDir(runsDir)) return undefined;
+  for (let i = folderIds.length - 1; i >= 0; i--) {
+    const page = runReport(runsDir, folderIds[i]!);
+    if (page) return page;
+  }
+  return undefined;
+}
+
 export type RootReportOutcome = { copied: string; from: string } | { skipped: string; quiet?: true };
 
 /**
@@ -70,10 +85,7 @@ export type RootReportOutcome = { copied: string; from: string } | { skipped: st
 export async function updateRootReport(projectRoot: string, folderIds: readonly string[], maxBytes = MAX_COPY_BYTES): Promise<RootReportOutcome> {
   const e2eDir = e2eRoot(projectRoot);
   if (!realDir(e2eDir)) return { skipped: 'no .e2e folder', quiet: true };
-  const runsDir = runsRoot(projectRoot);
-  if (!ownedPath(e2eDir, runsDir) || !realDir(runsDir)) return { skipped: 'vscode-runs is not a folder inside .e2e', quiet: true };
-  let page: HtmlReport | undefined;
-  for (let i = folderIds.length - 1; i >= 0 && !page; i--) page = runReport(runsDir, folderIds[i]!);
+  const page = lastRunPage(projectRoot, folderIds);
   if (!page) return { skipped: 'the run wrote no HTML report', quiet: true };
   if (page.size > maxBytes) return { skipped: `${page.path} is ${Math.round(page.size / 1024 / 1024)} MB; open it from the run folder` };
 

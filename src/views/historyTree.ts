@@ -34,10 +34,13 @@ export class HistoryTreeProvider implements vscode.TreeDataProvider<Node> {
   readonly onDidChangeTreeData = this.emitter.event;
   private readonly ledger: LedgerStore;
   private readonly describe: (run: LedgerRun) => string;
+  private readonly hasHtmlReport: (run: LedgerRun) => boolean;
 
-  constructor(ledger: LedgerStore, describe: (run: LedgerRun) => string) {
+  /** @param hasHtmlReport true when a run folder of the run still holds e2e's HTML report (shows its button) */
+  constructor(ledger: LedgerStore, describe: (run: LedgerRun) => string, hasHtmlReport: (run: LedgerRun) => boolean = () => false) {
     this.ledger = ledger;
     this.describe = describe;
+    this.hasHtmlReport = hasHtmlReport;
   }
 
   refresh(): void {
@@ -76,7 +79,8 @@ export class HistoryTreeProvider implements vscode.TreeDataProvider<Node> {
     item.description = `${ago(run.at, Date.now())} · ${this.describe(run)}`;
     item.tooltip = `${run.projectLabel} · ${run.profileLabel}\n${new Date(run.at).toLocaleString()}\n${this.describe(run)}\n${s.total} test(s), ${run.folders.length} invocation(s)`;
     item.iconPath = run.cancelled ? ICONS.cancelled() : failing ? ICONS.failed() : s.flaky ? ICONS.flaky() : ICONS.passed();
-    item.contextValue = 'e2eRun';
+    // e2eRunHtml: the run folder holds e2e's HTML report, so the Open HTML Report button shows.
+    item.contextValue = this.hasHtmlReport(run) ? 'e2eRunHtml' : 'e2eRun';
     item.accessibilityInformation = { label: `${run.projectLabel}, ${run.profileLabel}, ${failing ? 'failed' : 'passed'}, ${this.describe(run)}` };
     item.command = { command: COMMANDS.openReport, title: 'Open Run Report', arguments: [run.id] };
     return item;

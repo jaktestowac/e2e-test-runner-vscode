@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <img alt="version 0.5.6" src="https://img.shields.io/badge/version-0.5.6-818cf8?style=for-the-badge">
+  <img alt="version 0.5.7" src="https://img.shields.io/badge/version-0.5.7-818cf8?style=for-the-badge">
   <img alt="VS Code 1.134+" src="https://img.shields.io/badge/VS%20Code-1.134%2B-007ACC?style=for-the-badge">
   <img alt="e2e 0.26.x" src="https://img.shields.io/badge/e2e-0.26.x-c084fc?style=for-the-badge">
   <img alt="Node 22.22.3+ or 24.8+" src="https://img.shields.io/badge/Node-22.22.3%2B%20%7C%2024.8%2B-3c873a?style=for-the-badge&logo=nodedotjs&logoColor=white">
@@ -26,7 +26,7 @@
 
 > [!NOTE]
 > Independent project, not affiliated with e2e-inc. Working name; it can change.
-> **Status:** 0.5.6, on the Visual Studio Marketplace. Verified on Windows with VS Code 1.134; macOS untested. Details: [compatibility](https://github.com/jaktestowac/e2e-test-runner-vscode/blob/main/docs/release/compatibility.md).
+> **Status:** 0.5.7, on the Visual Studio Marketplace. Verified on Windows with VS Code 1.134; macOS untested. Details: [compatibility](https://github.com/jaktestowac/e2e-test-runner-vscode/blob/main/docs/release/compatibility.md).
 
 ## ◆ What is e2e?
 
@@ -194,6 +194,7 @@ Each run started from VS Code is recorded and can be opened again later. See [Ru
 - The icon gives the outcome: passed, failed, flaky only, or cancelled.
 - Expand a run to see its failed and flaky tests.
 - Hover a run for **Open Run Report** and **Compare with Previous Run**. Both are also on its right-click menu.
+- A run whose folder holds e2e's HTML report (`htmlReporter()` from `@e2e-dev/html-reporter` in your config) also gets a globe button, **Open This Run's HTML Report in Browser**. It opens that run's page; with several invocations, the last one's. The button goes away once **Clean Old Runs** removes the folder.
 - The view's title bar has **Show Test Insights**, **Compare Runs** and **Refresh**. **Clear Run History** is in its "…" menu.
 
 **Run report**

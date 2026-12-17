@@ -2,7 +2,7 @@
   "name": "e2e-test-runner",
   "displayName": "e2e Test Runner for VS Code",
   "description": "Run and debug e2e tests from the VS Code Testing view.",
-  "version": "0.5.6",
+  "version": "0.5.7",
   "publisher": "jaktestowac-pl",
   "license": "Apache-2.0",
   "author": "Freudenberger",
@@ -208,6 +208,12 @@
         "category": "e2e"
       },
       {
+        "command": "e2eRunner.openRunHtmlReport",
+        "title": "Open This Run's HTML Report in Browser",
+        "category": "e2e",
+        "icon": "$(globe)"
+      },
+      {
         "command": "e2eRunner.updateE2e",
         "title": "Update e2e",
         "category": "e2e"
@@ -294,26 +300,40 @@
       "view/item/context": [
         {
           "command": "e2eRunner.openReport",
-          "when": "view == e2eRunner.historyView && viewItem == e2eRun",
+          "when": "view == e2eRunner.historyView && viewItem =~ /^e2eRun(Html)?$/",
           "group": "inline@1"
         },
         {
-          "command": "e2eRunner.compareWithPrevious",
-          "when": "view == e2eRunner.historyView && viewItem == e2eRun",
+          "command": "e2eRunner.openRunHtmlReport",
+          "when": "view == e2eRunner.historyView && viewItem == e2eRunHtml",
           "group": "inline@2"
         },
         {
+          "command": "e2eRunner.compareWithPrevious",
+          "when": "view == e2eRunner.historyView && viewItem =~ /^e2eRun(Html)?$/",
+          "group": "inline@3"
+        },
+        {
           "command": "e2eRunner.openReport",
-          "when": "view == e2eRunner.historyView && viewItem == e2eRun",
+          "when": "view == e2eRunner.historyView && viewItem =~ /^e2eRun(Html)?$/",
           "group": "e2e@1"
         },
         {
-          "command": "e2eRunner.compareWithPrevious",
-          "when": "view == e2eRunner.historyView && viewItem == e2eRun",
+          "command": "e2eRunner.openRunHtmlReport",
+          "when": "view == e2eRunner.historyView && viewItem == e2eRunHtml",
           "group": "e2e@2"
+        },
+        {
+          "command": "e2eRunner.compareWithPrevious",
+          "when": "view == e2eRunner.historyView && viewItem =~ /^e2eRun(Html)?$/",
+          "group": "e2e@3"
         }
       ],
       "commandPalette": [
+        {
+          "command": "e2eRunner.openRunHtmlReport",
+          "when": "false"
+        },
         {
           "command": "e2eRunner.refreshItem",
           "when": "false"

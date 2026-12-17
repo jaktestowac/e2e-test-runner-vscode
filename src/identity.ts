@@ -40,6 +40,7 @@ export const COMMANDS = {
   runTest: commandId('runTest'),
   copyMcpConfig: commandId('copyMcpConfig'),
   openHtmlReport: commandId('openHtmlReport'),
+  openRunHtmlReport: commandId('openRunHtmlReport'),
   updateE2e: commandId('updateE2e'),
   updateE2eDryRun: commandId('updateE2eDryRun'),
 } as const;

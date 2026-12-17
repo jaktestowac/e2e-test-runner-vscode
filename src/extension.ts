@@ -28,7 +28,7 @@ import { LedgerStore } from './history/ledgerStore.ts';
 import { importableRuns, readRunFiles } from './history/runFiles.ts';
 import { registerAgentServer } from './commands/mcpCommands.ts';
 import { RunLocks } from './artifacts/runLock.ts';
-import { rootReportAfterRun } from './artifacts/rootReport.ts';
+import { lastRunPage, rootReportAfterRun } from './artifacts/rootReport.ts';
 import { confirmOverBudget } from './testing/runPrompts.ts';
 import { createPanelController } from './panel/panelController.ts';
 import { SETTINGS_VIEW_ID, SettingsViewProvider } from './panel/settingsView.ts';
@@ -295,7 +295,27 @@ export function activate(context: vscode.ExtensionContext): ExtensionApiForTests
   const docs = new DocPanels({ extensionUri: context.extensionUri, log, perform: async (a) => historyCmds?.perform(a) });
   historyCmds = createHistoryCommands({ controller, output, registry, ledger, docs });
   const hist = historyCmds;
-  const historyTree = new HistoryTreeProvider(ledger, runDescription);
+  /**
+   * VSF-060: which history runs have an HTML report page (shows the globe button). Cached per run id,
+   * since the tree asks on every refresh; cleared with refreshHtmlButtons when runs, projects or run
+   * folders change (ledger change, first scan, Clean Old Runs).
+   */
+  const htmlButtons = new Map<string, boolean>();
+  const historyTree = new HistoryTreeProvider(ledger, runDescription, (run) => {
+    if (!vscode.workspace.isTrusted) return false;
+    let has = htmlButtons.get(run.id);
+    if (has === undefined) {
+      const root = registry.get(run.projectId)?.info.rootPath;
+      has = root !== undefined && lastRunPage(root, run.folders) !== undefined;
+      // Unknown project (before the first scan): not cached, so the next refresh asks again.
+      if (root !== undefined) htmlButtons.set(run.id, has);
+    }
+    return has;
+  });
+  const refreshHtmlButtons = (): void => {
+    htmlButtons.clear();
+    historyTree.refresh();
+  };
   let latest: ReadonlyMap<string, LatestResult> = new Map();
   const codeLens = new E2eCodeLensProvider({ controller, index: () => index, latest: () => latest, enabled: () => setting('codeLens'), canRun: () => vscode.workspace.isTrusted });
   const readLedger = (): void => {
@@ -306,7 +326,7 @@ export function activate(context: vscode.ExtensionContext): ExtensionApiForTests
   const onLedger = (): void => {
     readLedger();
     render();
-    historyTree.refresh();
+    refreshHtmlButtons();
     codeLens.refresh();
     void docs.refresh();
   };
@@ -352,7 +372,7 @@ export function activate(context: vscode.ExtensionContext): ExtensionApiForTests
   // Step mode (src/commands/stepCommands.ts) is disabled until it works end to end: no commands or menus.
   const setup = createSetupCommands({ output, versionLine: versionLineOf(ADAPTERS.at(-1)!.supports) });
   const configs = createConfigCommands({ output, registry, store, setProjectEnabled });
-  const reports = createReportCommands({ output, registry });
+  const reports = createReportCommands({ output, registry, runOf: (id) => ledger.get(id) });
   const updates = createUpdateCommands({
     output,
     registry,
@@ -447,7 +467,10 @@ export function activate(context: vscode.ExtensionContext): ExtensionApiForTests
     vscode.commands.registerCommand(COMMANDS.rerunLast, afterScan(() => runs.rerunLast())),
     vscode.commands.registerCommand(COMMANDS.rerunFailed, afterScan(() => runs.rerunFailed())),
     vscode.commands.registerCommand(COMMANDS.openTrace, (item?: vscode.TestItem) => runs.openTrace(item)),
-    vscode.commands.registerCommand(COMMANDS.cleanOldRuns, () => runs.cleanOldRuns()),
+    vscode.commands.registerCommand(COMMANDS.cleanOldRuns, async () => {
+      await runs.cleanOldRuns();
+      refreshHtmlButtons();
+    }),
     vscode.commands.registerCommand(COMMANDS.doctor, afterScan(() => diagnostics.doctor())),
     vscode.commands.registerCommand(COMMANDS.copyDiagnostics, afterScan(() => diagnostics.copyDiagnostics())),
     vscode.commands.registerCommand(COMMANDS.copyCommand, async (item?: vscode.TestItem) => (await ready, diagnostics.copyCommand(item))),
@@ -463,6 +486,7 @@ export function activate(context: vscode.ExtensionContext): ExtensionApiForTests
     }),
     vscode.commands.registerCommand(COMMANDS.pinConfigs, afterScan(() => configs.pinConfigs())),
     vscode.commands.registerCommand(COMMANDS.openHtmlReport, afterScan(() => reports.openHtmlReport())),
+    vscode.commands.registerCommand(COMMANDS.openRunHtmlReport, async (arg?: unknown) => (await ready, reports.openRunHtmlReport(runIdOf(arg)))),
     vscode.commands.registerCommand(COMMANDS.updateE2e, afterScan(() => updates.updateE2e(false))),
     vscode.commands.registerCommand(COMMANDS.updateE2eDryRun, afterScan(() => updates.updateE2e(true))),
     vscode.commands.registerCommand(COMMANDS.resetUsage, () => (usageStore.resetSession(), panelChanged.fire())),
@@ -498,7 +522,7 @@ export function activate(context: vscode.ExtensionContext): ExtensionApiForTests
     }),
     // ADR 0002: the agent MCP server (stable copy, VS Code agents, config for other agents).
     ...registerAgentServer({ context, output, registry }),
-    vscode.workspace.onDidGrantWorkspaceTrust(() => background(rescanAndRefresh(), 'refreshing after trust')),
+    vscode.workspace.onDidGrantWorkspaceTrust(() => background(rescanAndRefresh().then(refreshHtmlButtons), 'refreshing after trust')),
     vscode.workspace.onDidChangeWorkspaceFolders(() => background(rescanAndRefresh(), 'refreshing after a folder change')),
     vscode.workspace.onDidChangeConfiguration((e) => {
       if (e.affectsConfiguration(settingKey('nodePath'))) registry.resetNode();
@@ -509,6 +533,8 @@ export function activate(context: vscode.ExtensionContext): ExtensionApiForTests
   output.info(`${DISPLAY_NAME} activated (trusted: ${vscode.workspace.isTrusted})`);
   // Never rejects: commands await it, and a failed first scan must not break every command after it.
   ready = rescanAndRefresh().catch((e: unknown) => output.error(`initial scan failed: ${errorMessage(e)}`));
+  // The history tree may be drawn before the projects are known; recheck its HTML report buttons then.
+  void ready.then(refreshHtmlButtons);
   // VSF-050: agent runs shown live in the Test Explorer (from their progress files), after the first discovery.
   context.subscriptions.push(createAgentRunMirror({ controller, output, ready, onState: (id, s) => void agentRunStates.set(id, [...(agentRunStates.get(id) ?? []), s]) }));
 
