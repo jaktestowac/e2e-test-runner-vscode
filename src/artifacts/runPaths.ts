@@ -12,6 +12,9 @@ export function newRunId(now: Date = new Date()): string {
   return `${now.toISOString().replace(/[-:]/g, '').replace(/\..+/, '')}-${randomBytes(3).toString('hex')}`;
 }
 
+/** e2e's own output folder of a project (`.e2e`), where a command-line run writes its report. */
+export const e2eRoot = (projectRoot: string): string => join(projectRoot, RUNS_SEGMENTS[0]);
+
 /** Absolute folder that holds every run of a project. */
 export const runsRoot = (projectRoot: string): string => join(projectRoot, ...RUNS_SEGMENTS);
 

@@ -39,6 +39,9 @@ export const COMMANDS = {
   revealTest: commandId('revealTest'),
   runTest: commandId('runTest'),
   copyMcpConfig: commandId('copyMcpConfig'),
+  openHtmlReport: commandId('openHtmlReport'),
+  updateE2e: commandId('updateE2e'),
+  updateE2eDryRun: commandId('updateE2eDryRun'),
 } as const;
 
 /** Step mode is disabled (not contributed or registered); its ids are kept for src/commands/stepCommands.ts. */

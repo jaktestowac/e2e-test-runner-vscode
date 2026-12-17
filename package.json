@@ -2,7 +2,7 @@
   "name": "e2e-test-runner",
   "displayName": "e2e Test Runner for VS Code",
   "description": "Run and debug e2e tests from the VS Code Testing view.",
-  "version": "0.5.5",
+  "version": "0.5.6",
   "publisher": "jaktestowac-pl",
   "license": "Apache-2.0",
   "author": "Freudenberger",
@@ -200,6 +200,21 @@
       {
         "command": "e2eRunner.copyMcpConfig",
         "title": "Copy MCP Server Config for Coding Agents",
+        "category": "e2e"
+      },
+      {
+        "command": "e2eRunner.openHtmlReport",
+        "title": "Open HTML Report in Browser",
+        "category": "e2e"
+      },
+      {
+        "command": "e2eRunner.updateE2e",
+        "title": "Update e2e",
+        "category": "e2e"
+      },
+      {
+        "command": "e2eRunner.updateE2eDryRun",
+        "title": "Update e2e (Dry Run)",
         "category": "e2e"
       }
     ],
@@ -429,6 +444,11 @@
           "type": "boolean",
           "default": true,
           "description": "Show Run, Debug and the last result above each e2e test in the editor."
+        },
+        "e2eRunner.updateRootReport": {
+          "type": "boolean",
+          "default": true,
+          "description": "After a run started from VS Code, copy its HTML report (htmlReporter() from @e2e-dev/html-reporter) from .e2e/vscode-runs/<run> to the project's .e2e folder, so .e2e/report.html shows the latest run as it does after a command-line run. Screenshot and video links point into the run folder."
         },
         "e2eRunner.showBrowser": {
           "type": "boolean",

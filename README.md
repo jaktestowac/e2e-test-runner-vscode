@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <img alt="version 0.5.5" src="https://img.shields.io/badge/version-0.5.5-818cf8?style=for-the-badge">
+  <img alt="version 0.5.6" src="https://img.shields.io/badge/version-0.5.6-818cf8?style=for-the-badge">
   <img alt="VS Code 1.134+" src="https://img.shields.io/badge/VS%20Code-1.134%2B-007ACC?style=for-the-badge">
   <img alt="e2e 0.26.x" src="https://img.shields.io/badge/e2e-0.26.x-c084fc?style=for-the-badge">
   <img alt="Node 22.22.3+ or 24.8+" src="https://img.shields.io/badge/Node-22.22.3%2B%20%7C%2024.8%2B-3c873a?style=for-the-badge&logo=nodedotjs&logoColor=white">
@@ -26,7 +26,7 @@
 
 > [!NOTE]
 > Independent project, not affiliated with e2e-inc. Working name; it can change.
-> **Status:** 0.5.5, on the Visual Studio Marketplace. Verified on Windows with VS Code 1.134; macOS untested. Details: [compatibility](https://github.com/jaktestowac/e2e-test-runner-vscode/blob/main/docs/release/compatibility.md).
+> **Status:** 0.5.6, on the Visual Studio Marketplace. Verified on Windows with VS Code 1.134; macOS untested. Details: [compatibility](https://github.com/jaktestowac/e2e-test-runner-vscode/blob/main/docs/release/compatibility.md).
 
 ## ◆ What is e2e?
 
@@ -218,6 +218,10 @@ Each run started from VS Code is recorded and can be opened again later. See [Ru
 
 Coding agents can run tests and read their results through the extension's own MCP server, `e2e-runner`. It uses the same selection, cost rules and run history as the Test Explorer, so runs an agent makes show up in the **e2e Run History** view. While an agent's run is going, the Test Explorer shows it live as **e2e: Coding agent run**: queued and running tests, then each result as it arrives. Stop it from the agent (`cancel_run`); the Stop button does not reach it yet.
 
+<p align="center">
+  <img src="docs/media/mcp-agent-run.gif" alt="Animated: a coding agent calls run_tests; the Test Explorer shows 'e2e: Coding agent run (Run)' with tests queued, running and finished live, the run appears in e2e Run History, then the agent calls triage_run and get_failure to find the failing step" width="100%">
+</p>
+
 - **Off by default.** Turn it on with `e2eRunner.agentServer` or the **Coding agents** section of the **e2e** panel, which also shows its status. Until then nothing is installed or offered to agents.
 - **Tools:** `get_server_status` (limits in force, run locks, runs in progress), `list_projects`, `list_tests`, `plan_run`, `preflight_run` (lock, Node, disk and doctor checks before a run), `run_tests` (by variant ids, files, a whole project, or tags (all of them) / title text), `rerun_failed`, `run_changed` (the test files changed in git), `wait_for_run` (waits for a long run; `run_tests` returns after 45 s by default), `cancel_run`, `get_run`, `get_run_output` (e2e's console output of a run, paged or searched), `list_runs`, `triage_run` (a run's failures grouped by cause), `get_failure` (error, file and line of the failing step or, when e2e gives none, of the test's declaration, each attempt of a retried or flaky test, the end of the trace, paths to screenshots and logs), `compare_targets` (one test across its targets and agents in a run), `get_trace` (the trace's steps, paged), `get_trace_diff` (the first step that differs from an earlier run), `get_screenshot` (a screenshot as an image, up to 1 MB), `get_insights`, `get_test_history` (one test's results and pass rate per profile), `get_test_details` (why a test does not run, its setups and sessions), `get_regressions` (tests that got slower), `compare_runs`, `diagnose_project` (why a project cannot run, with `e2e doctor` checks) and `get_stats` (test counts).
 - **Prompts and resources:** clients that show MCP prompts (for example as slash commands) get `triage-last-run`, `fix-failing-test`, `check-flaky` and `cost-review`. Each project's latest run report and any trace can be attached as a resource (`e2e-run://…`).
@@ -227,6 +231,20 @@ Coding agents can run tests and read their results through the extension's own M
 - **One run at a time per project:** if VS Code is running a project's tests, the agent is told to wait (`RUN_LOCKED`). If an agent is running them, VS Code waits.
 - **Not covered:** writing tests and driving a live app. e2e has its own `e2e mcp` server and skill for that.
 - An agent skill that describes the workflow ships in `docs/agents/e2e-runner/SKILL.md`. Copy it into your agent's skills folder if your agent uses skills.
+
+**Connect an agent.** _Copy MCP Server Config for Coding Agents_ offers to turn the server on, then copies the `claude mcp add` line to run in a terminal.
+
+<p align="center">
+  <img src="docs/media/mcp-setup.gif" alt="Animated: the command palette runs e2e: Copy MCP Server Config for Coding Agents, a notification offers Turn On and Copy, the claude mcp add line is run in a terminal, and the agent lists the e2e-runner tools" width="100%">
+</p>
+
+**Confirm billed runs.** A live run above the threshold is refused until the agent asks you and calls again with `confirmLive: true`.
+
+<p align="center">
+  <img src="docs/media/mcp-guardrails.gif" alt="Animated: an agent asks for a live run, gets LIVE_CONFIRM_REQUIRED, asks the user, then calls run_tests again with confirmLive: true" width="100%">
+</p>
+
+<sub>Animations are illustrations; test names, timings and costs are examples.</sub>
 
 The server is a separate Node process (`dist/mcp.mjs`, about 130 KB, no dependencies). The extension never loads it. While the setting is on, the extension copies it to its global storage on startup, so the copied config keeps working after updates. Turning the setting off stops offering it to VS Code agents; a client you configured yourself keeps its config until you remove it (`claude mcp remove e2e-runner`).
 
@@ -240,6 +258,7 @@ All commands are in the Command Palette under **e2e:**.
 | Rerun Last Selection / Rerun Failed Tests       | Same profile as the last run; dependencies are added again; nothing failed → nothing runs                                                                                                                                           |
 | Open Test Trace                                 | Opens a result's `trace.md` in the trace view (step timeline, screenshot, source links; _Open as Markdown_ inside), or its screenshots and logs (also on a test's right-click menu)                                                 |
 | Open Run Report                                 | A report of a recorded run: counts, failures with messages and traces, all results with duration, attempts and cost. Also from the **e2e Run History** view and the CodeLens result                                                 |
+| Open HTML Report in Browser                     | Opens e2e's HTML report (`.e2e/index.html` or `.e2e/report.html`, written by `htmlReporter()` from `@e2e-dev/html-reporter`) in the system browser; with several projects, asks which one. Trusted workspaces only                    |
 | Compare Runs                                    | Two runs of a project side by side: new failures, fixed, still failing, added, removed, slower, faster, cost changes. _Compare with Previous Run_ is on each run in the history view                                                |
 | Show Test Insights                              | From recorded runs only: trend charts per run (outcomes, pass rate, test time, model cost), flaky tests, tests slower than usual, slowest tests, model cost per test over time                                                     |
 | Clear Run History                               | Forgets recorded runs (run folders on disk stay; use Clean Old Runs for those)                                                                                                                                                      |
@@ -251,12 +270,13 @@ All commands are in the Command Palette under **e2e:**.
 | Clean Old Runs                                  | Deletes old run folders created by this extension, after showing them; never automatic                                                                                                                                              |
 | Initialize e2e Project                          | Runs e2e's setup wizard (`e2e init`, pinned to the supported e2e line) in a terminal in a folder you pick, with that folder's package manager                                                                                       |
 | Initialize e2e Project (Quick, Default Answers) | Shows what `e2e init --yes` will write, asks, runs it, then offers to install dependencies                                                                                                                                          |
+| Update e2e / Update e2e (Dry Run)               | Runs `e2e upgrade` in a terminal in a project you pick (it shows the installed e2e version): moves `e2e` and the `@e2e-dev/*` packages in `package.json` to the newest release of the e2e line this extension supports and installs them. When a newer release is out, you choose between the two. The newest release is passed as `latest`, which keeps your `^` range; an older one is saved exactly (e2e's rule). If the version list cannot be read, it offers e2e's own `latest`. _Dry Run_ only prints the plan. Tests are re-listed afterwards; runs from the agent server wait until the update ends. Trusted workspaces only |
 | Open e2e Repository / Open e2e Documentation    | Opens github.com/e2e-inc/e2e or e2e.com/docs in the browser                                                                                                                                                                         |
 | Refresh Tests / Show Runner Output              | Re-list tests (the refresh icon on a project row, or right-click → _Refresh Tests in This Project_, re-lists only that project) / open the e2e output channel                                                                                                                                                                                         |
 
 ### Settings
 
-All settings use the `e2eRunner.` prefix: `configPaths`, `nodePath`, `autoDiscover`, `discoveryDebounceMs`, `discoveryTimeoutMs`, `saveBeforeRun`, `concurrency`, `liveConfirmThreshold`, `costBudgetPerRun`, `showBrowser`, `showTraceOnFailure`, `revealOutput`, `codeLens`, `artifactRetentionRuns`, `logLevel`. See _Settings → Extensions → e2e Test Runner for VS Code_.
+All settings use the `e2eRunner.` prefix: `configPaths`, `nodePath`, `autoDiscover`, `discoveryDebounceMs`, `discoveryTimeoutMs`, `saveBeforeRun`, `concurrency`, `liveConfirmThreshold`, `costBudgetPerRun`, `showBrowser`, `showTraceOnFailure`, `revealOutput`, `codeLens`, `updateRootReport`, `artifactRetentionRuns`, `logLevel`. See _Settings → Extensions → e2e Test Runner for VS Code_.
 
 ### Run history, insights and budget
 
@@ -275,6 +295,8 @@ Each run started from VS Code is recorded per project (the last 50, in VS Code's
 
 Runs write their output to `.e2e/vscode-runs/<runId>/` inside the project (e2e requires the output to be inside the project). The folder also keeps e2e's console output as `output.log` (the last ~1 MB; not for Debug runs, whose output goes to the debug console). Your home and project paths are replaced, and so are the values of environment variables whose names contain `KEY`, `TOKEN`, `SECRET`, `PASSWORD`, `PASSWD` or `CREDENTIAL`. Secrets that only your tests load (for example from a `.env` file) are not known to the extension and are not replaced. Add `.e2e/` to your `.gitignore`; the extension offers to copy that line once. e2e keeps a trace for failed tests by default (`trace: 'retain-on-failure'` in the e2e config).
 
+With e2e's HTML reporter (`htmlReporter()` from `@e2e-dev/html-reporter`), each run's page lands in its run folder. When the run ends, the extension copies the newest one to `.e2e/` under the same name (`report.html` by default), so the root report shows the latest run as it does after a command-line run; screenshot and video links point into the run folder, so they break once Clean Old Runs removes it. Turn this off with `e2eRunner.updateRootReport`. Open it with **e2e: Open HTML Report in Browser**.
+
 ## ⚠ Known limitations
 
 - **e2e versions:** only 0.26.x is supported; a new e2e minor needs an extension update.
@@ -290,7 +312,7 @@ Runs write their output to `.e2e/vscode-runs/<runId>/` inside the project (e2e r
 ## 🛡 Security and privacy
 
 - Listing e2e tests imports the project's config and test files, which runs project code. In an untrusted workspace ([Restricted Mode](https://code.visualstudio.com/docs/editor/workspace-trust)) the extension shows each project with an explanation and runs nothing.
-- The extension sends nothing anywhere and has no telemetry. e2e itself has telemetry on by default; set `E2E_TELEMETRY_DISABLED=1` in your environment to turn it off.
+- The extension sends nothing anywhere and has no telemetry. The one network call it makes itself is **Update e2e**, which reads e2e's version list from the npm registry (`npm_config_registry` when set) when you run it. e2e itself has telemetry on by default; set `E2E_TELEMETRY_DISABLED=1` in your environment to turn it off.
 - Traces, screenshots and logs may contain sensitive app data.
 
 ## 🛠 Develop

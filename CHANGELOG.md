@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.5.6 — e2e's HTML report and Update e2e
+
+- **The HTML report follows runs from VS Code:** with e2e's HTML reporter (`htmlReporter()` from `@e2e-dev/html-reporter`) in your config, a run started from the Test Explorer, CodeLens or a rerun now also updates `.e2e/report.html` (or `index.html`), as a command-line run does. The page is copied from the run's folder, and its screenshot and video links point into that folder, so they break once **Clean Old Runs** removes it. A run that wrote no report leaves the old page alone. Turn it off with `e2eRunner.updateRootReport`.
+- **e2e: Open HTML Report in Browser** opens that report in your browser. With several projects in the workspace it asks which one and shows when each report was written; without a report it says how to add the reporter. Trusted workspaces only; in a remote window (SSH, WSL, container) it shows the file's path instead.
+- **e2e: Update e2e** and **e2e: Update e2e (Dry Run)** run `e2e upgrade` in a terminal in the project you pick (the pick shows each installed version). The target is the newest e2e 0.26.x release; when a newer release is out, you can choose it instead, marked as not supported by this extension yet. `e2e` and the `@e2e-dev/*` packages move together, your `^` range is kept for the newest release, and tests are re-listed afterwards. _Dry Run_ only prints the plan.
+- **Changed:** **Update e2e** is the first feature that makes a network call of its own: it reads e2e's version list from the npm registry (`npm_config_registry` when set), only when you run it. If that fails, it offers to let e2e pick `latest` itself.
+
+
 ## 0.5.5 — charts, timing and breakdowns in reports and insights
 
 Everything here is computed from data the extension already had: the run history and e2e's own `report.json`. Nothing extra runs and nothing new is stored.

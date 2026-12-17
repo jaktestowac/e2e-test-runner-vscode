@@ -16,7 +16,7 @@ export interface SetupDeps {
   versionLine: string;
 }
 
-function packageManagerOf(folder: string): PackageManager {
+export function packageManagerOf(folder: string): PackageManager {
   let names: string[] = [];
   let field: string | undefined;
   try {

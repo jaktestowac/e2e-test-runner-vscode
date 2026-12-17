@@ -49,6 +49,7 @@ export const SETTINGS = {
   liveConfirmThreshold: int(5, 0, 10_000),
   costBudgetPerRun: decimal(0, 0, 10_000),
   codeLens: bool(true),
+  updateRootReport: bool(true),
   showBrowser: bool(false),
   showTraceOnFailure: bool(false),
   revealOutput: oneOf(['never', 'onRun', 'onFailure'], 'onFailure'),

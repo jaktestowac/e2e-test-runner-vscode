@@ -26,8 +26,9 @@ export function safeRemove(path) {
 
 // Latest e2e only (PRD D3) -> matching @e2e-dev/web (from the package's dist/cli/init/sibling-versions.json).
 // 0.25.0 was captured once in commit db9cbd8; it showed a config break versus 0.26.x.
+// htmlReporter: @e2e-dev/html-reporter (peer e2e >=0.24.1); only the VSF-056 host scenario turns it on.
 export const VERSIONS = {
-  '0.26.1': { web: '0.17.2' },
+  '0.26.1': { web: '0.17.2', htmlReporter: '0.0.4' },
 };
 
 // Size budget for fixture/.work (node_modules ~90 MB + run outputs). Exceeding it fails the script.
@@ -81,10 +82,10 @@ export function prepare(version, options = {}) {
     name: `e2e-fixture-${version.replaceAll('.', '-')}`,
     private: true,
     type: 'module',
-    devDependencies: { e2e: version, '@e2e-dev/web': pin.web },
+    devDependencies: { e2e: version, '@e2e-dev/web': pin.web, '@e2e-dev/html-reporter': pin.htmlReporter },
   };
   writeFileSync(join(dir, 'package.json'), JSON.stringify(pkg, null, 2) + '\n');
-  if (!existsSync(join(dir, 'node_modules', 'e2e'))) {
+  if (!existsSync(join(dir, 'node_modules', 'e2e')) || !existsSync(join(dir, 'node_modules', '@e2e-dev', 'html-reporter'))) {
     // Fixed command strings (no user input), so a shell is safe and avoids the .cmd spawn restriction on Windows.
     const cmd = pm === 'pnpm' ? 'pnpm install --reporter=silent' : 'npm install --no-audit --no-fund --loglevel=error';
     const r = spawnSync(cmd, { cwd: dir, stdio: 'inherit', shell: true });

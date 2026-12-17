@@ -13,6 +13,8 @@ import { AdapterV026 } from './runner/adapters/v0_26/adapter.ts';
 import type { E2eAdapter } from './runner/e2eAdapter.ts';
 import { E2eCliError } from './runner/errors.ts';
 import { createConfigCommands } from './commands/configCommands.ts';
+import { createReportCommands } from './commands/reportCommands.ts';
+import { createUpdateCommands } from './commands/updateCommands.ts';
 import { createDiagnosticsCommands } from './commands/diagnosticsCommands.ts';
 import { versionLineOf } from './commands/initProject.ts';
 import { createSetupCommands } from './commands/projectSetup.ts';
@@ -26,6 +28,7 @@ import { LedgerStore } from './history/ledgerStore.ts';
 import { importableRuns, readRunFiles } from './history/runFiles.ts';
 import { registerAgentServer } from './commands/mcpCommands.ts';
 import { RunLocks } from './artifacts/runLock.ts';
+import { rootReportAfterRun } from './artifacts/rootReport.ts';
 import { confirmOverBudget } from './testing/runPrompts.ts';
 import { createPanelController } from './panel/panelController.ts';
 import { SETTINGS_VIEW_ID, SettingsViewProvider } from './panel/settingsView.ts';
@@ -72,6 +75,18 @@ export function activate(context: vscode.ExtensionContext): ExtensionApiForTests
     if (work) Promise.resolve(work).catch((e: unknown) => output.error(`${what} failed: ${errorMessage(e)}`));
   };
   const registry = new ProjectRegistry(ADAPTERS, log);
+  /** VSF-056: the root `.e2e` HTML report follows the latest finished run (e2eRunner.updateRootReport). */
+  const copyRootReport = (projectId: ProjectId, folders: readonly string[]): void => {
+    const work = rootReportAfterRun(setting('updateRootReport'), registry.get(projectId)?.info.rootPath, folders);
+    work?.then(
+      (r) => {
+        if ('copied' in r) log(`root HTML report updated: ${r.copied} (from ${r.from})`);
+        else if (r.quiet) output.debug(`root HTML report not updated: ${r.skipped}`);
+        else log(`root HTML report not updated: ${r.skipped}`);
+      },
+      (e: unknown) => output.warn(`updating the root HTML report failed: ${errorMessage(e)}`),
+    );
+  };
   /** Fires after a project was listed successfully (drives continuous run). */
   const relisted = new vscode.EventEmitter<string>();
   /** Fires when a panel-visible value changes (targets, configs, usage, one-shot option, listing). */
@@ -244,7 +259,10 @@ export function activate(context: vscode.ExtensionContext): ExtensionApiForTests
     },
     revealOutput: () => setting('revealOutput'),
     onRunFlags: (flags, notes) => void (lastRunFlags = { flags: [...flags], notes: [...notes] }),
-    onProjectRun: (run) => background(ledger.add(run), 'recording run history'),
+    onProjectRun: (run) => {
+      background(ledger.add(run), 'recording run history');
+      copyRootReport(run.projectId, run.folders);
+    },
     confirmBudget: async (projectId, planned, profile) => {
       const budget = setting('costBudgetPerRun');
       if (budget <= 0) return true;
@@ -334,6 +352,15 @@ export function activate(context: vscode.ExtensionContext): ExtensionApiForTests
   // Step mode (src/commands/stepCommands.ts) is disabled until it works end to end: no commands or menus.
   const setup = createSetupCommands({ output, versionLine: versionLineOf(ADAPTERS.at(-1)!.supports) });
   const configs = createConfigCommands({ output, registry, store, setProjectEnabled });
+  const reports = createReportCommands({ output, registry });
+  const updates = createUpdateCommands({
+    output,
+    registry,
+    locks: handlerDeps.locks,
+    versionLine: versionLineOf(ADAPTERS.at(-1)!.supports),
+    refresh: async () => void (await vscode.commands.executeCommand(COMMANDS.refreshTests)),
+  });
+  context.subscriptions.push(updates);
   const diagnostics = createDiagnosticsCommands({
     output,
     registry,
@@ -435,6 +462,9 @@ export function activate(context: vscode.ExtensionContext): ExtensionApiForTests
       void vscode.window.showInformationMessage(next ? 'The next e2e run updates snapshots (--update-snapshots), then this switches off.' : 'Snapshot update for the next run is off.');
     }),
     vscode.commands.registerCommand(COMMANDS.pinConfigs, afterScan(() => configs.pinConfigs())),
+    vscode.commands.registerCommand(COMMANDS.openHtmlReport, afterScan(() => reports.openHtmlReport())),
+    vscode.commands.registerCommand(COMMANDS.updateE2e, afterScan(() => updates.updateE2e(false))),
+    vscode.commands.registerCommand(COMMANDS.updateE2eDryRun, afterScan(() => updates.updateE2e(true))),
     vscode.commands.registerCommand(COMMANDS.resetUsage, () => (usageStore.resetSession(), panelChanged.fire())),
     vscode.commands.registerCommand(
       COMMANDS.showStats,

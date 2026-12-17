@@ -430,4 +430,44 @@ export const tests = {
       rmSync(file, { force: true });
     }
   },
+
+  async 'new commands are registered: Open HTML Report, Update e2e, Update e2e (Dry Run) (VSF-057, VSF-058)'() {
+    await api();
+    const all = new Set(await vscode.commands.getCommands(true));
+    for (const id of ['e2eRunner.openHtmlReport', 'e2eRunner.updateE2e', 'e2eRunner.updateE2eDryRun']) assert.ok(all.has(id), id);
+  },
+
+  async 'root HTML report: a run from VS Code with htmlReporter() updates .e2e/report.html, links into its run folder (VSF-056)'() {
+    const e = await api();
+    const config = join(root(), 'e2e.config.ts');
+    const original = readFileSync(config, 'utf8');
+    const rootReport = join(root(), '.e2e', 'report.html');
+    rmSync(rootReport, { force: true });
+    // --reporter list,json replaces only built-in reporters; a reporter object from the config keeps running (cli.mdx).
+    const withReporter = `import { htmlReporter } from '@e2e-dev/html-reporter';\n${original.replace('export default defineConfig({', "export default defineConfig({\n  reporters: ['list', htmlReporter()],")}`;
+    assert.notEqual(withReporter, original, 'the fixture config changed shape; update this scenario');
+    try {
+      writeFileSync(config, withReporter);
+      await e.refresh();
+      await until(() => e.projectStates()[0]?.variants === 40 && !e.projectStates()[0]?.stale, 'relisted with the reporter');
+      e.lastResults().clear();
+      const test = e.findItem((i) => i.label === 'passes' && i.children.size === 2);
+      await e.run([test.id], 'run');
+      assert.deepEqual([...test.children].map(([, c]) => e.lastResults().get(c.id)), ['passed', 'passed']);
+      const html = await until(() => (existsSync(rootReport) ? readFileSync(rootReport, 'utf8') : undefined), '.e2e/report.html', 20_000);
+      const open = '<script id="e2e-report" type="application/json">';
+      const at = html.indexOf(open) + open.length;
+      assert.ok(at > open.length, 'the copied page holds the report payload');
+      const payload = JSON.parse(html.slice(at, html.indexOf('</script>', at)));
+      assert.equal(payload.media.mode, 'link');
+      const m = /^vscode-runs\/([^/]+)\/results$/.exec(payload.media.base);
+      assert.ok(m, `media.base points into a run folder: ${payload.media.base}`);
+      assert.ok(existsSync(join(root(), '.e2e', 'vscode-runs', m[1], 'report.html')), 'the run folder holds the page it was copied from');
+      assert.ok(payload.report.run.results.length >= 2, 'the page shows the run that just finished');
+    } finally {
+      writeFileSync(config, original);
+      await e.refresh();
+      await until(() => e.projectStates()[0]?.variants === 40 && !e.projectStates()[0]?.stale, 'relisted without the reporter');
+    }
+  },
 };
