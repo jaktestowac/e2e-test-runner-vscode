@@ -18,6 +18,23 @@ export interface AttemptSummary {
   message?: string;
 }
 
+/** Usage of one model (VSF-061), named "provider/model" as in e2e's report. */
+export interface ModelUsage {
+  name: string;
+  /** 0 = not called: only steps it recorded earlier were replayed. */
+  calls: number;
+  inputTokens: number;
+  outputTokens: number;
+  /** Agent steps replayed from a recording this model made. */
+  replayedSteps: number;
+  /** Set when some of its tokens are an adapter upper bound. */
+  upperBound?: true;
+  /** Set for a coding agent driven over ACP (`@e2e-dev/acp`): each of its calls is a whole prompt turn. */
+  acp?: true;
+  /** Absent with calls = unknown, never 0. */
+  costUsd?: number;
+}
+
 /** Model usage of one test, summed over its agent steps (FR-14). Present only for agent-backed tests. */
 export interface TestUsage {
   agentSteps: number;
@@ -35,7 +52,8 @@ export interface TestUsage {
   costUsd?: number;
   /** Some tokens are an adapter upper bound, not provider-reported. */
   upperBound: boolean;
-  models: string[];
+  /** Models called, or whose recorded steps were replayed; sorted by name. */
+  models: ModelUsage[];
   /** Some usage fields were missing or malformed. */
   incomplete: boolean;
 }
@@ -51,6 +69,8 @@ export interface RunUsage {
   costUsd?: number;
   upperBound: boolean;
   incomplete: boolean;
+  /** Models of all tests; sorted by name. */
+  models: ModelUsage[];
 }
 
 /** When one attempt ran (VSF-055): for the run timeline. */
@@ -102,6 +122,14 @@ export interface NormalizedResult {
   declaredAt?: SourceRef;
   /** Where the failing step is (VSF-040): the deciding attempt's failed step with a known source. */
   failedAt?: SourceRef;
+  /** The deciding failed step, when the report does not say where it is (no `failedAt`). */
+  failedStep?: FailedStep;
+}
+
+/** A failed step as the report names it: `agent.act` with its goal, `expect.toHaveText` with its locator. */
+export interface FailedStep {
+  api: string;
+  label: string;
 }
 
 /** A place in a project file as the report gives it: e2e's path (project-relative POSIX), 1-based line. */

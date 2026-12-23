@@ -4,6 +4,7 @@
 // folder that run-folder code skips (the RUN_ID pattern). Pure except for the small file helpers; no vscode.
 import { appendFileSync, closeSync, constants, fstatSync, lstatSync, mkdirSync, openSync, readSync, readdirSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
+import type { SourceRef } from '../model/results.ts';
 import type { VariantId } from '../model/types.ts';
 import { runsRoot } from '../artifacts/runPaths.ts';
 import type { MappedResult, NativeState } from './resultMapper.ts';
@@ -35,6 +36,14 @@ export const progressDir = (projectRoot: string): string => join(runsRoot(projec
 const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
 const isStr = (v: unknown): v is string => typeof v === 'string';
 
+/** A failing place, rebuilt from plain values; whether it is inside the project is checked where it is used. */
+function failedAt(v: unknown): { failedAt?: SourceRef } {
+  if (!isRecord(v) || !isStr(v['file']) || !v['file'] || v['file'].length > 1000) return {};
+  const int = (n: unknown, min: number): n is number => Number.isInteger(n) && (n as number) >= min;
+  if (!int(v['line'], 1)) return {};
+  return { failedAt: { file: v['file'], line: v['line'], ...(int(v['column'], 0) ? { column: v['column'] } : {}) } };
+}
+
 /** One line, or undefined when it is not a known event (a newer writer, a torn line). */
 export function parseEvent(line: string): ProgressEvent | undefined {
   let v: unknown;
@@ -56,7 +65,7 @@ export function parseEvent(line: string): ProgressEvent | undefined {
       if (!isStr(v['id']) || !isRecord(r) || !STATES.has(r['state'] as string)) return undefined;
       const text = (k: string): { [key: string]: string } => (isStr(r[k]) ? { [k]: (r[k] as string).slice(0, TEXT_CAP) } : {});
       const ms = typeof r['durationMs'] === 'number' && Number.isFinite(r['durationMs']) && r['durationMs'] >= 0 ? { durationMs: r['durationMs'] } : {};
-      return { t: 'result', id: v['id'], r: { state: r['state'] as NativeState, ...text('message'), ...text('expected'), ...text('actual'), ...text('note'), ...ms } };
+      return { t: 'result', id: v['id'], r: { state: r['state'] as NativeState, ...text('message'), ...text('expected'), ...text('actual'), ...text('note'), ...ms, ...failedAt(r['failedAt']) } };
     }
     case 'end':
       return { t: 'end', cancelled: v['cancelled'] === true, ...(v['truncated'] === true ? { truncated: true } : {}) };

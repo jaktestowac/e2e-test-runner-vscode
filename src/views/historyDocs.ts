@@ -1,13 +1,14 @@
 // Run report (F2 / FR-16), run comparison (FR-16) and insights (FR-17) as Docs. Pure: data from the run
 // ledger plus, for the report, the run's own report.json results when its folder still exists.
 // Cost rules (FR-14): unknown is "unknown", never 0.
+import { mergeModels, modelLabels, modelNames } from '../model/modelUsage.ts';
 import type { NormalizedResult, RunInfo } from '../model/results.ts';
 import type { VariantId } from '../model/types.ts';
 import { compareRuns, costSeries, durationHistogram, durationRegressions, flakyTests, groupStats, mostFailing, slowestTests, sparkline, type ComparedTest } from '../history/insights.ts';
 import { FAILING, summarize, type LedgerResult, type LedgerRun } from '../history/ledger.ts';
 import { formatUsd } from '../stats/usageFormat.ts';
 import { TREND_MIN_RUNS, compareShare, durationChangeChart, expensiveChart, failingChart, groupChart, histogramChart, outcomeShare, trendCharts, when } from './charts.ts';
-import { failureCauses, groupOutcomes, runDetailsTable, skippedTable, wallTimeMs } from './reportSections.ts';
+import { failureCauses, groupOutcomes, modelsTable, runDetailsTable, skippedTable, wallTimeMs } from './reportSections.ts';
 import { slowestStepsChart, stepTypeChart, timelineBlocks } from './timingSections.ts';
 import { DocBuilder, cell, formatMs, span, verdictGlyph, verdictSpan, type BuiltDoc, type Span } from './doc.ts';
 
@@ -70,6 +71,10 @@ export function buildReportDoc(input: ReportInput): BuiltDoc {
 
   const runDetails = runDetailsTable(infos);
   if (runDetails) b.add(runDetails);
+  // Runs stored before VSF-061 name no models; their report does, while the folder exists.
+  const models = run.usage?.models ?? mergeModels([...(input.details?.values() ?? [])].map((d) => d.usage?.models ?? []));
+  const modelRows = modelsTable(models);
+  if (modelRows) b.add(modelRows);
 
   const entries = Object.entries(run.results).sort(([, a], [, c]) => a.label.localeCompare(c.label));
   const problems = entries.filter(([, r]) => FAILING.has(r.verdict) || r.verdict === 'errored' || r.verdict === 'flaky' || r.verdict === 'unknown');
@@ -111,11 +116,14 @@ export function buildReportDoc(input: ReportInput): BuiltDoc {
     if (skipped) b.add({ type: 'heading', text: 'Skipped tests', level: 2 }, skipped);
   }
 
+  const label = modelLabels([models]);
+  const modelsOf = (id: VariantId, r: LedgerResult): string => (r.models ?? input.details?.get(id)?.usage?.models.map((m) => m.name) ?? []).map(label).join(', ');
+  const withModels = entries.some(([id, r]) => modelsOf(id, r) !== '');
   b.add({ type: 'heading', text: 'All results', level: 2 });
   b.add({
     type: 'table',
     caption: 'All results of this run',
-    columns: ['Status', 'Test', 'File', 'Duration', 'Attempts', 'Cost'],
+    columns: ['Status', 'Test', 'File', 'Duration', 'Attempts', 'Cost', ...(withModels ? ['Models'] : [])],
     numeric: [3, 4, 5],
     rows: entries.map(([id, r]) => [
       cell(verdictSpan(r.verdict)),
@@ -124,6 +132,7 @@ export function buildReportDoc(input: ReportInput): BuiltDoc {
       cell(span(formatMs(r.durationMs))),
       cell(span(String(r.attempts))),
       cell(span(costOf(r))),
+      ...(withModels ? [cell(span(modelsOf(id, r) || '—', { code: modelsOf(id, r) !== '' }))] : []),
     ]),
   });
   if (run.usage && (run.usage.modelCalls > 0 || run.usage.costUsd !== undefined)) {
@@ -159,6 +168,14 @@ export function buildCompareDoc(base: LedgerRun, head: LedgerRun, exists: (id: V
   if (changes) b.add(changes);
   const durations = durationChangeChart(b, c, exists);
   if (durations) b.add(durations);
+  // Another model can explain a changed outcome, duration or cost. Said only when both runs recorded theirs.
+  const [before, after] = [base.usage?.models, head.usage?.models];
+  if (before && after && (before.length || after.length)) {
+    const [from, to] = [modelNames(before) || 'none', modelNames(after) || 'none'];
+    // Called in one run and replayed in the other is the same model: said, but no warning.
+    const changed = before.map((m) => m.name).join() !== after.map((m) => m.name).join();
+    b.add({ type: 'para', spans: [from === to ? span(`Models: ${to} (same in both runs)`) : span(`Models: ${from} → ${to}`, changed ? { tone: 'warn' } : {})] });
+  }
   if (base.projectId !== head.projectId) b.add({ type: 'para', spans: [span('These runs belong to different projects; few tests will match.', { tone: 'warn' })] });
   const name = (t: ComparedTest): Span => (exists(t.variantId) ? b.link(t.label, { kind: 'reveal', variantId: t.variantId }, 'Reveal in Test Explorer') : span(t.label));
   const v = (r: LedgerResult | undefined): Span => (r ? verdictSpan(r.verdict) : span('—', { tone: 'muted' }));
@@ -304,10 +321,12 @@ export function buildInsightsDoc(projectLabel: string, runs: readonly LedgerRun[
   else {
     const expensive = expensiveChart(b, costs, exists);
     if (expensive) b.add(expensive);
+    const named = costs.some((t) => t.models.length > 0);
+    const label = modelLabels(runs.map((r) => r.usage?.models ?? []));
     b.add({
       type: 'table',
       caption: 'Model cost per test, oldest run first; ? = cost unknown',
-      columns: ['Test', 'Trend', 'Runs', 'Known total', 'Last', 'Unknown', 'Calls', 'Tokens'],
+      columns: ['Test', 'Trend', 'Runs', 'Known total', 'Last', 'Unknown', 'Calls', 'Tokens', ...(named ? ['Models'] : [])],
       numeric: [2, 3, 4, 5, 6, 7],
       rows: costs.map((t) => [
         cell(name(t.variantId, t.label)),
@@ -319,6 +338,7 @@ export function buildInsightsDoc(projectLabel: string, runs: readonly LedgerRun[
         cell(span(String(t.unknownPoints))),
         cell(span(String(t.points.reduce((n, p) => n + p.modelCalls, 0)))),
         cell(span(t.points.reduce((n, p) => n + p.tokens, 0).toLocaleString('en-US'))),
+        ...(named ? [cell(span(t.models.map(label).join(', ') || '—', { code: t.models.length > 0 }))] : []),
       ]),
     });
   }

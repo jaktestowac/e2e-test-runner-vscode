@@ -1,7 +1,8 @@
 // FR-14 usage parsing.
 // - Real captures (locator-only fixture, no model): no usage.
+// - Model and cache blocks in "models (blocks from live runs)" are copied from live e2e 0.26.0 reports.
 // - SYNTHETIC agent steps: built here from the shapes in e2e 0.26's report-v1.schema.json
-//   ($defs.step, stepMetrics, stepCache, model, usage). Not verified against a live model run yet.
+//   ($defs.step, stepMetrics, stepCache, model, usage).
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -74,7 +75,7 @@ describe('usage (SYNTHETIC, schema-shaped)', () => {
       doc.run.usage.estimatedCostUsd = 0.0042;
     });
     const u = run.results.find((r) => r.frameworkId === fid)!.usage!;
-    assert.deepEqual({ ...u }, { agentSteps: 1, replayedSteps: 0, liveSteps: 1, modelCalls: 2, inputTokens: 1500, outputTokens: 120, cacheReadTokens: 300, cacheWriteTokens: 0, costUsd: 0.0042, upperBound: false, models: ['anthropic/claude-x'], incomplete: false });
+    assert.deepEqual({ ...u }, { agentSteps: 1, replayedSteps: 0, liveSteps: 1, modelCalls: 2, inputTokens: 1500, outputTokens: 120, cacheReadTokens: 300, cacheWriteTokens: 0, costUsd: 0.0042, upperBound: false, models: [{ name: 'anthropic/claude-x', calls: 2, inputTokens: 1500, outputTokens: 120, replayedSteps: 0, costUsd: 0.0042 }], incomplete: false });
     assert.equal(run.usage.costUsd, 0.0042);
     assert.equal(formatTestUsage(u), 'usage: 1 agent step(s): 0 replayed, 1 live · 2 model call(s) · 1,500 in / 120 out tokens · prompt cache 300 read / 0 written · estimated $0.0042 · anthropic/claude-x');
     assert.match(formatRunUsage(run.usage), /2 model call\(s\) · 1,500 in \/ 120 out tokens · run total 1,620 tokens · estimated cost \$0\.0042/);
@@ -146,6 +147,81 @@ describe('usage (SYNTHETIC, schema-shaped)', () => {
   });
 });
 
+describe('models (blocks from live runs)', () => {
+  // The same four agent.act steps and one agent.assert, first with an empty replay cache, then with a full one.
+  const NAME = 'openrouter/nvidia/nemotron-3.5-super-vl:free';
+  const live = (calls: number, inputTokens: number, outputTokens: number, over: Record<string, unknown> = {}) =>
+    agentStep({
+      metrics: { modelCalls: calls },
+      cache: undefined,
+      model: { provider: 'openrouter', model: 'nvidia/nemotron-3.5-super-vl:free', endpoint: 'provider-default', adapterVersion: 'executor/e2e-default-agent@2', policyVersion: 'e2e-default-agent/2', calls, tokenAccounting: 'provider', inputTokens, outputTokens, peakTokensPerCall: 11558, cacheReadTokens: 0, cacheWriteTokens: 0, estimatedCostUsd: 0 },
+      ...over,
+    });
+  const replayed = (actions: number, over: Record<string, unknown> = {}) =>
+    agentStep({ metrics: { modelCalls: 0 }, model: undefined, cache: { mode: 'self-finalized', replayedActions: actions, totalActions: actions, recordedBy: { provider: 'openrouter', model: 'nvidia/nemotron-3.5-super-vl:free' }, write: 'kept' }, ...over });
+
+  test('cold cache: calls and tokens per model; a free model costs 0, not unknown', () => {
+    const missed = { cache: { mode: 'missed', reason: 'no-entry', replayedActions: 0, totalActions: 0, write: 'saved' } };
+    const u = testUsage([[live(5, 53496, 627, missed), live(2, 21029, 434, missed), live(5, 69247, 578, missed), live(3, 35819, 1344, missed), live(1, 2518, 322)]])!;
+    assert.deepEqual(u.models, [{ name: NAME, calls: 16, inputTokens: 182109, outputTokens: 3305, replayedSteps: 0, costUsd: 0 }]);
+  });
+
+  test('warm cache: replayed steps name the model that recorded them', () => {
+    const u = testUsage([[replayed(4), replayed(3), replayed(5), replayed(5), live(1, 2524, 319)]])!;
+    assert.deepEqual(u.models, [{ name: NAME, calls: 1, inputTokens: 2524, outputTokens: 319, replayedSteps: 4, costUsd: 0 }]);
+    const only = testUsage([[replayed(4)]])!;
+    assert.deepEqual(only.models, [{ name: NAME, calls: 0, inputTokens: 0, outputTokens: 0, replayedSteps: 1 }]);
+    assert.match(formatTestUsage(only), /nemotron-3\.5-super-vl:free \(replayed\)$/);
+  });
+
+  test('a missed cache entry does not count its recording model; a run merges its tests', () => {
+    const other = { provider: 'openai', model: 'old' };
+    const u = testUsage([[live(1, 10, 1, { cache: { mode: 'missed', reason: 'gap', replayedActions: 1, totalActions: 2, recordedBy: other } })]])!;
+    assert.deepEqual(u.models.map((m) => m.name), [NAME]);
+    const run = runUsage({}, [u, testUsage([[replayed(4)]])!]);
+    assert.deepEqual(run.models.map((m) => [m.name, m.calls, m.replayedSteps]), [[NAME, 1, 1]]);
+  });
+
+  test('calls without a model block are listed, so the models add up to the calls', () => {
+    const u = testUsage([[agentStep(), agentStep({ model: undefined })]])!;
+    assert.deepEqual(u.models.map((m) => [m.name, m.calls, m.costUsd]), [['(model not reported)', 2, undefined], ['anthropic/claude-x', 2, 0.0042]]);
+    assert.equal(u.modelCalls, 4);
+  });
+
+  test('an unreadable call count is a call: the model has no partial cost and is not "replayed"', () => {
+    const { estimatedCostUsd: _c, ...noCost } = agentStep().model;
+    const broken = agentStep({ metrics: {}, model: { ...noCost, calls: 'x' } });
+    assert.equal(testUsage([[agentStep(), broken]])!.models[0]!.costUsd, undefined);
+    assert.equal(testUsage([[broken]])!.models[0]!.calls, 1);
+  });
+
+  test('only the model with upper-bound tokens is marked', () => {
+    const u = testUsage([[agentStep(), agentStep({ model: { ...agentStep().model, model: 'b', tokenAccounting: 'adapter-upper-bound' } })]])!;
+    assert.deepEqual(u.models.map((m) => [m.name, m.upperBound]), [['anthropic/b', true], ['anthropic/claude-x', undefined]]);
+  });
+
+  test('ACP agents are marked by step version, judgment provider and recording; others are not', () => {
+    const acpOf = (model: Record<string, unknown>): unknown => testUsage([[agentStep({ model: { ...agentStep().model, ...model } })]])!.models[0]!.acp;
+    const claude = '@agentclientprotocol/claude-agent-acp';
+    assert.equal(acpOf({ provider: claude, model: 'sonnet', adapterVersion: 'executor/claude-code@1' }), true); // live block
+    assert.equal(acpOf({ provider: claude, model: 'sonnet', adapterVersion: 'executor/1' }), true);
+    assert.equal(acpOf({ provider: 'codex', adapterVersion: 'executor/codex@1' }), true);
+    assert.equal(acpOf({ provider: 'some-agent', adapterVersion: 'executor/acp@1' }), true);
+    assert.equal(acpOf({ adapterVersion: 'executor/e2e-default-agent@2' }), undefined); // e2e's own agent
+    assert.equal(acpOf({ adapterVersion: 'ai-sdk/0.26.0' }), undefined);
+    assert.equal(acpOf({ adapterVersion: 'executor/acp-like@1' }), undefined);
+    const recorded = testUsage([[replayed(1, { cache: { mode: 'self-finalized', replayedActions: 1, totalActions: 1, recordedBy: { provider: claude, model: 'sonnet' } } })]])!;
+    assert.equal(recorded.models[0]!.acp, true);
+    assert.match(formatTestUsage(recorded), /claude-agent-acp\/sonnet \(ACP\) \(replayed\)$/);
+  });
+
+  test('a name is one line and capped', () => {
+    const u = testUsage([[agentStep({ model: { ...agentStep().model, provider: 'a\nb', model: 'x'.repeat(500) } })]])!;
+    assert.equal(u.models[0]!.name.length, 200);
+    assert.ok(u.models[0]!.name.startsWith('a b/x'));
+  });
+});
+
 describe('usage edge cases (SYNTHETIC steps)', () => {
   const metrics = (modelCalls: unknown) => ({ modelCalls, actionSteps: 1, observationBytes: 1, contextBytes: 1, ledgerBytes: 1 });
 
@@ -207,10 +283,10 @@ describe('usage edge cases (SYNTHETIC steps)', () => {
     }
   });
 
-  test('models are listed once each, sorted; a model without a provider is not named', () => {
+  test('models are listed once each, sorted; one without a provider is listed as not reported', () => {
     const named = (provider: unknown, model: unknown) => agentStep({ model: { ...agentStep().model, provider, model } });
     const u = testUsage([[named('openai', 'b'), named('anthropic', 'a'), named('openai', 'b')], [named(undefined, 'c')]])!;
-    assert.deepEqual(u.models, ['anthropic/a', 'openai/b']);
+    assert.deepEqual(u.models.map((m) => [m.name, m.calls]), [['(model not reported)', 2], ['anthropic/a', 2], ['openai/b', 4]]);
     assert.equal(u.agentSteps, 4);
   });
 
@@ -224,7 +300,7 @@ describe('usage edge cases (SYNTHETIC steps)', () => {
     const noCost = testUsage([[agentStep({ model: undefined })]])!;
 
     test('no run.usage block and no agent tests → zeros, no totals, no cost', () => {
-      assert.deepEqual({ ...runUsage({}, []) }, { modelCalls: 0, inputTokens: 0, outputTokens: 0, upperBound: false, incomplete: false });
+      assert.deepEqual({ ...runUsage({}, []) }, { modelCalls: 0, inputTokens: 0, outputTokens: 0, upperBound: false, incomplete: false, models: [] });
     });
 
     test('run totals are copied only when they are non-negative integers', () => {

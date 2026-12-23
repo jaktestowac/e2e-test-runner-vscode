@@ -2,8 +2,10 @@
 // budget checks → run lock → invocations → report mapping → ledger entry and run.json. The extension's
 // run handler and the agent service both drive it; everything user-facing goes through SessionPorts.
 import { join } from 'node:path';
+import { addModelsToReport } from '../artifacts/reportModels.ts';
 import { OutputLog, defaultRedaction } from '../artifacts/outputLog.ts';
 import type { LockHolder, RunLocks } from '../artifacts/runLock.ts';
+import { readSource } from '../artifacts/readSource.ts';
 import { newRunId, runDir as runDirOf, runOutputDir } from '../artifacts/runPaths.ts';
 import { ledgerLabel, ledgerResult, ledgerUsage, type LedgerResult, type LedgerRun } from '../history/ledger.ts';
 import { writeRunFile } from '../history/runFiles.ts';
@@ -17,6 +19,7 @@ import { combineRunUsage } from '../stats/usageStore.ts';
 import { formatRunUsage, formatTestUsage } from '../stats/usageFormat.ts';
 import type { RunProfileProvider } from './profiles.ts';
 import { LineSplitter, ResultDirWatcher, matchListLine, prefixIndex } from './progress.ts';
+import { placeFromSource } from './failurePlace.ts';
 import { mapRun, type MappedResult } from './resultMapper.ts';
 import type { EvidenceRecord, OwnedRun } from './runHistory.ts';
 import { planRun, type Invocation, type Plan, type PlanContext } from './selectionPlanner.ts';
@@ -290,6 +293,14 @@ class Session {
       output.write(runDir, defaultRedaction([context.rootPath]));
     }
     this.report(exec, invocation, runId, runDir, outcome);
+    // VSF-061: before the run ends, so the root .e2e copy (VSF-056) is made from the finished page.
+    if (outcome.report) {
+      try {
+        if (await addModelsToReport(context.rootPath, runId, outcome.report.usage)) ports.log.info(`run ${runId}: models added to the HTML report`);
+      } catch (e) {
+        ports.log.warn(`run ${runId}: could not add the models to the HTML report: ${errorMessage(e)}`);
+      }
+    }
   }
 
   /** A failure to start e2e (missing Node, permissions) becomes an explained error, not a stuck run. */
@@ -333,9 +344,15 @@ class Session {
     }
     for (const a of mapped.anomalies) ports.log.warn(`run ${runId}: ${a}`);
     const reported = new Map((outcome.report?.results ?? []).map((r) => [toVariant(r.frameworkId), r]));
+    const sources = new Map<string, string | undefined>();
+    const readTest = (file: string): string | undefined => {
+      if (!sources.has(file)) sources.set(file, readSource(input.context.rootPath, file));
+      return sources.get(file);
+    };
     for (const [id, result] of mapped.byVariant) {
-      ports.result(id, result);
       const v = this.byId.get(id);
+      const place = v && !result.failedAt && (result.state === 'failed' || result.state === 'errored') ? placeFromSource(v.file, v.source?.line, reported.get(id)?.failedStep, readTest) : undefined;
+      ports.result(id, place ? { ...result, failedAt: place } : result);
       const fallback = cancelled && result.state === 'skipped' ? 'interrupted' : result.state;
       exec.ledger[id] = ledgerResult(v ? ledgerLabel(v) : id, v?.file, runId, fallback, reported.get(id));
     }

@@ -47,7 +47,7 @@ export const anyObject: JsonSchema = { type: 'object' };
 
 export const variantRef = (extra: Record<string, JsonSchema> = {}, required: readonly string[] = []): JsonSchema =>
   out({ variantId: s, label: s, file: s, line: i, ...extra }, ['variantId', 'label', ...required]);
-export const usage = out({ modelCalls: i, tokens: i, costUsd: n, upperBound: b }, ['modelCalls', 'tokens', 'upperBound']);
+export const usage = out({ modelCalls: i, tokens: i, costUsd: n, upperBound: b, models: arr(s) }, ['modelCalls', 'tokens', 'upperBound']);
 export const summary = out({ total: i, passed: i, failed: i, flaky: i, skipped: i, errored: i, durationMs: n }, ['total', 'passed', 'failed', 'flaky', 'skipped', 'errored', 'durationMs']);
 export const status: JsonSchema = { type: 'string', enum: ['finished', 'cancelled', 'running'] };
 export const source: JsonSchema = { type: 'string', enum: ['vscode', 'agent'] };

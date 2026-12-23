@@ -2,8 +2,10 @@
 // failed, how targets, agents and tags did, and why tests were skipped. Pure. They exist only while the
 // run folder does; the ledger gives the verdicts (one rule: `outcomeOf`), the report gives the grouping.
 import { outcomeOf, type LedgerResult, type OutcomeKey } from '../history/ledger.ts';
-import type { NormalizedResult, RunInfo } from '../model/results.ts';
+import { callsText, modelLabel } from '../model/modelUsage.ts';
+import type { ModelUsage, NormalizedResult, RunInfo } from '../model/results.ts';
 import type { VariantId } from '../model/types.ts';
+import { formatUsd } from '../stats/usageFormat.ts';
 import { OUTCOMES, plural, rankChart, when } from './charts.ts';
 import { cell, formatMs, span, verdictGlyph, type Block, type ChartBlock, type Span } from './doc.ts';
 
@@ -58,6 +60,26 @@ export function runDetailsTable(infos: readonly RunInfo[]): Block | undefined {
   );
   if (rows.length === 0) return undefined;
   return { type: 'table', caption: 'Run details from the report', columns: ['Run details', 'Value'], numeric: [], rows: rows.map(([k, v]) => [cell(span(k, { tone: 'muted' })), cell(span(v))]) };
+}
+
+/** One row per model of the run (VSF-061); undefined when none is known. */
+export function modelsTable(models: readonly ModelUsage[]): Block | undefined {
+  if (models.length === 0) return undefined;
+  const tokens = (m: ModelUsage, x: number): string => (m.calls === 0 ? '—' : `${m.upperBound ? '≤' : ''}${x.toLocaleString('en-US')}`);
+  return {
+    type: 'table',
+    caption: 'Models used in this run; replayed steps come from a recording the model made earlier, without a call',
+    columns: ['Model', 'Calls', 'Input tokens', 'Output tokens', 'Replayed steps', 'Cost'],
+    numeric: [1, 2, 3, 4, 5],
+    rows: models.map((m) => [
+      cell(span(modelLabel(m), { code: true })),
+      cell(span(m.acp ? callsText(m) : m.calls.toLocaleString('en-US'))),
+      cell(span(tokens(m, m.inputTokens))),
+      cell(span(tokens(m, m.outputTokens))),
+      cell(span(m.replayedSteps.toLocaleString('en-US'))),
+      cell(span(m.calls === 0 ? '—' : formatUsd(m.costUsd))),
+    ]),
+  };
 }
 
 /**

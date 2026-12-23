@@ -37,6 +37,7 @@ import { createTestApi, type ExtensionApiForTests } from './testApi.ts';
 import { ContinuousRuns } from './testing/continuousRun.ts';
 import { DiscoveryCoordinator } from './testing/discoveryCoordinator.ts';
 import { HistoryStore } from './testing/historyStore.ts';
+import { variantBelongsTo } from './model/ids.ts';
 import { buildIndex, type IndexEntry } from './testing/intent.ts';
 import { ListingCache } from './testing/listingCache.ts';
 import { PROFILES } from './testing/profiles.ts';
@@ -346,6 +347,7 @@ export function activate(context: vscode.ExtensionContext): ExtensionApiForTests
     vscode.commands.registerCommand(COMMANDS.openReport, (arg?: unknown) => hist.openReport(runIdOf(arg))),
     vscode.commands.registerCommand(COMMANDS.compareRuns, () => hist.compareRuns()),
     vscode.commands.registerCommand(COMMANDS.compareWithPrevious, (arg?: unknown) => hist.compareWithPrevious(runIdOf(arg))),
+    vscode.commands.registerCommand(COMMANDS.showModels, (projectId?: unknown) => hist.showModels(typeof projectId === 'string' ? projectId : undefined)),
     vscode.commands.registerCommand(COMMANDS.showInsights, (projectId?: unknown) => hist.showInsights(typeof projectId === 'string' ? projectId : undefined)),
     vscode.commands.registerCommand(COMMANDS.clearHistory, () => hist.clearHistory()),
     vscode.commands.registerCommand(COMMANDS.refreshHistory, () => onLedger()),
@@ -536,7 +538,7 @@ export function activate(context: vscode.ExtensionContext): ExtensionApiForTests
   // The history tree may be drawn before the projects are known; recheck its HTML report buttons then.
   void ready.then(refreshHtmlButtons);
   // VSF-050: agent runs shown live in the Test Explorer (from their progress files), after the first discovery.
-  context.subscriptions.push(createAgentRunMirror({ controller, output, ready, onState: (id, s) => void agentRunStates.set(id, [...(agentRunStates.get(id) ?? []), s]) }));
+  context.subscriptions.push(createAgentRunMirror({ controller, output, ready, rootOf: (id) => registry.all().find((p) => variantBelongsTo(id, p.info.id))?.info.rootPath, onState: (id, s) => void agentRunStates.set(id, [...(agentRunStates.get(id) ?? []), s]) }));
 
   if (context.extensionMode !== vscode.ExtensionMode.Test) return undefined;
   return createTestApi({

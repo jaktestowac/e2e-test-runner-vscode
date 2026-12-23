@@ -144,6 +144,7 @@ export function createPanelController(deps: PanelControllerDeps) {
           manageTrust: () => vscode.commands.executeCommand('workbench.trust.manage'),
           pinConfigs: () => deps.pinConfigs(),
           resetUsage: () => (deps.usageStore.resetSession(), deps.changed()),
+          showModels: () => vscode.commands.executeCommand(COMMANDS.showModels),
           showInsights: () => vscode.commands.executeCommand(COMMANDS.showInsights),
           openReport: () => vscode.commands.executeCommand(COMMANDS.openReport),
           copyMcpConfig: () => vscode.commands.executeCommand(COMMANDS.copyMcpConfig),

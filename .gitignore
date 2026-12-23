@@ -9,3 +9,6 @@ fixture/.work/
 *.log
 .DS_Store
 NUL
+
+# Local screenshots and scratch output
+/temp/

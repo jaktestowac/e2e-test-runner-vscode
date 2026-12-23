@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <img alt="version 0.5.7" src="https://img.shields.io/badge/version-0.5.7-818cf8?style=for-the-badge">
+  <img alt="version 0.5.8" src="https://img.shields.io/badge/version-0.5.8-818cf8?style=for-the-badge">
   <img alt="VS Code 1.134+" src="https://img.shields.io/badge/VS%20Code-1.134%2B-007ACC?style=for-the-badge">
   <img alt="e2e 0.26.x" src="https://img.shields.io/badge/e2e-0.26.x-c084fc?style=for-the-badge">
   <img alt="Node 22.22.3+ or 24.8+" src="https://img.shields.io/badge/Node-22.22.3%2B%20%7C%2024.8%2B-3c873a?style=for-the-badge&logo=nodedotjs&logoColor=white">
@@ -26,7 +26,7 @@
 
 > [!NOTE]
 > Independent project, not affiliated with e2e-inc. Working name; it can change.
-> **Status:** 0.5.7, on the Visual Studio Marketplace. Verified on Windows with VS Code 1.134; macOS untested. Details: [compatibility](https://github.com/jaktestowac/e2e-test-runner-vscode/blob/main/docs/release/compatibility.md).
+> **Status:** 0.5.8, on the Visual Studio Marketplace. Verified on Windows with VS Code 1.134; macOS untested. Details: [compatibility](https://github.com/jaktestowac/e2e-test-runner-vscode/blob/main/docs/release/compatibility.md).
 
 ## ◆ What is e2e?
 
@@ -182,7 +182,15 @@ Every control is backed by a setting or a command, so nothing is panel-only. In 
 
 ### Model usage and cost
 
-After each run, Test Results and the output channel show the model calls, tokens and e2e's estimated cost. Each agent-backed test shows its own usage and how many agent steps were replayed vs. live. Values come only from e2e's report; when e2e reports no cost, it shows as _unknown_, never 0. (Checked against e2e's report schema; not yet against a live model run.)
+After each run, Test Results and the output channel show the model calls, tokens and e2e's estimated cost. Each agent-backed test shows its own usage and how many agent steps were replayed vs. live. Values come only from e2e's report; when e2e reports no cost, it shows as _unknown_, never 0.
+
+**Models.** The models a run used are named as `provider/model`, with their calls, tokens and cost:
+
+- in Test Results, the **e2e Settings** panel, the run report, **Compare Runs** (when the models changed) and **Show Test Insights**;
+- at the top of e2e's HTML report. After a run, the extension adds a short **Models used in this run** block to the page in the run's folder, and so to its copy in `.e2e/`. Pages written by `npx e2e run` in a terminal are not changed;
+- in **Show Model Summary**: every model over the recorded runs of a project, with its runs, calls, tokens, cost, pass rate and last use, the results of each test per model, and the models of each run.
+
+A step replayed from e2e's cache calls no model. It is listed under the model that recorded it, marked _replayed_. Models of coding agents (`claudeCode()`, `codex()` or `acp()` from `@e2e-dev/acp`) are marked **(ACP)** and show _turns_ instead of calls: the protocol reports each prompt turn as one call, however many model requests it took. An `acp()` agent with a custom `name` cannot be recognized and is not marked. Runs recorded before this version name no models, except in their run report while the run folder exists.
 
 ### Run history, reports and comparison
 
@@ -195,7 +203,7 @@ Each run started from VS Code is recorded and can be opened again later. See [Ru
 - Expand a run to see its failed and flaky tests.
 - Hover a run for **Open Run Report** and **Compare with Previous Run**. Both are also on its right-click menu.
 - A run whose folder holds e2e's HTML report (`htmlReporter()` from `@e2e-dev/html-reporter` in your config) also gets a globe button, **Open This Run's HTML Report in Browser**. It opens that run's page; with several invocations, the last one's. The button goes away once **Clean Old Runs** removes the folder.
-- The view's title bar has **Show Test Insights**, **Compare Runs** and **Refresh**. **Clear Run History** is in its "…" menu.
+- The view's title bar has **Show Test Insights**, **Compare Runs** and **Refresh**. **Show Model Summary** and **Clear Run History** are in its "…" menu.
 
 **Run report**
 
@@ -204,7 +212,8 @@ Each run started from VS Code is recorded and can be opened again later. See [Ru
 - While the run folder exists, also from e2e's report: wall time, **Run details** (start, e2e version, system, browser, git branch and commit, targets), a **Breakdown** (failures by error code and phase; outcomes by target, agent and tag) and **Skipped tests** with e2e's cause and reason.
 - Links to compare with the previous run, to reveal each run folder and to open e2e's own output (`output.log`).
 - **Failures and flaky tests**: e2e's error message for each one, an expected/actual block for assertions, and the attempts of flaky tests (for example _failed → passed_). Each has **Reveal in Test Explorer**, **Go to source** and **Open trace**.
-- **All results**: every test with its verdict, duration, attempts and cost.
+- **Models**: calls, tokens, replayed steps and cost of each model the run used.
+- **All results**: every test with its verdict, duration, attempts, cost and models.
 - **Open trace** opens the trace view: a step timeline (replayed or live agent steps included), the failure screenshot and links to the source line. _Open as Markdown_ shows the raw `trace.md`.
 
 **Compare runs**
@@ -262,6 +271,7 @@ All commands are in the Command Palette under **e2e:**.
 | Open HTML Report in Browser                     | Opens e2e's HTML report (`.e2e/index.html` or `.e2e/report.html`, written by `htmlReporter()` from `@e2e-dev/html-reporter`) in the system browser; with several projects, asks which one. Trusted workspaces only                    |
 | Compare Runs                                    | Two runs of a project side by side: new failures, fixed, still failing, added, removed, slower, faster, cost changes. _Compare with Previous Run_ is on each run in the history view                                                |
 | Show Test Insights                              | From recorded runs only: trend charts per run (outcomes, pass rate, test time, model cost), flaky tests, tests slower than usual, slowest tests, model cost per test over time                                                     |
+| Show Model Summary                              | From recorded runs only: each model with its runs, calls, tokens, cost, replayed steps and pass rate, results of each test per model, and the models of each run |
 | Clear Run History                               | Forgets recorded runs (run folders on disk stay; use Clean Old Runs for those)                                                                                                                                                      |
 | Copy Equivalent CLI Command                     | Copies the exact `npx e2e run …` for a test, file or project (right-click menu)                                                                                                                                                     |
 | Continuous run                                  | The **Run** profile supports VS Code's continuous run (the eye icon / _Run Tests Continuously_): the selected tests rerun after each relevant save, once the changed project has been re-listed                                     |
@@ -302,7 +312,7 @@ With e2e's HTML reporter (`htmlReporter()` from `@e2e-dev/html-reporter`), each 
 
 - **e2e versions:** only 0.26.x is supported; a new e2e minor needs an extension update.
 - **macOS** is untested.
-- **Model usage and cost** are read from e2e's report; checked against e2e's report schema, not yet against a live model run. Missing cost shows as _unknown_.
+- **Model usage and cost** are read from e2e's report; checked against e2e's report schema and reports of live runs with e2e 0.26.0. Missing cost shows as _unknown_.
 - **Live progress** shows when each test starts; pass/fail appears when the run's report is read at the end.
 - **Debugging** runs one worker (`--workers 1`).
 - **Continuous run** is available on the Run profile only (not Headed, Strict, Live or Debug). Agent tests may call a model on every rerun when the replay cache misses.

@@ -75,6 +75,18 @@ export function lastRunPage(projectRoot: string, folderIds: readonly string[]): 
   return undefined;
 }
 
+/** Writes `target` (in `dir`): a new, unique temp file ('wx' never writes through a planted file or link), then one rename. */
+export async function replacePage(dir: string, target: string, html: string): Promise<void> {
+  const tmp = join(dir, `.${basename(target)}.${randomBytes(6).toString('hex')}.tmp`);
+  try {
+    await writeFile(tmp, html, { flag: 'wx' });
+    await rename(tmp, target);
+  } catch (err) {
+    await rm(tmp, { force: true });
+    throw err;
+  }
+}
+
 export type RootReportOutcome = { copied: string; from: string } | { skipped: string; quiet?: true };
 
 /**
@@ -97,15 +109,7 @@ export async function updateRootReport(projectRoot: string, folderIds: readonly 
   }
   const html = rebaseReportPage(await readFile(page.path, 'utf8'), dirname(page.path), e2eDir);
   if (html === undefined) return { skipped: `${page.path} holds no report data the extension can read` };
-  // A new, unique temp file ('wx' never writes through a planted file or link), then one rename.
-  const tmp = join(e2eDir, `.${basename(target)}.${randomBytes(6).toString('hex')}.tmp`);
-  try {
-    await writeFile(tmp, html, { flag: 'wx' });
-    await rename(tmp, target);
-  } catch (err) {
-    await rm(tmp, { force: true });
-    throw err;
-  }
+  await replacePage(e2eDir, target, html);
   return { copied: target, from: page.path };
 }
 

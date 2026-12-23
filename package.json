@@ -2,7 +2,7 @@
   "name": "e2e-test-runner",
   "displayName": "e2e Test Runner for VS Code",
   "description": "Run and debug e2e tests from the VS Code Testing view.",
-  "version": "0.5.7",
+  "version": "0.5.8",
   "publisher": "jaktestowac-pl",
   "license": "Apache-2.0",
   "author": "Freudenberger",
@@ -176,6 +176,12 @@
         "icon": "$(graph)"
       },
       {
+        "command": "e2eRunner.showModels",
+        "title": "Show Model Summary",
+        "category": "e2e",
+        "icon": "$(hubot)"
+      },
+      {
         "command": "e2eRunner.clearHistory",
         "title": "Clear Run History",
         "category": "e2e",
@@ -290,6 +296,11 @@
           "command": "e2eRunner.refreshHistory",
           "when": "view == e2eRunner.historyView",
           "group": "navigation@3"
+        },
+        {
+          "command": "e2eRunner.showModels",
+          "when": "view == e2eRunner.historyView",
+          "group": "e2e@0"
         },
         {
           "command": "e2eRunner.clearHistory",

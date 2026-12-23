@@ -2,7 +2,7 @@
 // Rules: the report is authoritative; unknown never passes; a missing result is an error unless the
 // run was cancelled; "interrupted" with a run-level error (e.g. MODEL_UNAVAILABLE) is that error,
 // not a user cancellation (ADR 0001, SPIKE-07); results for unplanned variants are anomalies.
-import type { NormalizedResult, NormalizedRun } from '../model/results.ts';
+import type { NormalizedResult, NormalizedRun, SourceRef } from '../model/results.ts';
 import type { VariantId } from '../model/types.ts';
 
 export type NativeState = 'passed' | 'failed' | 'errored' | 'skipped';
@@ -16,6 +16,8 @@ export interface MappedResult {
   /** Extra line for the test output (retry history, flaky, skip reason). */
   note?: string;
   artifacts: string[];
+  /** Where the failing step is (project-relative, 1-based); absent = shown at the test's declaration. */
+  failedAt?: SourceRef;
 }
 
 export interface MappedRun {
@@ -45,6 +47,7 @@ function one(r: NormalizedResult, runError: string | undefined): MappedResult {
   if (r.durationMs !== undefined) base.durationMs = r.durationMs;
   const note = attemptsNote(r);
   if (note) base.note = note;
+  if (r.failedAt && (r.verdict === 'failed' || r.verdict === 'timed-out' || r.verdict === 'errored')) base.failedAt = r.failedAt;
   const msg = r.errorCode && r.message ? `${r.errorCode}: ${r.message}` : (r.message ?? r.errorCode);
   switch (r.verdict) {
     case 'passed':

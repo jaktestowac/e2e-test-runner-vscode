@@ -1,6 +1,7 @@
 // Model usage for the settings panel (FR-15 "Model usage", FR-14 rules). No vscode imports.
 // Fed with the same parsed RunUsage/TestUsage as the run summary — no second parser. Missing cost is
 // unknown, never 0; once a run with model calls has unknown cost, the session total is unknown too.
+import { mergeModels } from '../model/modelUsage.ts';
 import type { RunUsage, TestUsage } from '../model/results.ts';
 
 export interface TestCost {
@@ -41,6 +42,7 @@ export function combineRunUsage(parts: readonly RunUsage[]): RunUsage {
     outputTokens: parts.reduce((n, p) => n + p.outputTokens, 0),
     upperBound: parts.some((p) => p.upperBound),
     incomplete: parts.some((p) => p.incomplete),
+    models: mergeModels(parts.map((p) => p.models)),
   };
   const modelTokens = sum((p) => p.modelTokens);
   if (modelTokens !== undefined) out.modelTokens = modelTokens;

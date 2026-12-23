@@ -25,6 +25,8 @@ export interface Usage {
   /** Absent = unknown, never 0. */
   costUsd?: number;
   upperBound: boolean;
+  /** "provider/model" names, called or replayed from their recordings; absent = not recorded. */
+  models?: string[];
 }
 
 export interface VariantRef {

@@ -5,7 +5,7 @@
 // - Unknown statuses become 'unknown', never 'passed'.
 import { isAbsolute, resolve } from 'node:path';
 import { isStrictlyInside } from '../../../model/paths.ts';
-import type { ArtifactRef, AttemptSummary, AttemptTiming, NormalizedResult, StepTime, NormalizedRun, RunError, RunInfo, SourceRef, Verdict } from '../../../model/results.ts';
+import type { ArtifactRef, AttemptSummary, AttemptTiming, FailedStep, NormalizedResult, StepTime, NormalizedRun, RunError, RunInfo, SourceRef, Verdict } from '../../../model/results.ts';
 import { ContractError } from './listContract.ts';
 import { runUsage, testUsage } from './usageContract.ts';
 
@@ -81,6 +81,19 @@ function failedStepSource(deciding: Json | undefined, stepLists: readonly unknow
   for (const steps of [...stepLists].reverse()) {
     const hit = attemptFailedAt(steps, undefined);
     if (hit) return hit;
+  }
+  return undefined;
+}
+
+/** The innermost failed step with an error, by name: for reports whose step sources are "unknown" (Windows). */
+function failedStepName(steps: unknown[]): FailedStep | undefined {
+  for (const s of steps) {
+    if (!isObject(s)) continue;
+    const nested = failedStepName(arr(s['steps']));
+    if (nested) return nested;
+    const api = str(s['api']);
+    const text = str(s['label']);
+    if (api && text && isObject(s['error']) && FAILED_STEP.has(str(s['status']) ?? '')) return { api, label: text };
   }
   return undefined;
 }
@@ -252,6 +265,10 @@ export function parseReport(text: string, outputDir: string): NormalizedRun {
     if (result.verdict !== 'passed' && result.verdict !== 'skipped') {
       const failedAt = failedStepSource(deciding, stepLists);
       if (failedAt) result.failedAt = failedAt;
+      else {
+        const failedStep = failedStepName(deciding ? arr(deciding['steps']) : (stepLists.at(-1) ?? []));
+        if (failedStep) result.failedStep = failedStep;
+      }
     }
     const skip = isObject(raw['skip']) ? raw['skip'] : undefined;
     if (str(skip?.['reason'])) result.skipReason = str(skip?.['reason'])!;

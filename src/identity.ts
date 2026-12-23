@@ -34,6 +34,7 @@ export const COMMANDS = {
   compareRuns: commandId('compareRuns'),
   compareWithPrevious: commandId('compareWithPrevious'),
   showInsights: commandId('showInsights'),
+  showModels: commandId('showModels'),
   clearHistory: commandId('clearHistory'),
   refreshHistory: commandId('refreshHistory'),
   revealTest: commandId('revealTest'),

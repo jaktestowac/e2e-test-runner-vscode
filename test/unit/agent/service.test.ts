@@ -5,7 +5,7 @@ import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSy
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, describe, test } from 'node:test';
-import { AgentService } from '../../../src/agent/service.ts';
+import { AgentService, resultUsage } from '../../../src/agent/service.ts';
 import { readAgentSettings } from '../../../src/agent/settingsFile.ts';
 import { AgentError } from '../../../src/agent/types.ts';
 import { runDir } from '../../../src/artifacts/runPaths.ts';
@@ -182,6 +182,13 @@ describe('agent service (read-only tools)', () => {
     // Windows capture: no step source, so the location is the declaration and a note says why (VSF-040).
     assert.deepEqual([d.location?.from, d.location?.line, d.declaration?.line], ['declaration', 10, 10]);
     assert.equal(typeof d.attempts, 'number');
+  });
+
+  test('usage of a result names its models, also when every step was replayed (VSF-061)', () => {
+    const r = { label: 'x', verdict: 'failed' as const, attempts: 1, folder: RUN1 };
+    assert.deepEqual(resultUsage({ ...r, modelCalls: 0, tokens: 0, models: ['p/m'] }), { modelCalls: 0, tokens: 0, upperBound: false, models: ['p/m'] });
+    assert.deepEqual(resultUsage({ ...r, modelCalls: 2, tokens: 9, costUsd: 1, models: ['p/m'] }), { modelCalls: 2, tokens: 9, upperBound: false, costUsd: 1, models: ['p/m'] });
+    assert.equal(resultUsage(r), undefined);
   });
 
   test('list_tests shows the last verdict and that no model was used', async () => {

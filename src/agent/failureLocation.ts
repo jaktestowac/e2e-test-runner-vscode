@@ -2,9 +2,8 @@
 // where the test is declared, whether that place is in the test's own file, and optionally the source
 // lines around it. e2e 0.26 gives no stack frames, so a helper's call site in the test is not known.
 // Paths stay project-relative and inside the project root; source is read only from there.
-import { closeSync, constants, fstatSync, openSync, readSync } from 'node:fs';
 import { isAbsolute, resolve } from 'node:path';
-import { ownedPath } from '../artifacts/evidence.ts';
+import { readSource } from '../artifacts/readSource.ts';
 import { isStrictlyInside } from '../model/paths.ts';
 import type { NormalizedResult, SourceRef } from '../model/results.ts';
 import { clip } from './core.ts';
@@ -34,35 +33,11 @@ export interface LocationView {
 }
 
 export const MAX_SOURCE_LINES = 30;
-const SOURCE_CAP = 1_000_000;
 
 /** A report place as a project-relative path inside the root, or undefined. */
 function inside(root: string, ref: SourceRef | undefined): SourceRef | undefined {
   if (!ref || isAbsolute(ref.file) || /^[A-Za-z]:/.test(ref.file)) return undefined;
   return isStrictlyInside(resolve(root), resolve(root, ref.file)) ? ref : undefined;
-}
-
-/** Source code only: a report path naming `.env` or `.git/config` is never read back to the client. */
-const SOURCE_FILE = /\.(?:[cm]?[jt]sx?)$/i;
-
-function readSource(path: string): string | undefined {
-  let fd: number | undefined;
-  try {
-    // O_NONBLOCK: a FIFO named by the report must not block the server; then only regular files.
-    fd = openSync(path, constants.O_RDONLY | (constants.O_NOFOLLOW ?? 0) | (constants.O_NONBLOCK ?? 0));
-    const st = fstatSync(fd);
-    if (!st.isFile()) return undefined;
-    const size = st.size;
-    if (size > SOURCE_CAP) return undefined;
-    const buf = Buffer.alloc(size);
-    let n = 0;
-    for (let got = 1; got > 0 && n < size; n += got) got = readSync(fd, buf, n, size - n, n);
-    return buf.subarray(0, n).toString('utf8');
-  } catch {
-    return undefined;
-  } finally {
-    if (fd !== undefined) closeSync(fd);
-  }
 }
 
 /**
@@ -93,8 +68,7 @@ export function failureLocation(root: string, reported: NormalizedResult, testFi
 
   if (sourceLines !== undefined) {
     const count = Math.max(1, Math.min(MAX_SOURCE_LINES, Math.floor(sourceLines)));
-    const abs = resolve(root, place.file);
-    const text = SOURCE_FILE.test(place.file) && ownedPath(root, abs) ? readSource(abs) : undefined;
+    const text = readSource(root, place.file);
     if (text === undefined) notes.push(`${place.file} was not read (only .js/.ts source files inside the project, under 1 MB, not links)`);
     else {
       const lines = text.split(/\r\n|\r|\n/);

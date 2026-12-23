@@ -315,6 +315,8 @@ export const tests = {
     await vscode.commands.executeCommand('e2eRunner.showInsights', last.projectId);
     const ins = await until(() => e.docFor(`insights:${last.projectId}`), 'the insights view');
     assert.ok(ins.doc.blocks.some((b) => b.type === 'table' && b.caption.startsWith('Flaky tests')), 'no flaky table');
+    await vscode.commands.executeCommand('e2eRunner.showModels', last.projectId);
+    await until(() => e.docFor(`models:${last.projectId}`), 'the model summary view');
     const flakyLeaf = [...e.findItem((i) => i.label === 'is flaky' && i.children.size === 2).children].map(([, c]) => c).find((c) => c.label === 'wide');
     await until(() => flakyLeaf.tags.some((t) => t.id === 'flaky'), 'the flaky tag on "is flaky" [wide]');
   },

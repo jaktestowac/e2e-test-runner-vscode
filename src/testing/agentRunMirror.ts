@@ -14,6 +14,8 @@ const GLOB = `**/.e2e/vscode-runs/${PROGRESS_DIR}/*.jsonl`;
 export interface AgentRunMirrorDeps {
   controller: vscode.TestController;
   output: { info(msg: string): void };
+  /** Root folder of the project a test belongs to. */
+  rootOf(id: VariantId): string | undefined;
   /** Every state applied to a test (enqueued, started, passed, …); the host tests read it. */
   onState?: (id: VariantId, state: string) => void;
   /** The first discovery: files found at startup are read after it, so their tests are known. */
@@ -58,8 +60,8 @@ export function createAgentRunMirror(deps: AgentRunMirrorDeps): vscode.Disposabl
           if (r.note) run.appendOutput(crlf(`${it.label}: ${r.note}\n`), undefined, it);
           if (r.state === 'passed') run.passed(it, r.durationMs);
           else if (r.state === 'skipped') run.skipped(it);
-          else if (r.state === 'failed') run.failed(it, resultMessage(r), r.durationMs);
-          else run.errored(it, resultMessage(r), r.durationMs);
+          else if (r.state === 'failed') run.failed(it, resultMessage(r, deps.rootOf(id)), r.durationMs);
+          else run.errored(it, resultMessage(r, deps.rootOf(id)), r.durationMs);
         },
         note: (text) => run.appendOutput(crlf(text)),
         end: () => run.end(),

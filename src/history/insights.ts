@@ -214,6 +214,8 @@ export interface CostSeries {
   /** Sum of known costs. */
   knownUsd: number;
   unknownPoints: number;
+  /** Every model the stored runs name for this test, sorted (none in runs from before VSF-061). */
+  models: string[];
 }
 
 /** Tests that used a model, with their cost per run (oldest first), most expensive first. */
@@ -222,7 +224,7 @@ export function costSeries(runs: readonly LedgerRun[], limit = 15): CostSeries[]
   for (const run of runs) {
     for (const [id, r] of Object.entries(run.results)) {
       if ((r.modelCalls ?? 0) === 0 && (r.tokens ?? 0) === 0 && r.costUsd === undefined) continue;
-      const s = byId.get(id) ?? { variantId: id, label: r.label, points: [], knownUsd: 0, unknownPoints: 0 };
+      const s = byId.get(id) ?? { variantId: id, label: r.label, points: [], knownUsd: 0, unknownPoints: 0, models: [] };
       const p: CostPoint = { at: run.at, runId: run.id, tokens: r.tokens ?? 0, modelCalls: r.modelCalls ?? 0 };
       if (r.costUsd !== undefined) {
         p.costUsd = r.costUsd;
@@ -230,6 +232,7 @@ export function costSeries(runs: readonly LedgerRun[], limit = 15): CostSeries[]
       } else s.unknownPoints++;
       s.label = r.label;
       s.points.push(p);
+      s.models = [...new Set([...s.models, ...(r.models ?? [])])].sort();
       byId.set(id, s);
     }
   }

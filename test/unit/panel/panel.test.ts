@@ -87,7 +87,7 @@ describe('agentServerStatus', () => {
 });
 
 describe('combineRunUsage', () => {
-  const ru = (over: Partial<RunUsage>): RunUsage => ({ modelCalls: 0, inputTokens: 0, outputTokens: 0, upperBound: false, incomplete: false, ...over });
+  const ru = (over: Partial<RunUsage>): RunUsage => ({ modelCalls: 0, inputTokens: 0, outputTokens: 0, upperBound: false, incomplete: false, models: [], ...over });
   test('sums batches; cost only when every batch has it', () => {
     const both = combineRunUsage([ru({ modelCalls: 1, inputTokens: 10, modelTokens: 11, costUsd: 0.01 }), ru({ modelCalls: 2, inputTokens: 20, modelTokens: 22, costUsd: 0.02 })]);
     assert.equal(both.modelCalls, 3);
@@ -100,7 +100,7 @@ describe('combineRunUsage', () => {
 
 describe('UsageStore', () => {
   const tu = (over: Partial<TestUsage>): TestUsage => ({ agentSteps: 1, replayedSteps: 0, liveSteps: 1, modelCalls: 1, inputTokens: 100, outputTokens: 10, cacheReadTokens: 0, cacheWriteTokens: 0, upperBound: false, models: [], incomplete: false, ...over });
-  const ru = (over: Partial<RunUsage>): RunUsage => ({ modelCalls: 0, inputTokens: 0, outputTokens: 0, upperBound: false, incomplete: false, ...over });
+  const ru = (over: Partial<RunUsage>): RunUsage => ({ modelCalls: 0, inputTokens: 0, outputTokens: 0, upperBound: false, incomplete: false, models: [], ...over });
 
   test('last run per project, top tests by cost then tokens, replayed vs live', () => {
     const s = new UsageStore();

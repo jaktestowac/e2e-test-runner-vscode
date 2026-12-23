@@ -117,7 +117,10 @@ export interface Explanation {
   alternatives: Alternative[];
 }
 
-const toUsage = (u: LedgerRun['usage']): Usage | undefined => (u ? { modelCalls: u.modelCalls, tokens: u.tokens, upperBound: u.upperBound, ...(u.costUsd !== undefined ? { costUsd: u.costUsd } : {}) } : undefined);
+/** Usage of one stored result; a test whose agent steps were all replayed made no call but still names its models. */
+export const resultUsage = (r: LedgerRun['results'][string]): Usage | undefined =>
+  r.modelCalls || r.models?.length ? { modelCalls: r.modelCalls ?? 0, tokens: r.tokens ?? 0, upperBound: false, ...(r.costUsd !== undefined ? { costUsd: r.costUsd } : {}), ...(r.models ? { models: r.models } : {}) } : undefined;
+const toUsage = (u: LedgerRun['usage']): Usage | undefined => (u ? { modelCalls: u.modelCalls, tokens: u.tokens, upperBound: u.upperBound, ...(u.costUsd !== undefined ? { costUsd: u.costUsd } : {}), ...(u.models ? { models: u.models.map((m) => m.name) } : {}) } : undefined);
 
 export function profileFor(id: AgentProfileId | undefined): RunProfileProvider {
   const wanted = id ?? 'run';
@@ -561,7 +564,7 @@ export class AgentService implements AgentCore {
       .filter((x) => x.results[input.variantId])
       .slice(-10)
       .map((x) => ({ runId: x.id, at: x.at, verdict: x.results[input.variantId]!.verdict }));
-    const usage = r.modelCalls ? { modelCalls: r.modelCalls, tokens: r.tokens ?? 0, upperBound: false, ...(r.costUsd !== undefined ? { costUsd: r.costUsd } : {}) } : undefined;
+    const usage = resultUsage(r);
     const tries = reported ? attemptsOf(reported, evidence) : undefined;
     const place = reported ? failureLocation(info.rootPath, reported, r.file, input.sourceLines) : { notes: ['the run report is gone; no failure location'] };
     return {

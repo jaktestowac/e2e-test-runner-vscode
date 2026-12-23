@@ -58,7 +58,7 @@ export const SETTING_RULES = {
 } as const;
 export type PanelSettingKey = keyof typeof SETTING_RULES;
 
-export const PANEL_COMMANDS = ['refreshTests', 'doctor', 'showStats', 'cleanOldRuns', 'copyDiagnostics', 'openSettings', 'manageTrust', 'pinConfigs', 'resetUsage', 'showInsights', 'openReport', 'copyMcpConfig'] as const;
+export const PANEL_COMMANDS = ['refreshTests', 'doctor', 'showStats', 'cleanOldRuns', 'copyDiagnostics', 'openSettings', 'manageTrust', 'pinConfigs', 'resetUsage', 'showInsights', 'showModels', 'openReport', 'copyMcpConfig'] as const;
 export type PanelCommand = (typeof PANEL_COMMANDS)[number];
 
 export type PanelMessage =

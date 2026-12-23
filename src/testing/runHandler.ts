@@ -1,16 +1,19 @@
 // Native run handler: request → intent → save check → per project: resolve → runSession (plan,
 // confirmations, lock, queue, execute, mapping, ledger) → TestRun states. The orchestration lives in
 // runSession.ts (no vscode, shared with the agent service, ADR 0002); this file is vscode glue.
+import { resolve } from 'node:path';
 import * as vscode from 'vscode';
 import type { RunLocks } from '../artifacts/runLock.ts';
 import { setting } from '../settings.ts';
 import { errorMessage } from '../model/errorMessage.ts';
+import { isStrictlyInside } from '../model/paths.ts';
 import type { RunUsage, TestUsage } from '../model/results.ts';
 import type { ProjectId, TestVariant, VariantId } from '../model/types.ts';
 import { describeDiagnostic } from '../projects/diagnostics.ts';
 import type { ProjectRegistry } from '../projects/projectRegistry.ts';
 import type { LedgerRun } from '../history/ledger.ts';
 import { runUnderDebugger } from './debugRun.ts';
+import { layoutMessage } from './failurePlace.ts';
 import { expandIntent, type ItemIndex, type ProjectIntent } from './intent.ts';
 import type { RunProfileProvider } from './profiles.ts';
 import type { MappedResult } from './resultMapper.ts';
@@ -63,9 +66,15 @@ export interface RunHandlerDeps {
 const crlf = (s: string): string => s.replace(/\r?\n/g, '\r\n');
 
 /** The Test Explorer message of a failed or errored result (a diff when expected and actual are known). One rule for VS Code runs and mirrored agent runs (VSF-050). */
-export function resultMessage(r: Pick<MappedResult, 'state' | 'message' | 'expected' | 'actual'>): vscode.TestMessage {
-  if (r.state !== 'failed') return new vscode.TestMessage(r.message ?? 'The test could not run');
-  return r.expected !== undefined && r.actual !== undefined ? vscode.TestMessage.diff(r.message ?? 'Test failed', r.expected, r.actual) : new vscode.TestMessage(r.message ?? 'Test failed');
+export function resultMessage(r: Pick<MappedResult, 'state' | 'message' | 'expected' | 'actual' | 'failedAt'>, rootPath: string | undefined): vscode.TestMessage {
+  const text = layoutMessage(r.message ?? (r.state === 'failed' ? 'Test failed' : 'The test could not run'));
+  const message = r.state === 'failed' && r.expected !== undefined && r.actual !== undefined ? vscode.TestMessage.diff(text, r.expected, r.actual) : new vscode.TestMessage(text);
+  // Shown at the failing step; without a place inside the project, VS Code shows it at the test's declaration.
+  const path = r.failedAt && rootPath !== undefined ? resolve(rootPath, r.failedAt.file) : undefined;
+  if (r.failedAt && path !== undefined && isStrictlyInside(resolve(rootPath!), path)) {
+    message.location = new vscode.Location(vscode.Uri.file(path), new vscode.Position(r.failedAt.line - 1, Math.max(0, (r.failedAt.column ?? 1) - 1)));
+  }
+  return message;
 }
 
 export function createRunHandler(deps: RunHandlerDeps, profile: RunProfileProvider) {
@@ -175,7 +184,7 @@ class HandlerRun {
     this.run.skipped(item);
   }
 
-  private publish(item: vscode.TestItem, r: MappedResult): void {
+  private publish(item: vscode.TestItem, r: MappedResult, rootPath: string): void {
     if (r.note) this.append(`${item.label}: ${r.note}\n`, item);
     for (const path of r.artifacts) this.append(`artifact: ${path}\n`, item);
     switch (r.state) {
@@ -184,9 +193,9 @@ class HandlerRun {
       case 'skipped':
         return this.skipped(item);
       case 'failed':
-        return this.failed(item, resultMessage(r), r.durationMs);
+        return this.failed(item, resultMessage(r, rootPath), r.durationMs);
       default:
-        return this.errored(item, resultMessage(r), r.durationMs);
+        return this.errored(item, resultMessage(r, rootPath), r.durationMs);
     }
   }
 
@@ -270,7 +279,7 @@ class HandlerRun {
       },
       result: (id, r) => {
         const item = this.items.get(id);
-        if (item) this.publish(item, r);
+        if (item) this.publish(item, r, project.info.rootPath);
       },
       skip: (ids) => {
         for (const item of this.itemsOf(ids)) this.skipped(item);

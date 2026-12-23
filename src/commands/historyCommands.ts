@@ -18,6 +18,7 @@ import { itemsById } from '../testing/testItems.ts';
 import { formatMs, type ActionSpec } from '../views/doc.ts';
 import type { DocPanels } from '../views/docPanel.ts';
 import { buildCompareDoc, buildInsightsDoc, buildReportDoc } from '../views/historyDocs.ts';
+import { buildModelsDoc } from '../views/modelsDoc.ts';
 import { buildTraceDoc } from '../views/traceDoc.ts';
 
 export interface HistoryCommandDeps {
@@ -146,21 +147,31 @@ export function createHistoryCommands(deps: HistoryCommandDeps) {
     await openCompare(prev.id, run.id);
   }
 
-  async function showInsights(projectId?: string): Promise<void> {
+  /** The project of a view over its stored runs: the one given, the only one, or the user's pick. */
+  async function pickProject(projectId: string | undefined, title: string): Promise<{ id: string; label: string } | undefined> {
     const runs = ledger.runs();
     const projects = [...new Map(runs.map((r) => [r.projectId, r.projectLabel])).entries()];
     let id = typeof projectId === 'string' ? projectId : projects.length === 1 ? projects[0]![0] : undefined;
     if (!id) {
       if (projects.length === 0) {
         void vscode.window.showInformationMessage('No e2e runs recorded yet. Run tests from VS Code first.');
-        return;
+        return undefined;
       }
-      id = (await vscode.window.showQuickPick(projects.map(([pid, label]) => ({ label, pid })), { title: 'e2e: Show Test Insights' }))?.pid;
-      if (!id) return;
+      id = (await vscode.window.showQuickPick(projects.map(([pid, label]) => ({ label, pid })), { title }))?.pid;
+      if (!id) return undefined;
     }
-    const projectId_ = id;
-    const label = projects.find(([pid]) => pid === projectId_)?.[1] ?? deps.registry.get(projectId_)?.info.label ?? projectId_;
-    await docs.show(`insights:${projectId_}`, `e2e insights · ${label}`, async () => ({ built: buildInsightsDoc(label, runsOf(ledger.runs(), projectId_), exists()), imageRoots: [] }));
+    return { id, label: projects.find(([pid]) => pid === id)?.[1] ?? deps.registry.get(id)?.info.label ?? id };
+  }
+
+  async function showInsights(projectId?: string): Promise<void> {
+    const p = await pickProject(projectId, 'e2e: Show Test Insights');
+    if (p) await docs.show(`insights:${p.id}`, `e2e insights · ${p.label}`, async () => ({ built: buildInsightsDoc(p.label, runsOf(ledger.runs(), p.id), exists()), imageRoots: [] }));
+  }
+
+  /** Models used across the stored runs of a project (VSF-061). */
+  async function showModels(projectId?: string): Promise<void> {
+    const p = await pickProject(projectId, 'e2e: Show Model Summary');
+    if (p) await docs.show(`models:${p.id}`, `e2e models · ${p.label}`, async () => ({ built: buildModelsDoc(p.label, runsOf(ledger.runs(), p.id), exists()), imageRoots: [] }));
   }
 
   async function clearHistory(): Promise<void> {
@@ -229,5 +240,5 @@ export function createHistoryCommands(deps: HistoryCommandDeps) {
     }
   }
 
-  return { openReport, openCompare, compareRuns, compareWithPrevious, showInsights, clearHistory, openTraceView, perform };
+  return { openReport, openCompare, compareRuns, compareWithPrevious, showInsights, showModels, clearHistory, openTraceView, perform };
 }

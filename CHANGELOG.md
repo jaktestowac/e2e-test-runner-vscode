@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.5.8 — failures at the failing line, models in reports
+
+- **Failure messages at the failing line:** a failed test's message now shows next to the step that failed instead of on the test's first line, also for runs started by a coding agent. On Windows, where e2e 0.26 does not report the step's place, the extension looks for the line in the test; if it cannot tell which one it is, the message stays on the first line. Long messages are broken into lines.
+- **Models in reports:** Test Results, the settings panel, the run report, **Compare Runs**, **Show Test Insights** and the agent server's run results name the models a run used (`provider/model`) with their calls, tokens and cost. Steps replayed from e2e's cache are listed under the model that recorded them. Models of coding agents over ACP (Claude Code, Codex) are marked **(ACP)** and count turns, not calls. Runs recorded before 0.5.8 name their models only in the run report, while the run folder exists.
+- **e2e: Show Model Summary** compares models over a project's recorded runs: calls, tokens, cost, pass rate and each test's results per model. It is also in the **e2e Run History** menu and the settings panel.
+- **Changed:** if you use e2e's HTML reporter, the report of a run started from VS Code or by a coding agent gets a **Models used in this run** block at the top. Reports from `npx e2e run` in a terminal are not changed.
+
 ## 0.5.7 — HTML report button in the run history
 
 - **Open a run's HTML report from the history:** in **e2e Run History**, a run whose folder holds e2e's HTML report (`htmlReporter()` from `@e2e-dev/html-reporter` in your config) has a globe button, also on its right-click menu: **Open This Run's HTML Report in Browser**. It opens that run's own page; for a run with several invocations, the last one that wrote a report. Runs without a report, or whose folder **Clean Old Runs** removed, show no button. Trusted workspaces only; in a remote window it shows the file's path instead.

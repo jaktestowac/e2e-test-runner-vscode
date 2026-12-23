@@ -1,13 +1,13 @@
 // runSession (ADR 0002, 3a) with a fake adapter over the real fixture listing: the confirmation
 // steps, the run lock, ledger + run.json, and that refused runs never start e2e.
 import assert from 'node:assert/strict';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, describe, test } from 'node:test';
 import { RunLocks, lockPath } from '../../../src/artifacts/runLock.ts';
 import { readRunFiles } from '../../../src/history/runFiles.ts';
-import type { NormalizedRun } from '../../../src/model/results.ts';
+import type { ModelUsage, NormalizedRun } from '../../../src/model/results.ts';
 import type { Selection } from '../../../src/model/selection.ts';
 import type { ProjectContext, TestVariant, VariantId } from '../../../src/model/types.ts';
 import type { RunRequest } from '../../../src/runner/e2eAdapter.ts';
@@ -31,7 +31,7 @@ interface Harness {
   calls: { results: Map<VariantId, string>; skipped: VariantId[]; text: string[]; runs: RunRequest[]; asked: string[] };
 }
 
-function harness(opts: { preflightExtra?: TestVariant[]; profile?: string; answers?: Partial<Record<'widening' | 'live' | 'budget', boolean>>; policy?: 'wait' | 'fail'; locks?: RunLocks; include?: TestVariant[] } = {}): Harness {
+function harness(opts: { preflightExtra?: TestVariant[]; profile?: string; answers?: Partial<Record<'widening' | 'live' | 'budget', boolean>>; policy?: 'wait' | 'fail'; locks?: RunLocks; include?: TestVariant[]; models?: ModelUsage[]; html?: string; failedStep?: { api: string; label: string } } = {}): Harness {
   const root = join(base, `p${n++}`);
   mkdirSync(root);
   const include = opts.include ?? [a];
@@ -42,13 +42,14 @@ function harness(opts: { preflightExtra?: TestVariant[]; profile?: string; answe
     run: async (_ctx, request) => {
       calls.runs.push(request);
       mkdirSync(join(root, request.outputDir), { recursive: true });
+      if (opts.html !== undefined) writeFileSync(join(root, request.outputDir, 'report.html'), opts.html);
       const report: NormalizedRun = {
         status: 'failed',
         exitCode: 1,
-        results: include.map((v, i) => ({ frameworkId: v.frameworkId, verdict: i === 0 ? 'failed' : 'passed', attempts: [], artifacts: [], ...(i === 0 ? { message: 'boom' } : {}) })),
+        results: include.map((v, i) => ({ frameworkId: v.frameworkId, verdict: i === 0 ? 'failed' : 'passed', attempts: [], artifacts: [], ...(i === 0 ? { message: 'boom', ...(opts.failedStep ? { failedStep: opts.failedStep } : {}) } : {}) })),
         runErrors: [],
         rejectedArtifacts: [],
-        usage: { modelCalls: 0, inputTokens: 0, outputTokens: 0, upperBound: false, incomplete: false },
+        usage: { modelCalls: 0, inputTokens: 0, outputTokens: 0, upperBound: false, incomplete: false, models: opts.models ?? [] },
       };
       return { exitCode: 1, aborted: false, durationMs: 5, report, stderrTail: '' };
     },
@@ -93,6 +94,31 @@ function harness(opts: { preflightExtra?: TestVariant[]; profile?: string; answe
 }
 
 describe('runSession', () => {
+  test('VSF-061: when the run ends, run.json and the HTML page of its folder name the models', async () => {
+    const models: ModelUsage[] = [{ name: 'openai/a', calls: 1, inputTokens: 10, outputTokens: 2, replayedSteps: 0 }];
+    const h = harness({ models, html: '<body><div id="root"></div></body>' });
+    const r = await runSession(h.input, h.ports);
+    assert.ok(r.kind === 'ran' && r.ledger);
+    const root = h.input.context.rootPath;
+    assert.deepEqual(readRunFiles(root, PID)[0]!.usage!.models, models);
+    assert.match(readFileSync(join(root, '.e2e', 'vscode-runs', r.ledger.id, 'report.html'), 'utf8'), /openai\/a/);
+  });
+
+  test('VSF-061: a failure while adding the models is logged and the run still ends normally', async () => {
+    const h = harness({ models: [{ name: 'openai/a', calls: 1, inputTokens: 1, outputTokens: 1, replayedSteps: 0 }], html: '<div id="root">' });
+    const warned: string[] = [];
+    h.ports.log = {
+      info: (m) => {
+        if (m.includes('models added')) throw new Error('disk gone');
+      },
+      warn: (m) => void warned.push(m),
+      error: () => {},
+    };
+    const r = await runSession(h.input, h.ports);
+    assert.ok(r.kind === 'ran' && r.ledger);
+    assert.ok(warned.some((m) => /could not add the models to the HTML report: disk gone/.test(m)), warned.join());
+  });
+
   test('an exact run maps results, writes run.json with its source and frees the lock', async () => {
     const h = harness({ include: [a, b] });
     const r = await runSession(h.input, h.ports);
@@ -106,6 +132,16 @@ describe('runSession', () => {
     assert.equal(files[0]!.results[a.id]!.verdict, 'failed');
     assert.equal(r.kind === 'ran' && r.ledger?.id, files[0]!.id);
     assert.equal(existsSync(lockPath(h.input.context.rootPath)), false);
+  });
+
+  test('a failed step without a source in the report (Windows) is placed at its line in the test file', async () => {
+    const v = all.find((x) => x.titlePath.at(-1) === 'fails on assertion')!;
+    const h = harness({ include: [v], failedStep: { api: 'expect.toHaveText', label: 'locator("h1")' } });
+    mkdirSync(join(h.input.context.rootPath, 'tests'));
+    writeFileSync(join(h.input.context.rootPath, v.file), readFileSync(new URL('../../../fixture/project/tests/outcomes.e2e.ts', import.meta.url)));
+    const places: unknown[] = [];
+    await runSession(h.input, { ...h.ports, result: (_id, r) => void places.push([r.failedAt?.file, r.failedAt?.line]) });
+    assert.deepEqual(places, [['tests/outcomes.e2e.ts', 12]]);
   });
 
   test('a widened plan that is not approved never starts e2e', async () => {

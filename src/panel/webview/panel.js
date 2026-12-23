@@ -144,10 +144,16 @@
     for (const p of s.projects.filter((x) => x.usage)) {
       const u = p.usage;
       usage.push(el('div', { class: 'subhead' }, el('span', { text: p.label }), el('span', { class: 'muted', text: 'last run' })));
-      if (u.usage.modelCalls === 0 && !u.usage.modelTokens && u.usage.costUsd === undefined) usage.push(el('div', { class: 'muted', text: 'No model calls.' }));
+      const models = u.usage.models.length
+        ? [
+            el('div', { class: 'subhead' }, el('span', { text: 'Models' })),
+            el('ul', { class: 'models' }, ...u.usage.models.map((m) => el('li', {}, el('div', { text: m.acp ? `${m.name} (ACP)` : m.name }), el('div', { class: 'muted', text: m.calls === 0 ? `replayed, ${plural(m.replayedSteps, 'step')}` : `${plural(m.calls, m.acp ? 'turn' : 'call')} · ${num(m.inputTokens + m.outputTokens)} tok · ${usd(m.costUsd)}` })))),
+          ]
+        : [];
+      if (u.usage.modelCalls === 0 && !u.usage.modelTokens && u.usage.costUsd === undefined) usage.push(el('div', { class: 'muted', text: 'No model calls.' }), ...models);
       else {
         usage.push(usageStats({ ...u.usage, cachedTokens: u.usage.modelCachedTokens }, u.usage.upperBound));
-        usage.push(el('div', { class: 'hint', text: `Agent steps: ${num(u.replayedSteps)} replayed, ${num(u.liveSteps)} live (e2e replay cache)` }));
+        usage.push(el('div', { class: 'hint', text: `Agent steps: ${num(u.replayedSteps)} replayed, ${num(u.liveSteps)} live (e2e replay cache)` }), ...models);
         if (u.topTests.length) {
           usage.push(el('div', { class: 'subhead' }, el('span', { text: 'Most expensive tests' })));
           usage.push(el('ul', { class: 'top' }, ...u.topTests.map((t) => el('li', {}, el('button', { class: 'link', text: t.label, title: `Reveal ${t.label} in Test Explorer`, on: { click: () => post({ type: 'revealTest', variantId: t.variantId }) } }), el('span', { class: 'muted', text: `${usd(t.costUsd)} · ${num(t.tokens)} tok` })))));
@@ -161,6 +167,7 @@
         'div',
         { class: 'buttons' },
         el('button', { text: 'Reset session total', disabled: s.session.runs === 0, on: { click: () => post({ type: 'command', command: 'resetUsage' }) } }),
+        el('button', { text: 'Model summary', title: 'Models used across stored runs: calls, tokens, cost, pass rate', disabled: ro(), on: { click: () => post({ type: 'command', command: 'showModels' }) } }),
         el('button', { text: 'Cost per test over time', title: 'Test Insights: model cost of each test across stored runs', disabled: ro(), on: { click: () => post({ type: 'command', command: 'showInsights' }) } }),
       ),
     );

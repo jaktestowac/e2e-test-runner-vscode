@@ -2,7 +2,7 @@
 // reports, comparison and insights (FR-16..FR-18) survive Clean Old Runs. No vscode imports.
 // Built from the report's results (never console text); verdicts keep e2e's nuance (flaky, timed-out).
 import { isRecord } from '../model/guards.ts';
-import type { NormalizedResult, RunUsage, Verdict } from '../model/results.ts';
+import type { ModelUsage, NormalizedResult, RunUsage, Verdict } from '../model/results.ts';
 import type { ProjectId, VariantId } from '../model/types.ts';
 
 export interface LedgerResult {
@@ -19,6 +19,8 @@ export interface LedgerResult {
   tokens?: number;
   /** Absent with model calls = unknown cost (never 0). */
   costUsd?: number;
+  /** Names of the models called, or whose recorded steps were replayed (absent in entries from before VSF-061). */
+  models?: string[];
   /** Run folder id (one invocation) holding this result's evidence. */
   folder: string;
 }
@@ -28,6 +30,8 @@ export interface LedgerUsage {
   tokens: number;
   costUsd?: number;
   upperBound: boolean;
+  /** Absent in entries from before VSF-061: not known, which is not the same as none. */
+  models?: ModelUsage[];
 }
 
 export interface LedgerRun {
@@ -136,12 +140,13 @@ export function ledgerResult(label: string, file: string | undefined, folder: st
     out.modelCalls = u.modelCalls;
     out.tokens = u.inputTokens + u.outputTokens;
     if (u.costUsd !== undefined) out.costUsd = u.costUsd;
+    if (u.models.length) out.models = u.models.map((m) => m.name);
   }
   return out;
 }
 
 export function ledgerUsage(u: RunUsage): LedgerUsage {
-  const out: LedgerUsage = { modelCalls: u.modelCalls, tokens: u.inputTokens + u.outputTokens, upperBound: u.upperBound };
+  const out: LedgerUsage = { modelCalls: u.modelCalls, tokens: u.inputTokens + u.outputTokens, upperBound: u.upperBound, models: u.models };
   if (u.costUsd !== undefined) out.costUsd = u.costUsd;
   return out;
 }
@@ -193,16 +198,28 @@ function isLedgerResult(v: unknown): v is LedgerResult {
   );
 }
 
+const isModelUsage = (v: unknown): v is ModelUsage =>
+  isRecord(v) && typeof v['name'] === 'string' && num(v['calls']) && num(v['inputTokens']) && num(v['outputTokens']) && num(v['replayedSteps']) && optNum(v['costUsd']);
+
+/** `v` without its `models` when they are malformed: the names are extra, the rest stays usable. */
+function checkedModels<T extends { models?: unknown[] }>(v: T, ok: (m: unknown) => boolean): T {
+  if (v.models === undefined || (Array.isArray(v.models) && v.models.every(ok))) return v;
+  const rest = { ...v };
+  delete rest.models;
+  return rest;
+}
+
 /** A stored run, with malformed results dropped; undefined when the entry itself is unusable. */
 export function readLedgerRun(v: unknown): LedgerRun | undefined {
   if (!isRecord(v)) return undefined;
   for (const k of ['id', 'projectId', 'projectLabel', 'at', 'profileId', 'profileLabel']) if (typeof v[k] !== 'string') return undefined;
   if (typeof v['cancelled'] !== 'boolean' || !Array.isArray(v['folders']) || !v['folders'].every((f) => typeof f === 'string') || !isRecord(v['results'])) return undefined;
   const results: Record<VariantId, LedgerResult> = {};
-  for (const [id, r] of Object.entries(v['results'])) if (isLedgerResult(r)) results[id] = r;
+  for (const [id, r] of Object.entries(v['results'])) if (isLedgerResult(r)) results[id] = checkedModels(r, (m) => typeof m === 'string');
   const run = { ...(v as unknown as LedgerRun), results };
   const u = v['usage'];
   if (u !== undefined && !(isRecord(u) && num(u['modelCalls']) && num(u['tokens']) && optNum(u['costUsd']) && typeof u['upperBound'] === 'boolean')) delete run.usage;
+  else if (run.usage) run.usage = checkedModels(run.usage, isModelUsage);
   if (v['source'] !== undefined && v['source'] !== 'vscode' && v['source'] !== 'agent') delete run.source;
   return run;
 }

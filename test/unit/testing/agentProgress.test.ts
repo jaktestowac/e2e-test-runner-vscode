@@ -19,8 +19,11 @@ test('events round-trip; unknown or malformed lines are ignored', () => {
     { t: 'plan', ids: ['p::a', 'p::b'], label: 'Run', pid: 7 },
     { t: 'started', id: 'p::a' },
     { t: 'result', id: 'p::a', r: { state: 'failed', message: 'boom', expected: '1', actual: '2', durationMs: 5 } },
+    { t: 'result', id: 'p::b', r: { state: 'failed', message: 'boom', failedAt: { file: 'tests/a.e2e.ts', line: 12, column: 3 } } },
     { t: 'end', cancelled: false },
   ];
+  for (const bad of [{ file: 'a.ts', line: 0 }, { file: 'a.ts', line: 1.5 }, { file: 7, line: 1 }, 'a.ts:1'])
+    assert.deepEqual(parseEvent(JSON.stringify({ t: 'result', id: 'x', r: { state: 'failed', failedAt: bad } })), { t: 'result', id: 'x', r: { state: 'failed' } });
   for (const e of events) assert.deepEqual(parseEvent(JSON.stringify(e)), e);
   for (const bad of ['{', '[]', '{"t":"other"}', '{"t":"started"}', '{"t":"plan","ids":[1],"label":"x","pid":1}', '{"t":"result","id":"x","r":{}}', '{"t":"result","id":"x","r":{"state":"weird"}}']) assert.equal(parseEvent(bad), undefined, bad);
   // Only plain strings and numbers reach VS Code: an object shaped like a trusted MarkdownString is dropped.

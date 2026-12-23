@@ -4,6 +4,7 @@ import * as vscode from 'vscode';
 import { COMMANDS } from '../identity.ts';
 import { FAILING, summarize, type LedgerResult, type LedgerRun } from '../history/ledger.ts';
 import type { LedgerStore } from '../history/ledgerStore.ts';
+import { modelNames } from '../model/modelUsage.ts';
 import { verdictSpan } from './doc.ts';
 
 export const HISTORY_VIEW_ID = 'e2eRunner.historyView';
@@ -77,7 +78,7 @@ export class HistoryTreeProvider implements vscode.TreeDataProvider<Node> {
     const item = new vscode.TreeItem(`${run.projectLabel} · ${run.profileLabel}`, hasProblems ? vscode.TreeItemCollapsibleState.Collapsed : vscode.TreeItemCollapsibleState.None);
     item.id = run.id;
     item.description = `${ago(run.at, Date.now())} · ${this.describe(run)}`;
-    item.tooltip = `${run.projectLabel} · ${run.profileLabel}\n${new Date(run.at).toLocaleString()}\n${this.describe(run)}\n${s.total} test(s), ${run.folders.length} invocation(s)`;
+    item.tooltip = `${run.projectLabel} · ${run.profileLabel}\n${new Date(run.at).toLocaleString()}\n${this.describe(run)}\n${s.total} test(s), ${run.folders.length} invocation(s)${run.usage?.models?.length ? `\nModels: ${modelNames(run.usage.models)}` : ''}`;
     item.iconPath = run.cancelled ? ICONS.cancelled() : failing ? ICONS.failed() : s.flaky ? ICONS.flaky() : ICONS.passed();
     // e2eRunHtml: the run folder holds e2e's HTML report, so the Open HTML Report button shows.
     item.contextValue = this.hasHtmlReport(run) ? 'e2eRunHtml' : 'e2eRun';
